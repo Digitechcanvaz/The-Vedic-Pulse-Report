@@ -1,0 +1,325 @@
+// server/app.ts — all API routes. Used by server.ts (AI Studio preview / local) and api/index.ts (Vercel).
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { z } from 'zod';
+import { ADDON_PRICE_PAISE, BUSINESS, OFFER_END_ISO, PRODUCTS, REGULAR_PRICE_PAISE, SITE_URL, env, forecastYear, offerActive, paymentMode, priceFor, type ProductId } from './config.js';
+import { getStore, type OrderDoc } from './db.js';
+import { createRazorpayOrder, fetchOrderPayments, fetchPayment, newAccessKey, newOrderId, refundPayment, safeEqualHex, sha256, verifyCheckoutSignature, verifyWebhookSignature } from './payments.js';
+import { reportEmailHtml, sendEmail, sendMetaPurchase } from './integrations.js';
+import { InputError, buildReportData, writeReport, type ReportInput } from './report/generate.js';
+import { searchPlaces } from './astro/places.js';
+import { TIME_BUCKETS } from './astro/core.js';
+
+// ---------- validation ----------
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)), 'Invalid date');
+const dob = date.refine((d) => d >= '1900-01-01' && Date.parse(`${d}T00:00:00Z`) <= Date.now(), 'Date of birth must be between 1900 and today');
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const gender = z.enum(['male', 'female', 'other']);
+const person = z.object({ name: z.string().trim().min(2).max(60), gender, date: dob, time: time.nullable(), placeId: z.string().min(1).max(20) });
+const partner = z.object({ name: z.string().trim().min(2).max(60), gender, date: dob, timeMode: z.enum(['exact', 'approx', 'unknown']), time: time.nullable().optional(), bucket: z.enum(Object.keys(TIME_BUCKETS) as [string, ...string[]]).nullable().optional(), placeId: z.string().max(20).nullable().optional() });
+const inputSchema = z.discriminatedUnion('product', [
+  z.object({ product: z.literal('varshphal'), person }),
+  z.object({ product: z.literal('love'), person, partner, relationship: z.enum(['dating', 'engaged', 'married', 'interested', 'other']) }),
+  z.object({ product: z.literal('muhurat'), person, event: z.enum(['griha_pravesh', 'vehicle', 'business', 'engagement', 'marriage']), eventPlaceId: z.string().min(1).max(20), fromDate: date, toDate: date }),
+]);
+const orderSchema = z.object({
+  input: inputSchema,
+  customer: z.object({ name: z.string().trim().min(2).max(60), email: z.string().trim().toLowerCase().email().max(120), phone: z.string().trim().regex(/^(\+?91)?[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number') }),
+  language: z.enum(['en', 'hi', 'bn', 'hn']),
+  consent: z.object({ terms: z.literal(true), age18: z.literal(true) }),
+  shownPrice: z.number().int().min(0).max(100000).optional(),
+  addonOf: z.object({ orderId: z.string().max(40), k: z.string().max(80) }).nullable().optional(),
+  tracking: z.object({ fbp: z.string().max(200).optional(), fbc: z.string().max(300).optional(), utm: z.record(z.string(), z.string().max(200)).optional() }).optional(),
+});
+
+// ---------- helpers ----------
+type Handler = (req: Request, res: Response) => Promise<unknown>;
+const wrap = (fn: Handler) => (req: Request, res: Response, next: NextFunction): void => { fn(req, res).catch(next); };
+const ipOf = (req: Request): string => String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
+const hits = new Map<string, number[]>();
+function limited(req: Request, bucket: string, max: number, perMs: number): boolean {
+  const key = `${bucket}:${ipOf(req)}`, now = Date.now();
+  const arr = (hits.get(key) ?? []).filter((t) => now - t < perMs);
+  arr.push(now); hits.set(key, arr);
+  if (hits.size > 5000) hits.clear();
+  return arr.length > max;
+}
+function keyOk(o: OrderDoc, k: unknown): boolean {
+  if (typeof k !== 'string' || k.length < 20) return false;
+  const h = sha256(k);
+  return safeEqualHex(h, o.accessKeyHash) || (o.extraKeyHashes ?? []).some((x) => safeEqualHex(h, x));
+}
+const baseUrl = (req?: Request): string => (env('SITE_URL') || !req ? SITE_URL : `${req.protocol}://${req.get('host')}`);
+const reportLink = (base: string, id: string, k: string): string => `${base}/report/${encodeURIComponent(id)}?k=${encodeURIComponent(k)}`;
+const timeout = <T>(p: Promise<T>, ms: number): Promise<T | null> => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+
+/** A payment only counts when Razorpay says it is captured, in INR, for exactly the amount we asked for. */
+const payOk = (o: OrderDoc, p: { status?: string; amount?: number; currency?: string }): boolean =>
+  p.status === 'captured' && p.amount === o.amountPaise && (p.currency === undefined || p.currency === 'INR');
+
+async function markPaid(o: OrderDoc, paymentId: string, k?: string, base: string = SITE_URL): Promise<void> {
+  const store = await getStore();
+  const fresh = await store.getOrder(o.id);
+  if (!fresh || fresh.status !== 'created') return; // idempotent
+  await store.updateOrder(o.id, { status: 'paid', razorpayPaymentId: paymentId, paidAt: new Date().toISOString() });
+  const tasks: Promise<unknown>[] = [];
+  if (!fresh.capiSent) tasks.push(sendMetaPurchase(fresh).then(async (ok) => { if (ok) await store.updateOrder(o.id, { capiSent: true }); }));
+  if (!fresh.emailSent && k) tasks.push(sendEmail(fresh.customer.email, `Your ${PRODUCTS[fresh.product].name} is ready`, reportEmailHtml(fresh.customer.name, PRODUCTS[fresh.product].name, reportLink(base, o.id, k))).then(async (ok) => { if (ok) await store.updateOrder(o.id, { emailSent: true }); }));
+  await timeout(Promise.allSettled(tasks), 3000);
+}
+
+async function generate(o: OrderDoc): Promise<void> {
+  const store = await getStore();
+  try {
+    const data = await buildReportData(o.input as unknown as ReportInput);
+    const name = (o.input as { person: { name: string } }).person.name;
+    const written = await writeReport(o.product, o.language, name, data.ai);
+    await store.updateOrder(o.id, { status: 'ready', readyAt: new Date().toISOString(), error: '', report: { version: 1, product: o.product, language: o.language, generatedAt: new Date().toISOString(), model: written.model, data: data.display, ai: written.ai } });
+    await store.incrementDelivered();
+  } catch (e) {
+    console.error('[generate] failed', o.id, e);
+    await store.updateOrder(o.id, { status: 'failed', error: String((e as Error).message ?? e).slice(0, 300), attempts: (o.attempts ?? 0) + 1 });
+  }
+}
+function publicOrder(o: OrderDoc): Record<string, unknown> {
+  return { id: o.id, product: o.product, productName: PRODUCTS[o.product].name, status: o.status, amount: o.amountPaise / 100, language: o.language, customerName: o.customer.name, email: o.customer.email, createdAt: o.createdAt, paidAt: o.paidAt, paymentId: o.razorpayPaymentId, attempts: o.attempts ?? 0 };
+}
+function teaser(product: ProductId, d: Record<string, unknown>): Record<string, unknown> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const x = d as any;
+  if (product === 'varshphal') return { year: x.year.year, lagna: x.chart.timeKnown ? { sign: x.chart.lagna.signVedic, nakshatra: x.chart.lagna.nakshatra } : null, rashi: x.chart.moon.signVedic, nakshatra: x.chart.moon.nakshatra, pada: x.chart.moon.pada, dasha: { md: x.chart.dasha.current.md, ad: x.chart.dasha.current.ad }, lagnaWindow: x.chart.windows.lagnaSign, warnings: x.chart.warnings, periodsInYear: x.year.periods.filter((p: { level: string }) => p.level === 'AD').length };
+  if (product === 'love') return { me: { rashi: x.me.moon.signVedic, nakshatra: x.me.moon.nakshatra, lagna: x.me.timeKnown ? x.me.lagna.signVedic : null }, partnerMoonCertain: x.matching.partnerMoonCertain, partnerMoonOptions: x.matching.options.map((o: { moon: string; share: number }) => ({ moon: o.moon, share: o.share })), band: x.matching.mostLikely.band, warnings: x.me.warnings };
+  return { event: x.event, place: x.place, datesFound: x.result.windows.length, blocked: x.result.blockedPeriods.map((b: { reason: string }) => b.reason), personalFilters: x.personMoon.usedForFilters, rashi: x.personMoon.rashi, nakshatra: x.personMoon.nakshatra };
+}
+
+export function createApp(): express.Express {
+  const app = express();
+  app.set('trust proxy', true);
+  app.disable('x-powered-by');
+
+  // Razorpay webhook needs the raw body: register BEFORE the JSON parser.
+  app.post('/api/payments/webhook', express.raw({ type: '*/*', limit: '1mb' }), wrap(async (req, res) => {
+    const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body ?? {}));
+    if (!verifyWebhookSignature(raw, String(req.headers['x-razorpay-signature'] ?? ''))) return res.status(400).json({ ok: false });
+    const evt = JSON.parse(raw.toString('utf8')) as { event?: string; payload?: { payment?: { entity?: { id: string; order_id: string; status: string; amount: number; currency: string } } } };
+    const pay = evt.payload?.payment?.entity;
+    if (pay && (evt.event === 'payment.captured' || evt.event === 'order.paid')) {
+      const store = await getStore();
+      const o = await store.findByRazorpayOrderId(pay.order_id);
+      if (o && payOk(o, pay)) await markPaid(o, pay.id);
+      else if (o) console.warn(`[webhook] payment ${pay.id} ignored for order ${o.id}: status=${pay.status} amount=${pay.amount} currency=${pay.currency} expected=${o.amountPaise}`);
+    }
+    return res.json({ ok: true });
+  }));
+  app.use(express.json({ limit: '60kb' }));
+  app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+
+  app.get('/api/health', wrap(async (_req, res) => {
+    let mode = 'unknown'; try { mode = paymentMode(); } catch (e) { mode = `error: ${(e as Error).message}`; }
+    let db = 'unknown'; try { db = (await getStore()).kind; } catch (e) { db = `error: ${(e as Error).message}`; }
+    const missing = (['SUPPORT_EMAIL', 'SUPPORT_PHONE', 'WHATSAPP_NUMBER', 'GRIEVANCE_OFFICER_NAME', 'BUSINESS_ADDRESS', 'SOURCE_CODE_URL', 'SITE_URL', 'ADMIN_PASSWORD', 'GEMINI_API_KEY', 'RESEND_API_KEY', 'RAZORPAY_WEBHOOK_SECRET'] as const).filter((k) => !env(k));
+    res.json({ ok: !mode.startsWith('error') && !db.startsWith('error'), launchReady: missing.length === 0 && mode === 'live', missingSettings: missing, payments: mode, db, gemini: !!env('GEMINI_API_KEY'), email: !!env('RESEND_API_KEY'), capi: !!env('META_CAPI_TOKEN'), time: new Date().toISOString() });
+  }));
+
+  app.get('/api/public-config', wrap(async (_req, res) => {
+    let mode: string; try { mode = paymentMode(); } catch { mode = 'misconfigured'; }
+    res.set('Cache-Control', 'public, max-age=30');
+    res.json({
+      brand: BUSINESS.brand, business: BUSINESS, siteUrl: SITE_URL, forecastYear: forecastYear(), paymentMode: mode,
+      razorpayKeyId: env('RAZORPAY_KEY_ID'), metaPixelId: env('META_PIXEL_ID'), sourceCodeUrl: env('SOURCE_CODE_URL'),
+      products: Object.fromEntries(Object.values(PRODUCTS).map((p) => [p.id, { name: p.name, price: priceFor(p.id) / 100, regularPrice: REGULAR_PRICE_PAISE[p.id] / 100, launchPrice: p.pricePaise / 100 }])), addonPrice: ADDON_PRICE_PAISE / 100,
+      offer: { active: offerActive(), endsAt: OFFER_END_ISO },
+    });
+  }));
+
+  app.get('/api/places', (req, res) => {
+    if (limited(req, 'places', 120, 60000)) { res.status(429).json({ error: 'Too many requests' }); return; }
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.json({ results: searchPlaces(String(req.query.q ?? ''), 8) });
+  });
+
+  app.post('/api/preview', wrap(async (req, res) => {
+    if (limited(req, 'preview', 30, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
+    const parsed = inputSchema.safeParse(req.body?.input);
+    if (!parsed.success) return res.status(400).json({ error: 'Please check the details you entered.', issues: parsed.error.issues.map((i) => i.path.join('.')) });
+    const data = await buildReportData(parsed.data as ReportInput);
+    res.json({ teaser: teaser(parsed.data.product, data.display) });
+  }));
+
+  app.post('/api/orders', wrap(async (req, res) => {
+    if (limited(req, 'orders', 10, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
+    const parsed = orderSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Please check the details you entered.', issues: parsed.error.issues.map((i) => i.path.join('.')) });
+    const b = parsed.data;
+    await buildReportData(b.input as ReportInput); // validates the birth data can be calculated before taking money
+    const store = await getStore();
+    const product = b.input.product as ProductId;
+    let amountPaise = priceFor(product);
+    if (!b.addonOf && b.shownPrice !== undefined && b.shownPrice !== amountPaise / 100) return res.status(409).json({ error: 'PRICE_CHANGED', price: amountPaise / 100 });
+    let addonOf: string | undefined;
+    if (b.addonOf) {
+      const prev = await store.getOrder(b.addonOf.orderId);
+      if (prev && keyOk(prev, b.addonOf.k) && ['ready', 'paid', 'generating'].includes(prev.status) && prev.product !== product && Date.now() - Date.parse(prev.paidAt ?? prev.createdAt) < 7 * 86400000) { amountPaise = ADDON_PRICE_PAISE; addonOf = prev.id; }
+    }
+    const id = newOrderId(), k = newAccessKey();
+    const rzp = await createRazorpayOrder(amountPaise, id, { orderId: id, product });
+    const phone = b.customer.phone.replace(/\D/g, '').slice(-10);
+    const doc: OrderDoc = {
+      id, product, amountPaise, status: 'created', razorpayOrderId: rzp.id, accessKeyHash: sha256(k),
+      customer: { name: b.customer.name, email: b.customer.email, phone }, language: b.language, input: b.input as unknown as Record<string, unknown>,
+      createdAt: new Date().toISOString(), addonOf, consent: { terms: true, age18: true, at: new Date().toISOString() },
+      tracking: { fbp: b.tracking?.fbp, fbc: b.tracking?.fbc, utm: b.tracking?.utm, ip: ipOf(req), ua: String(req.headers['user-agent'] ?? '').slice(0, 300) },
+    };
+    await store.createOrder(doc);
+    let mode: string; try { mode = paymentMode(); } catch { mode = 'misconfigured'; }
+    res.json({
+      orderId: id, accessKey: k, amount: amountPaise / 100, mode,
+      checkout: { key: env('RAZORPAY_KEY_ID'), order_id: rzp.id, amount: amountPaise, currency: 'INR', name: BUSINESS.brand, description: PRODUCTS[product].name, prefill: { name: b.customer.name, email: b.customer.email, contact: `+91${phone}` }, notes: { orderId: id }, callback_url: `${baseUrl(req)}/api/payments/callback?o=${encodeURIComponent(id)}&k=${encodeURIComponent(k)}`, redirect: true, theme: { color: '#2B2766' } },
+    });
+  }));
+
+  const callback: Handler = async (req, res) => {
+    const o = String(req.query.o ?? ''), k = String(req.query.k ?? '');
+    const src = { ...(req.query as Record<string, unknown>), ...((req.body as Record<string, unknown>) ?? {}) };
+    const store = await getStore();
+    const order = await store.getOrder(o);
+    if (!order || !keyOk(order, k)) return res.redirect(303, '/?payment=unknown');
+    const pid = String(src.razorpay_payment_id ?? ''), roid = String(src.razorpay_order_id ?? ''), sig = String(src.razorpay_signature ?? '');
+    if (pid && roid === order.razorpayOrderId && verifyCheckoutSignature(roid, pid, sig)) {
+      await markPaid(order, pid, k, baseUrl(req));
+      return res.redirect(303, `/report/${encodeURIComponent(o)}?k=${encodeURIComponent(k)}`);
+    }
+    return res.redirect(303, `/${order.product}?failed=1&o=${encodeURIComponent(o)}`);
+  };
+  app.post('/api/payments/callback', wrap(callback));
+  app.get('/api/payments/callback', wrap(callback));
+
+  app.post('/api/payments/demo-complete', wrap(async (req, res) => {
+    if (paymentMode() !== 'demo') return res.status(403).json({ error: 'Demo payments are disabled' });
+    const store = await getStore();
+    const order = await store.getOrder(String(req.body?.orderId ?? ''));
+    if (!order || !keyOk(order, req.body?.k)) return res.status(404).json({ error: 'Order not found' });
+    await markPaid(order, `pay_demo_${order.id}`, String(req.body.k), baseUrl(req));
+    res.json({ redirect: `/report/${encodeURIComponent(order.id)}?k=${encodeURIComponent(String(req.body.k))}` });
+  }));
+
+  app.get('/api/reports/:id', wrap(async (req, res) => {
+    const store = await getStore();
+    let order = await store.getOrder(String(req.params.id));
+    if (!order || !keyOk(order, req.query.k)) return res.status(404).json({ error: 'Report not found. Please use the link from your email or the "Find my report" page.' });
+    if (order.status === 'created' && paymentMode() !== 'demo') {
+      const pays = await fetchOrderPayments(order.razorpayOrderId);
+      const ok = pays.find((p) => payOk(order as OrderDoc, p));
+      if (ok) { await markPaid(order, ok.id, String(req.query.k), baseUrl(req)); order = (await store.getOrder(order.id)) as OrderDoc; }
+    }
+    if (order.status === 'created') return res.json({ status: 'unpaid', order: publicOrder(order) });
+    if (order.status === 'refunded') return res.json({ status: 'refunded', order: publicOrder(order) });
+    if (order.status !== 'ready' && (await store.claimGeneration(order.id))) {
+      await generate(order);
+      order = (await store.getOrder(order.id)) as OrderDoc;
+    }
+    if (order.status === 'ready') return res.json({ status: 'ready', order: publicOrder(order), report: order.report });
+    if (order.status === 'failed' && (order.attempts ?? 0) >= 4) return res.json({ status: 'failed', order: publicOrder(order) });
+    return res.json({ status: 'generating', order: publicOrder(order) });
+  }));
+
+  app.post('/api/reports/recover', wrap(async (req, res) => {
+    if (limited(req, 'recover', 6, 10 * 60000)) return res.status(429).json({ error: 'Too many attempts. Please try again in 10 minutes.' });
+    const email = String(req.body?.email ?? '').trim().toLowerCase(), pid = String(req.body?.paymentId ?? '').trim();
+    if (!email || !/^pay_[A-Za-z0-9]+$/.test(pid)) return res.status(400).json({ error: 'Enter your email and the payment ID (starts with pay_) from your Razorpay receipt.' });
+    const store = await getStore();
+    let order = await store.findByPaymentId(pid);
+    if (!order) {
+      const pay = await fetchPayment(pid);
+      if (pay) {
+        const found = await store.findByRazorpayOrderId(pay.order_id);
+        if (found && payOk(found, pay)) { order = found; await markPaid(found, pid); }
+      }
+    }
+    if (!order || order.customer.email !== email) return res.status(404).json({ error: 'We could not match that payment and email. Please contact support.' });
+    const k = newAccessKey();
+    const fresh = (await store.getOrder(order.id)) as OrderDoc;
+    await store.updateOrder(order.id, { extraKeyHashes: [...(fresh.extraKeyHashes ?? []), sha256(k)].slice(-5) });
+    res.json({ link: `/report/${encodeURIComponent(order.id)}?k=${encodeURIComponent(k)}` });
+  }));
+
+  app.post('/api/reviews', wrap(async (req, res) => {
+    const s = z.object({ orderId: z.string().max(40), k: z.string().max(80), rating: z.number().int().min(1).max(5), text: z.string().trim().min(10).max(600), displayName: z.string().trim().min(2).max(40), city: z.string().trim().max(40), consentToPublish: z.literal(true) }).safeParse(req.body);
+    if (!s.success) return res.status(400).json({ error: 'Please complete the review form.' });
+    const store = await getStore();
+    const o = await store.getOrder(s.data.orderId);
+    if (!o || !keyOk(o, s.data.k) || o.status !== 'ready') return res.status(403).json({ error: 'Only customers can review.' });
+    await store.addReview({ id: o.id, orderId: o.id, product: o.product, rating: s.data.rating, text: s.data.text, displayName: s.data.displayName, city: s.data.city, approved: false, createdAt: new Date().toISOString() });
+    res.json({ ok: true });
+  }));
+  app.get('/api/reviews', wrap(async (_req, res) => {
+    const store = await getStore();
+    const [reviews, delivered] = await Promise.all([store.listReviews(true, 12), store.deliveredCount()]);
+    res.set('Cache-Control', 'public, max-age=600');
+    res.json({ reviews: reviews.map((r) => ({ displayName: r.displayName, city: r.city, rating: r.rating, text: r.text, product: r.product, createdAt: r.createdAt.slice(0, 10) })), delivered });
+  }));
+
+  // ---------- admin (header x-admin-password) ----------
+  const admin = (req: Request, res: Response, next: NextFunction): void => {
+    const pw = env('ADMIN_PASSWORD');
+    if (pw.length < 12 || !safeEqualHex(sha256(String(req.headers['x-admin-password'] ?? '')), sha256(pw))) { res.status(404).json({ error: 'Not found' }); return; }
+    next();
+  };
+  app.get('/api/admin/orders', admin, wrap(async (req, res) => {
+    const store = await getStore();
+    const list = await store.listOrders(Math.min(200, Number(req.query.limit ?? 50)));
+    res.json({ orders: list.map((o) => ({ ...publicOrder(o), input: o.input, error: o.error ?? '' })), deliveredCount: await store.deliveredCount() });
+  }));
+  app.post('/api/admin/orders/:id/regenerate', admin, wrap(async (req, res) => {
+    const store = await getStore();
+    const o = await store.getOrder(String(req.params.id));
+    if (!o || !o.razorpayPaymentId) return res.status(404).json({ error: 'Not found or unpaid' });
+    await store.updateOrder(o.id, { status: 'paid', attempts: 0 });
+    if (await store.claimGeneration(o.id)) await generate((await store.getOrder(o.id)) as OrderDoc);
+    res.json({ order: publicOrder((await store.getOrder(o.id)) as OrderDoc) });
+  }));
+  app.post('/api/admin/orders/:id/input', admin, wrap(async (req, res) => {
+    // Support tool: replace wrong birth details (customer asked within 48 h) and regenerate once.
+    const store = await getStore();
+    const o = await store.getOrder(String(req.params.id));
+    const parsed = inputSchema.safeParse(req.body?.input);
+    if (!o || !o.razorpayPaymentId) return res.status(404).json({ error: 'Not found or unpaid' });
+    if (!parsed.success || parsed.data.product !== o.product) return res.status(400).json({ error: 'Invalid input for this product' });
+    await buildReportData(parsed.data as ReportInput);
+    await store.updateOrder(o.id, { input: parsed.data as unknown as Record<string, unknown>, status: 'paid', attempts: 0 });
+    if (await store.claimGeneration(o.id)) await generate((await store.getOrder(o.id)) as OrderDoc);
+    res.json({ order: publicOrder((await store.getOrder(o.id)) as OrderDoc) });
+  }));
+  app.post('/api/admin/orders/:id/link', admin, wrap(async (req, res) => {
+    const store = await getStore();
+    const o = await store.getOrder(String(req.params.id));
+    if (!o) return res.status(404).json({ error: 'Not found' });
+    const k = newAccessKey();
+    await store.updateOrder(o.id, { extraKeyHashes: [...(o.extraKeyHashes ?? []), sha256(k)].slice(-5) });
+    res.json({ link: reportLink(baseUrl(req), o.id, k) });
+  }));
+  app.post('/api/admin/orders/:id/refund', admin, wrap(async (req, res) => {
+    const store = await getStore();
+    const o = await store.getOrder(String(req.params.id));
+    if (!o || !o.razorpayPaymentId) return res.status(404).json({ error: 'Not found or unpaid' });
+    const r = await refundPayment(o.razorpayPaymentId);
+    if (r.ok) await store.updateOrder(o.id, { status: 'refunded' });
+    res.json(r);
+  }));
+  app.get('/api/admin/reviews', admin, wrap(async (_req, res) => { const store = await getStore(); res.json({ reviews: await store.listReviews(false, 100) }); }));
+  app.post('/api/admin/reviews/:id', admin, wrap(async (req, res) => { const store = await getStore(); await store.approveReview(String(req.params.id), !!req.body?.approved); res.json({ ok: true }); }));
+  app.get('/api/admin/selftest', admin, wrap(async (_req, res) => {
+    const lines: string[] = []; const log = console.log, err = console.error;
+    console.log = (...a: unknown[]) => lines.push(a.join(' ')); console.error = (...a: unknown[]) => lines.push(a.join(' '));
+    try { const { runSelfTest } = await import('./astro/selftest.js'); const r = await runSelfTest(); res.json({ ...r, lines }); } finally { console.log = log; console.error = err; }
+  }));
+
+  app.use('/api', (_req, res) => { res.status(404).json({ error: 'Not found' }); });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof InputError) { res.status(400).json({ error: err.message }); return; }
+    if (err instanceof SyntaxError) { res.status(400).json({ error: 'Invalid request' }); return; }
+    console.error('[api] error', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again in a moment.' });
+  });
+  return app;
+}

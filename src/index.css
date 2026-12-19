@@ -1,0 +1,902 @@
+@import "tailwindcss";
+
+@theme {
+  /* Cosmic palette */
+  --color-space-900: #07061A;
+  --color-space-800: #110D33;
+  --color-violet: #7C3AED;
+  --color-magenta: #DB2777;
+  --color-teal: #14B8A6;
+  --color-gold: #F5B942;
+  --color-gold-light: #FFE3A3;
+  --color-cosmic-text: #F4F1FF;
+  --color-muted: #B8B1DA;
+
+  /* Semantic surface/accent aliases for dark cosmic theme */
+  --color-night: #F4F1FF;
+  --color-indigo: #FFE3A3;
+  --color-saffron: #FFE3A3;
+  --color-cream: #07061A;
+  --color-card: #110D33;
+  --color-ink: #F4F1FF;
+  --color-rose: #2A1233;
+  --color-sage: #0E2930;
+  --color-sky: #191547;
+
+  --font-display: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", sans-serif;
+}
+
+/* Self-hosted subsetted display font (Latin, weight 600 only — zero external render-blocking request) */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Metric-adjusted fallback for Cormorant Garamond to prevent font-swap CLS */
+@font-face {
+  font-family: "Cormorant Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  font-display: swap;
+  size-adjust: 92%;
+  ascent-override: 95%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+/* Defer off-screen layout/paint below the fold for faster mobile LCP & INP */
+.vp-below-fold {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+@layer base {
+  html {
+    background-color: #07061A;
+    color: #F4F1FF;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #07061A;
+    color: #F4F1FF;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-wrap: break-word;
+    margin: 0;
+  }
+
+  img, video, picture, iframe {
+    max-width: 100%;
+    height: auto;
+  }
+
+  svg, canvas {
+    max-width: 100%;
+  }
+
+  .flex > *,
+  .grid > *,
+  .inline-flex > * {
+    min-width: 0;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Cormorant Garamond", "Cormorant Fallback", Georgia, Cambria, "Times New Roman", serif;
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+
+  /* Prevent long words, emails, URLs, and Hindi/Bengali/Hinglish strings from overflowing at 320px */
+  button, a, p, li, h1, h2, h3, span, label, td, th, dt, dd {
+    overflow-wrap: break-word;
+  }
+
+  a[href^="mailto:"],
+  a[href^="http"],
+  .font-mono,
+  .break-anywhere,
+  [lang="hi"] button,
+  [lang="hi"] a,
+  [lang="hi"] h1,
+  [lang="hi"] h2,
+  [lang="hi"] h3,
+  [lang="hi"] p,
+  [lang="hi"] li,
+  [lang="hi"] span,
+  [lang="hi"] label,
+  [lang="hi"] td,
+  [lang="hi"] th,
+  [lang="bn"] button,
+  [lang="bn"] a,
+  [lang="bn"] h1,
+  [lang="bn"] h2,
+  [lang="bn"] h3,
+  [lang="bn"] p,
+  [lang="bn"] li,
+  [lang="bn"] span,
+  [lang="bn"] label,
+  [lang="bn"] td,
+  [lang="bn"] th,
+  [lang="hi-Latn"] button,
+  [lang="hi-Latn"] a,
+  [lang="hi-Latn"] p,
+  [lang="hi-Latn"] li,
+  [lang="hi-Latn"] label,
+  [lang="hi-Latn"] td,
+  [lang="hi-Latn"] th {
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid #F5B942;
+    outline-offset: 2px;
+  }
+}
+
+/* Language switch responsive toggle: compact dropdown at <= 360px */
+.vp-lang-compact {
+  display: inline-flex;
+  align-items: center;
+}
+.vp-lang-pills {
+  display: none;
+}
+@media (min-width: 361px) {
+  .vp-lang-compact {
+    display: none;
+  }
+  .vp-lang-pills {
+    display: inline-flex;
+  }
+}
+
+/* App shell height fallback for older WebViews */
+.vp-app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Header keeps blur on mobile & desktop (with -webkit- prefix and @supports fallback) */
+.vp-header-glass {
+  background-color: rgba(7, 6, 26, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Sticky mobile bars use solid background on phones (no backdrop-filter over animated canvas) */
+@layer components {
+  .vp-sticky-bar {
+    background-color: rgba(17, 13, 51, 0.88);
+  }
+}
+
+/* Modal & bottom sheet safe height (100vh-style fallback before dvh/svh) */
+.vp-modal-panel {
+  max-height: 90vh;
+  max-height: 90dvh;
+  max-height: 90svh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Hero sits directly below header (never 100vh/svh) */
+.vp-hero-screen {
+  display: block;
+}
+
+.vp-hero-headline {
+  font-family: "Cormorant Garamond", "Cormorant Fallback", Georgia, Cambria, "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(24px, 6.8vw, 36px);
+  line-height: 1.12;
+  padding-bottom: 0.05em;
+  letter-spacing: -0.01em;
+  background: linear-gradient(120deg, #F5B942 0%, #FFE3A3 55%, #F5B942 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(245, 185, 66, 0.28));
+}
+
+@media (min-width: 1024px) {
+  .vp-hero-headline {
+    font-size: clamp(38px, 4.2vw, 52px);
+    line-height: 1.08;
+  }
+}
+
+.vp-hero-sub {
+  font-size: clamp(14px, 3.8vw, 15px);
+  line-height: 1.35;
+}
+
+.vp-hero-sub-short {
+  display: none;
+}
+
+/* Cards use min-height so 130% phone font scaling expands vertically without clipping */
+.vp-hero-card-row {
+  min-height: 84px;
+}
+
+/* Facebook & Instagram in-app browsers lose ~100-150px height to chrome bars */
+@media (max-height: 620px) {
+  .vp-hero-trust {
+    display: none;
+  }
+  .vp-hero-wrap {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    gap: 12px;
+  }
+}
+
+@media (max-height: 560px) {
+  .vp-hero-sub-full {
+    display: none;
+  }
+  .vp-hero-sub-short {
+    display: inline;
+  }
+  .vp-hero-wrap {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 10px;
+  }
+  .vp-hero-headline {
+    font-size: clamp(21px, 6.2vw, 28px);
+    line-height: 1.08;
+  }
+  .vp-hero-card-row {
+    min-height: 76px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .vp-hero-offer {
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+}
+
+/* Fixed cosmic backdrop layers (contained for zero CLS / paint thrashing) */
+.vp-cosmic-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+  background-color: #07061A;
+}
+
+.vp-cosmic-base {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(124, 58, 237, 0.22), transparent 62%),
+    radial-gradient(ellipse 65% 50% at 88% 22%, rgba(219, 39, 119, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 55% at 12% 78%, rgba(20, 184, 166, 0.14), transparent 60%),
+    #07061A;
+}
+
+.vp-nebula {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+  opacity: 0.42;
+  filter: blur(72px);
+}
+
+.vp-nebula-violet {
+  top: -12%;
+  left: -8%;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.55) 0%, rgba(124, 58, 237, 0) 68%);
+  animation: vp-drift-a 44s ease-in-out infinite alternate;
+}
+
+.vp-nebula-magenta {
+  top: 22%;
+  right: -14%;
+  width: 54vmax;
+  height: 54vmax;
+  background: radial-gradient(circle, rgba(219, 39, 119, 0.45) 0%, rgba(219, 39, 119, 0) 68%);
+  animation: vp-drift-b 56s ease-in-out infinite alternate;
+}
+
+.vp-nebula-teal {
+  bottom: -18%;
+  left: 16%;
+  width: 58vmax;
+  height: 58vmax;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.42) 0%, rgba(20, 184, 166, 0) 68%);
+  animation: vp-drift-c 38s ease-in-out infinite alternate;
+}
+
+.vp-cosmic-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes vp-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(10%, 8%, 0) scale(1.08);
+  }
+}
+
+@keyframes vp-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(-12%, 10%, 0) scale(0.95);
+  }
+}
+
+@keyframes vp-drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(8%, -12%, 0) scale(1.08);
+  }
+}
+
+/* Hero zodiac wheel + floating rashi icons */
+.vp-hero-zodiac {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+  color: #F5B942;
+}
+
+.vp-hero-zodiac svg {
+  max-width: none;
+}
+
+.vp-zodiac-wheel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(640px, 128vw);
+  height: min(640px, 128vw);
+  margin-left: calc(min(640px, 128vw) / -2);
+  margin-top: calc(min(640px, 128vw) / -2);
+  opacity: 0.72;
+  will-change: transform;
+  animation: vp-wheel-spin 120s linear infinite;
+}
+
+@keyframes vp-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vp-float-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.vp-float-glyph {
+  position: absolute;
+  bottom: -24px;
+  color: #FFE3A3;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: vp-float-up 20s linear infinite;
+}
+
+@keyframes vp-float-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.42;
+  }
+  75% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(0, -520px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes vp-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+}
+
+.vp-star {
+  animation: vp-twinkle 4.2s ease-in-out infinite;
+}
+
+/* Logo animations: pulsing 8-point star + self-drawing heartbeat line */
+.vp-logo-star {
+  transform-origin: 18px 16px;
+  animation: vp-star-pulse 3.6s ease-in-out infinite;
+}
+
+@keyframes vp-star-pulse {
+  0%, 100% {
+    opacity: 0.88;
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 2px rgba(245, 185, 66, 0.3));
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 8px rgba(255, 227, 163, 0.72));
+  }
+}
+
+.vp-logo-pulse {
+  stroke-dasharray: 46;
+  stroke-dashoffset: 46;
+  animation: vp-pulse-draw 1.4s ease-out 0.15s forwards;
+}
+
+@keyframes vp-pulse-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Hero gold gradient headline + LCP-safe staggered fade-up */
+.vp-hero-title {
+  font-family: "Cormorant Garamond", "Cormorant Fallback", Georgia, Cambria, "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(30px, 8.5vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  background: linear-gradient(120deg, #F5B942 0%, #FFE3A3 55%, #F5B942 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(245, 185, 66, 0.28));
+}
+
+.vp-fade-up {
+  transform: translate3d(0, 12px, 0);
+  animation: vp-fade-up-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vp-fade-up-in {
+  from {
+    opacity: 0.92;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Scroll reveal (IntersectionObserver, once) */
+.vp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.vp-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Shared card surface: solid on phones for smooth Android WebView scrolling, glass on desktop */
+.vp-glass-card {
+  background-color: rgba(17, 13, 51, 0.88);
+  border: 1px solid rgba(244, 241, 255, 0.14);
+  box-shadow: 0 12px 36px rgba(3, 2, 14, 0.38);
+}
+
+/* Product cards with 1px glowing gradient border + breathing glow (solid on phones) */
+.vp-product-card {
+  position: relative;
+  background-color: rgba(17, 13, 51, 0.88);
+  border: 1px solid transparent;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  will-change: transform;
+}
+
+@media (min-width: 1024px) {
+  .vp-glass-card,
+  .vp-product-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+.vp-product-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.vp-product-card-varshphal {
+  animation: vp-breathe-violet 5.2s ease-in-out infinite;
+}
+.vp-product-card-varshphal::before {
+  background: linear-gradient(135deg, rgba(255, 227, 163, 0.85), rgba(124, 58, 237, 0.85), rgba(245, 185, 66, 0.6));
+}
+
+.vp-product-card-love {
+  animation: vp-breathe-magenta 5.8s ease-in-out infinite;
+}
+.vp-product-card-love::before {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.85), rgba(219, 39, 119, 0.88), rgba(255, 227, 163, 0.55));
+}
+
+.vp-product-card-muhurat {
+  animation: vp-breathe-teal 6.2s ease-in-out infinite;
+}
+.vp-product-card-muhurat::before {
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.85), rgba(16, 185, 129, 0.8), rgba(245, 185, 66, 0.55));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vp-product-card:hover {
+    transform: translate3d(0, -4px, 0);
+    filter: brightness(1.08);
+  }
+}
+
+.vp-product-card:focus-visible {
+  transform: translate3d(0, -3px, 0);
+  filter: brightness(1.08);
+}
+
+.vp-product-card:active {
+  transform: translate3d(0, -2px, 0) scale(0.99);
+  filter: brightness(1.12);
+}
+
+@keyframes vp-breathe-violet {
+  0%, 100% {
+    box-shadow: 0 10px 30px rgba(7, 6, 26, 0.55), 0 0 18px rgba(124, 58, 237, 0.18);
+  }
+  50% {
+    box-shadow: 0 14px 36px rgba(7, 6, 26, 0.62), 0 0 28px rgba(245, 185, 66, 0.24);
+  }
+}
+
+@keyframes vp-breathe-magenta {
+  0%, 100% {
+    box-shadow: 0 10px 30px rgba(7, 6, 26, 0.55), 0 0 18px rgba(219, 39, 119, 0.18);
+  }
+  50% {
+    box-shadow: 0 14px 36px rgba(7, 6, 26, 0.62), 0 0 28px rgba(244, 114, 182, 0.28);
+  }
+}
+
+@keyframes vp-breathe-teal {
+  0%, 100% {
+    box-shadow: 0 10px 30px rgba(7, 6, 26, 0.55), 0 0 18px rgba(20, 184, 166, 0.18);
+  }
+  50% {
+    box-shadow: 0 14px 36px rgba(7, 6, 26, 0.62), 0 0 28px rgba(52, 211, 153, 0.26);
+  }
+}
+
+/* Gold gradient shimmer CTA button (52px tall pill) */
+.vp-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  min-height: 52px;
+  border-radius: 9999px;
+  background: linear-gradient(120deg, #E8A82A 0%, #FFE3A3 50%, #F5B942 100%);
+  color: #07061A;
+  font-weight: 700;
+  box-shadow: 0 6px 22px rgba(245, 185, 66, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vp-btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 28%, rgba(255, 255, 255, 0.62) 50%, transparent 72%);
+  transform: translateX(-120%);
+  animation: vp-shimmer-sweep 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vp-btn-shimmer:hover {
+    box-shadow: 0 8px 28px rgba(255, 227, 163, 0.48);
+  }
+}
+
+.vp-btn-shimmer:active {
+  transform: scale(0.99);
+}
+
+@keyframes vp-shimmer-sweep {
+  0%, 58% {
+    transform: translateX(-120%);
+  }
+  82%, 100% {
+    transform: translateX(120%);
+  }
+}
+
+/* Gold price pill */
+.vp-price-pill {
+  background: linear-gradient(120deg, #F5B942 0%, #FFE3A3 100%);
+  color: #07061A;
+  border-radius: 9999px;
+  box-shadow: 0 0 14px rgba(245, 185, 66, 0.3);
+}
+
+/* Animated product icons */
+.vp-icon-wheel {
+  transform-origin: center;
+  animation: vp-wheel-spin 22s linear infinite;
+}
+
+.vp-icon-orbit {
+  transform-origin: 20px 20px;
+  animation: vp-wheel-spin 8s linear infinite;
+}
+
+.vp-icon-orbit-dot {
+  transform-origin: 16px 16px;
+  animation: vp-wheel-spin 6.5s linear infinite;
+}
+
+.vp-icon-flame {
+  transform-origin: 20px 20px;
+  animation: vp-flame-flicker 1.9s ease-in-out infinite;
+}
+
+.vp-icon-diya-glow {
+  transform-origin: 20px 15px;
+  animation: vp-diya-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes vp-flame-flicker {
+  0%, 100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  25% {
+    transform: scale(0.96, 1.07) rotate(-2deg);
+  }
+  55% {
+    transform: scale(1.04, 0.96) rotate(2deg);
+  }
+  80% {
+    transform: scale(0.98, 1.05) rotate(-1deg);
+  }
+}
+
+@keyframes vp-diya-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+/* Trust strip glowing icon circles */
+.vp-trust-circle {
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.28) 0%, rgba(20, 184, 166, 0.08) 70%);
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  box-shadow: 0 0 12px rgba(20, 184, 166, 0.26);
+}
+
+/* Free preview gold sparkle burst */
+.vp-sparkle-burst {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.vp-sparkle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #FFF7DC 0%, #F5B942 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(255, 227, 163, 0.9);
+  opacity: 0;
+  animation: vp-sparkle-pop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vp-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty)), 0) scale(1.1);
+  }
+}
+
+/* Screen-mode form controls: 16px prevents iOS zoom, gold focus rings, dark select menus */
+main input:not([type="checkbox"]):not([type="radio"]),
+main select,
+main textarea {
+  font-size: 16px;
+}
+
+main select option {
+  background-color: #110D33;
+  color: #F4F1FF;
+}
+
+main input:not([type="checkbox"]):not([type="radio"]):focus,
+main select:focus,
+main textarea:focus {
+  outline: none;
+  border-color: #F5B942;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-nebula,
+  .vp-zodiac-wheel,
+  .vp-float-glyph,
+  .vp-star,
+  .vp-logo-star,
+  .vp-logo-pulse,
+  .vp-fade-up,
+  .vp-product-card-varshphal,
+  .vp-product-card-love,
+  .vp-product-card-muhurat,
+  .vp-btn-shimmer::after,
+  .vp-icon-wheel,
+  .vp-icon-orbit,
+  .vp-icon-orbit-dot,
+  .vp-icon-flame,
+  .vp-icon-diya-glow,
+  .vp-sparkle {
+    animation: none !important;
+  }
+  .vp-logo-pulse {
+    stroke-dashoffset: 0;
+  }
+  .vp-fade-up,
+  .vp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .vp-float-glyph,
+  .vp-sparkle-burst {
+    display: none;
+  }
+  .vp-zodiac-wheel {
+    opacity: 0.35;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Screen-mode ReportView sections: solid on phones for smooth scrolling, glass on desktop */
+.vp-report-screen > section {
+  background-color: rgba(17, 13, 51, 0.88);
+  border-color: rgba(244, 241, 255, 0.14);
+  box-shadow: 0 12px 36px rgba(3, 2, 14, 0.36);
+}
+
+@media (min-width: 1024px) {
+  .vp-report-screen > section {
+    background-color: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vp-header-glass,
+  .vp-glass-card,
+  .vp-product-card,
+  .vp-report-screen > section,
+  .vp-sticky-bar {
+    background-color: rgba(17, 13, 51, 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.vp-report-screen > section .bg-cream\/70,
+.vp-report-screen > section .bg-cream\/60 {
+  background-color: rgba(7, 6, 26, 0.56);
+  border: 1px solid rgba(244, 241, 255, 0.08);
+}
+
+/* White-paper styling for A4 PDF export container */
+#pdf-root {
+  background-color: #FFFFFF;
+  color: #1B1930;
+}
+
+.vp-pdf-sheet {
+  background-color: #FFFFFF;
+  color: #1B1930;
+  color-scheme: light;
+  --color-space-900: #1B1930;
+  --color-space-800: #F4F2FA;
+  --color-night: #1B1930;
+  --color-indigo: #2B2766;
+  --color-saffron: #B57312;
+  --color-gold: #B57312;
+  --color-gold-light: #7A4B08;
+  --color-cream: #F7F4FC;
+  --color-card: #FFFFFF;
+  --color-ink: #1F1D3A;
+  --color-muted: #4E4A66;
+  --color-rose: #F8E6EA;
+  --color-sage: #E6F2EB;
+  --color-sky: #ECE9F9;
+}
+
+.avoid-break {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.page-break-after {
+  break-after: page;
+  page-break-after: always;
+}

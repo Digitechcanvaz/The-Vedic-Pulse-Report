@@ -1,0 +1,73 @@
+{
+  "year": 2027,
+  "city": "New Delhi",
+  "coords": {
+    "lat": 28.6139,
+    "lon": 77.209,
+    "tz": "Asia/Kolkata"
+  },
+  "ayanamsa": "Lahiri",
+  "updatedOn": "2026-12-19",
+  "periods": [
+    {
+      "type": "kharmas",
+      "title": "Kharmas (Sun in Dhanu)",
+      "fromDate": "2027-01-01",
+      "toDate": "2027-01-14",
+      "fromLabel": "1 Jan 2027",
+      "toLabel": "14 Jan 2027",
+      "days": 14,
+      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai."
+    },
+    {
+      "type": "kharmas",
+      "title": "Kharmas (Sun in Meena)",
+      "fromDate": "2027-03-16",
+      "toDate": "2027-04-14",
+      "fromLabel": "16 Mar 2027",
+      "toLabel": "14 Apr 2027",
+      "days": 30,
+      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai."
+    },
+    {
+      "type": "shukra_asta",
+      "title": "Shukra Asta (Venus combust)",
+      "fromDate": "2027-07-07",
+      "toDate": "2027-09-17",
+      "fromLabel": "7 Jul 2027",
+      "toLabel": "17 Sep 2027",
+      "days": 73,
+      "note": "Shukra Asta ke dauran shaadi, sagai aur griha pravesh ke muhurat avoid kiye jaate hain."
+    },
+    {
+      "type": "chaturmas",
+      "title": "Chaturmas (Devshayani se Devutthana Ekadashi)",
+      "fromDate": "2027-07-14",
+      "toDate": "2027-11-10",
+      "fromLabel": "14 Jul 2027",
+      "toLabel": "10 Nov 2027",
+      "days": 120,
+      "note": "Is dauran vivah, sagai aur griha pravesh jaise manglik sanskar nahi kiye jaate."
+    },
+    {
+      "type": "guru_asta",
+      "title": "Guru Asta (Jupiter combust)",
+      "fromDate": "2027-08-17",
+      "toDate": "2027-09-14",
+      "fromLabel": "17 Aug 2027",
+      "toLabel": "14 Sep 2027",
+      "days": 29,
+      "note": "Guru Asta ke samay vivah, sagai aur griha pravesh ke shubh muhurat nahi liye jaate."
+    },
+    {
+      "type": "kharmas",
+      "title": "Kharmas (Sun in Dhanu)",
+      "fromDate": "2027-12-17",
+      "toDate": "2027-12-31",
+      "fromLabel": "17 Dec 2027",
+      "toLabel": "31 Dec 2027",
+      "days": 15,
+      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai."
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import type { Lang } from '../lib/api';
+import { store } from '../lib/browser';
+import en from './en.json';
+import hi from './hi.json';
+import bn from './bn.json';
+import hn from './hn.json';
+
+type DictNode = string | string[] | { [key: string]: unknown };
+const DICTS: Record<Lang, Record<string, unknown>> = { en, hi, bn, hn };
+const LOCALES: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', hn: 'en-IN' };
+
+function lookup(obj: Record<string, unknown>, path: string): unknown {
+  return path.split('.').reduce<unknown>((acc, k) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[k] : undefined), obj);
+}
+
+function interpolate(str: string, vars?: Record<string, string | number>): string {
+  if (!vars) return str;
+  return str.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+}
+
+function ensureScriptFont(lang: Lang): void {
+  if (lang === 'en' || lang === 'hn') return;
+  const id = `vp-font-${lang}`;
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href =
+    lang === 'hi'
+      ? 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap'
+      : 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600&display=swap';
+  document.head.appendChild(link);
+}
+
+interface I18nCtx {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+  tList: <T = string>(key: string) => T[];
+}
+
+const Ctx = createContext<I18nCtx>({
+  lang: 'hn',
+  setLang: () => undefined,
+  t: (k) => k,
+  tList: () => [],
+});
+
+export function translateIn(lang: Lang, key: string, vars?: Record<string, string | number>): string {
+  const val = lookup(DICTS[lang], key) ?? lookup(DICTS.en, key);
+  if (typeof val === 'string') return interpolate(val, vars);
+  return key;
+}
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(() => {
+    const saved = store.get<string>('vp_lang', 'hn');
+    return saved === 'en' || saved === 'hi' || saved === 'bn' || saved === 'hn' ? saved : 'hn';
+  });
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'hn' ? 'hi-Latn' : lang;
+    store.set('vp_lang', lang);
+    ensureScriptFont(lang);
+  }, [lang]);
+
+  const t = (key: string, vars?: Record<string, string | number>): string => translateIn(lang, key, vars);
+
+  const tList = <T = string>(key: string): T[] => {
+    const val = lookup(DICTS[lang], key) ?? lookup(DICTS.en, key);
+    return Array.isArray(val) ? (val as T[]) : [];
+  };
+
+  return <Ctx.Provider value={{ lang, setLang: setLangState, t, tList }}>{children}</Ctx.Provider>;
+}
+
+export const useI18n = () => useContext(Ctx);
+
+/** Parse wall-clock date/time from an API ISO string (never shifts to viewer timezone). */
+export function formatWallDate(isoOrDate: string, lang: Lang, withYear = true): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoOrDate);
+  if (!m) return isoOrDate;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+  return new Intl.DateTimeFormat(LOCALES[lang], {
+    day: 'numeric',
+    month: 'short',
+    year: withYear ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  }).format(d);
+}
+
+export function formatWallTime(iso: string, lang: Lang): string {
+  const m = /T(\d{2}):(\d{2})/.exec(iso);
+  if (!m) return iso;
+  const d = new Date(Date.UTC(2020, 0, 1, Number(m[1]), Number(m[2]), 0));
+  return new Intl.DateTimeFormat(LOCALES[lang], {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'UTC',
+  }).format(d);
+}
+
+export function formatWallDateTime(iso: string, lang: Lang): string {
+  return `${formatWallDate(iso, lang)}, ${formatWallTime(iso, lang)}`;
+}
+
+export function formatMonthYear(ym: string, lang: Lang): string {
+  const m = /^(\d{4})-(\d{2})/.exec(ym);
+  if (!m) return ym;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 15, 12, 0, 0));
+  return new Intl.DateTimeFormat(LOCALES[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
+}
+
+export function monthName(month1to12: number, lang: Lang): string {
+  const d = new Date(Date.UTC(2024, month1to12 - 1, 15, 12, 0, 0));
+  return new Intl.DateTimeFormat(LOCALES[lang], { month: 'long', timeZone: 'UTC' }).format(d);
+}
+
+export type DictLookup = DictNode;

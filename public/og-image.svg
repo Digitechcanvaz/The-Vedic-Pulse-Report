@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <defs>
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07061A" />
+      <stop offset="52%" stop-color="#110D33" />
+      <stop offset="100%" stop-color="#1D1247" />
+    </linearGradient>
+    <radialGradient id="ogGlowViolet" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 110) scale(480 340)">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ogGlowGold" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(945 315) scale(310 310)">
+      <stop offset="0%" stop-color="#F5B942" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#DB2777" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#07061A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ogGold" x1="780" y1="160" x2="1100" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE3A3" />
+      <stop offset="100%" stop-color="#F5B942" />
+    </linearGradient>
+    <linearGradient id="ogPulse" x1="88" y1="470" x2="1112" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5B942" stop-opacity="0.25" />
+      <stop offset="45%" stop-color="#FFE3A3" />
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.7" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogBg)" />
+  <rect width="1200" height="630" fill="url(#ogGlowViolet)" />
+  <rect width="1200" height="630" fill="url(#ogGlowGold)" />
+
+  <!-- Decorative zodiac rings -->
+  <circle cx="945" cy="315" r="228" stroke="#F5B942" stroke-opacity="0.22" stroke-width="2" />
+  <circle cx="945" cy="315" r="176" stroke="#FFE3A3" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="6 10" />
+  <circle cx="945" cy="315" r="118" stroke="#7C3AED" stroke-opacity="0.45" stroke-width="2" />
+
+  <!-- Small subtle star dots -->
+  <circle cx="140" cy="110" r="2.2" fill="#FFE3A3" fill-opacity="0.8" />
+  <circle cx="310" cy="78" r="1.8" fill="#F4F1FF" fill-opacity="0.65" />
+  <circle cx="540" cy="128" r="2.5" fill="#9FEAE2" fill-opacity="0.7" />
+  <circle cx="670" cy="86" r="1.8" fill="#FFE3A3" fill-opacity="0.75" />
+  <circle cx="760" cy="520" r="2.2" fill="#F4F1FF" fill-opacity="0.6" />
+  <circle cx="1095" cy="118" r="2.4" fill="#FFE3A3" fill-opacity="0.85" />
+  <circle cx="1128" cy="495" r="2" fill="#9FEAE2" fill-opacity="0.7" />
+  <circle cx="185" cy="540" r="1.8" fill="#FFE3A3" fill-opacity="0.65" />
+
+  <!-- Gold eight-point star emblem -->
+  <path
+    d="M945 155L964 296L1105 315L964 334L945 475L926 334L785 315L926 296L945 155Z"
+    fill="url(#ogGold)"
+  />
+  <path
+    d="M945 235L955 305L1025 315L955 325L945 395L935 325L865 315L935 305L945 235Z"
+    fill="#FFF7DC"
+    fill-opacity="0.8"
+  />
+
+  <!-- Pulse line -->
+  <path
+    d="M88 470H420L456 410L496 526L538 438L568 470H1112"
+    stroke="url(#ogPulse)"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Border frame -->
+  <rect x="28" y="28" width="1144" height="574" rx="28" stroke="#F5B942" stroke-opacity="0.22" stroke-width="1.5" />
+
+  <!-- Brand & Copy -->
+  <text x="88" y="198" fill="#F5B942" font-family="DejaVu Serif, Georgia, serif" font-size="28" font-weight="bold" letter-spacing="4">
+    THE VEDIC PULSE
+  </text>
+  <text x="88" y="278" fill="#FFF7DC" font-family="DejaVu Serif, Georgia, serif" font-size="56" font-weight="bold">
+    Aapke sitare, bilkul
+  </text>
+  <text x="88" y="344" fill="#FFE3A3" font-family="DejaVu Serif, Georgia, serif" font-size="56" font-weight="bold">
+    sahi KP calculation.
+  </text>
+  <text x="88" y="405" fill="#CFC8F0" font-family="DejaVu Sans, sans-serif" font-size="26">
+    Varshphal 2027  ·  36 Guna Milan  ·  Shubh Muhurat
+  </text>
+  <text x="88" y="548" fill="#FFE3A3" font-family="DejaVu Sans, sans-serif" font-size="22">
+    Pay karne se pehle FREE chart preview  ·  Instant PDF  ·  www.thevedicpulse.in
+  </text>
+</svg>

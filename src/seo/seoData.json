@@ -1,0 +1,611 @@
+{
+  "defaultSiteUrl": "https://www.thevedicpulse.in",
+  "brand": "The Vedic Pulse",
+  "locale": "en_IN",
+  "noindexPrefixes": [
+    "/report",
+    "/find-report",
+    "/admin",
+    "/sample",
+    "/payment",
+    "/success",
+    "/thank-you"
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "type": "home",
+      "priority": "1.0",
+      "changefreq": "weekly",
+      "title": "The Vedic Pulse — Varshphal 2027, Love & Shubh Muhurat",
+      "description": "KP astrology reports Hinglish mein: Varshphal 2027, 36 Guna Milan aur Shubh Muhurat. Swiss Ephemeris calculation, pay se pehle FREE preview dekhein.",
+      "breadcrumbLabel": "Home",
+      "h1": "Aapke sitare, bilkul sahi calculation ke saath.",
+      "intro": "Teeno mein pehle FREE preview dekhein, pasand aaye tab pay karein.",
+      "sections": [
+        {
+          "h2": "Humare Personal KP Astrology Reports",
+          "paragraphs": [
+            "Har chart Swiss Ephemeris aur Krishnamurti Paddhati (KP) ayanamsa ke saath calculate hota hai. Pay karne se pehle apna Lagna, Rashi aur Nakshatra free preview mein verify karein."
+          ],
+          "bullets": [
+            "Varshphal 2027 (₹99) — Pura saal, mahine-dar-mahine: dasha, career, love aur transits",
+            "Love Compatibility (₹99) — 36 Guna Milan + KP relationship reading. Partner ka birth time optional",
+            "Shubh Muhurat (₹149) — Ghar (Griha Pravesh Muhurat), gaadi, business, shaadi ka best date & time"
+          ]
+        },
+        {
+          "h2": "Yeh kaise kaam karta hai",
+          "paragraphs": [
+            "1. Apni birth date, time (agar pata ho) aur city chunein.",
+            "2. Ek bhi rupaya dene se pehle apna Lagna, Rashi aur Nakshatra free dekhein.",
+            "3. Pay karein aur screen + PDF dono mein report turant download karein (aksar 2 minute ke andar)."
+          ]
+        },
+        {
+          "h2": "Humare charts itne sahi kyun hote hain",
+          "paragraphs": [
+            "Zyadatar astrology apps house cusps ka rough andaza lagate hain ya ayanamsas mix kar dete hain. Hum har planet aur Placidus house cusp Swiss Ephemeris se Krishnamurti (KP) ayanamsa ke saath calculate karte hain — wahi engine jo professional astrologers use karte hain.",
+            "KP astrology mein kuch minute ka bhi birth-time difference aapka Lagna (Ascendant) ya sub-lord badal sakta hai. Agar kuch minute ki galti se aapka Lagna badal sakta hai, toh hum aapko saaf batate hain."
+          ]
+        }
+      ],
+      "useHomeFaq": true
+    },
+    {
+      "path": "/varshphal",
+      "type": "product",
+      "priority": "0.9",
+      "changefreq": "weekly",
+      "title": "Varshphal 2027 Report (KP) — ₹99 | The Vedic Pulse",
+      "description": "Varshphal 2027 report Hinglish, English, Hindi ya Bengali mein. 12-month Dasha, career, love aur transits — pay se pehle FREE Lagna & Rashi preview.",
+      "breadcrumbLabel": "Varshphal 2027",
+      "product": {
+        "id": "varshphal",
+        "name": "Varshphal 2027 — KP Year Ahead Report",
+        "price": "99",
+        "currency": "INR",
+        "availability": "https://schema.org/InStock",
+        "category": "Personal Astrology Report (PDF)"
+      },
+      "h1": "Varshphal 2027 — Aapka KP Year Ahead Report",
+      "intro": "Pura saal 2027, mahine-dar-mahine samjhein exact Mahadasha, Antardasha aur Pratyantardasha dates ke saath. Pay karne se pehle FREE Lagna, Rashi aur Nakshatra preview dekhein.",
+      "sections": [
+        {
+          "h2": "Varshphal 2027 Report mein kya milega",
+          "paragraphs": [
+            "Yeh personal digital PDF report aapke exact birth chart par Swiss Ephemeris aur KP Placidus houses se banti hai. Koi generic sun-sign prediction nahi — sab kuch aapke apni birth chart ke Dasha aur Gochar par based hota hai."
+          ],
+          "bullets": [
+            "12-month forecast exact Mahadasha, Antardasha aur Pratyantardasha dates ke saath",
+            "Jupiter (Guru), Saturn (Shani) aur Rahu–Ketu transits plus Varsha Pravesh (birthday chart)",
+            "Career, paisa, love aur wellbeing guidance, simple practical upayon ke saath (PDF)",
+            "Hinglish, English, Hindi ya Bengali mein instant downloadable PDF"
+          ]
+        },
+        {
+          "h2": "Exact birth time nahi pata toh kya karein?",
+          "paragraphs": [
+            "Agar aapko exact birth time nahi pata, toh form mein \"Mujhe exact birth time nahi pata\" tick karein. Hum aapki Moon Rashi aur Nakshatra imaandaari se nikalte hain aur Moon-based houses par reading focus karte hain."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Varshphal 2027 report kitni der mein milti hai?",
+          "a": "Razorpay se UPI ya card payment successful hone ke baad report aksar 2 minute ke andar screen par khul jaati hai aur aap PDF turant download kar sakte hain. Permanent link email par bhi bheja jaata hai."
+        },
+        {
+          "q": "Kya pay karne se pehle free preview milta hai?",
+          "a": "Haan. Aap bina pay kiye apna Lagna, Rashi, Nakshatra aur current Dasha dekh sakte hain. Jab details bilkul sahi lagein tabhi ₹99 pay karein."
+        },
+        {
+          "q": "Varshphal report kis language mein milegi?",
+          "a": "Payment step par aap Hinglish, English, Hindi (Devanagari) ya Bengali (Bangla) chun sakte hain."
+        }
+      ]
+    },
+    {
+      "path": "/love",
+      "type": "product",
+      "priority": "0.9",
+      "changefreq": "weekly",
+      "title": "Love Compatibility & 36 Guna Milan — ₹99 | Vedic Pulse",
+      "description": "36 Guna Milan (Ashtakoot) + KP Love Compatibility report. Partner ka birth time optional. Pay se pehle FREE preview dekhein aur turant PDF paayein.",
+      "breadcrumbLabel": "Love Compatibility",
+      "product": {
+        "id": "love",
+        "name": "Love Compatibility Report (KP + 36 Guna Milan)",
+        "price": "99",
+        "currency": "INR",
+        "availability": "https://schema.org/InStock",
+        "category": "Compatibility Astrology Report (PDF)"
+      },
+      "h1": "Love Compatibility & 36 Guna Milan Report (KP)",
+      "intro": "Sirf Guna score par ruk kar nahi — 36 Guna Milan (Ashtakoot) ke saath 5th, 7th aur 11th house cusps ki deep KP relationship analysis. Partner ka birth time optional hai.",
+      "sections": [
+        {
+          "h2": "Love Compatibility Report mein kya milega",
+          "paragraphs": [
+            "Har relationship unique hoti hai. Hum emotional tuning, long-term commitment periods, communication patterns aur Manglik check ko bina daraaye, shaant aur practical language mein samjhate hain."
+          ],
+          "bullets": [
+            "Poora 36 Guna Milan (Ashtakoot) score table: Varna, Vashya, Tara, Yoni, Maitri, Gana, Bhakoot, Nadi",
+            "5th, 7th aur 11th cusps ki KP reading plus calm Manglik check",
+            "Sirf partner ki date of birth pata ho tab bhi saare possible Moon positions dikhaye jaate hain",
+            "Hinglish, English, Hindi ya Bengali mein instant downloadable PDF"
+          ]
+        },
+        {
+          "h2": "Agar sirf partner ki date of birth pata ho",
+          "paragraphs": [
+            "Koi baat nahi. Partner ke time ke liye \"Andaza\" ya \"Nahi pata\" chunein. Agar us date par Moon Nakshatra ya Rashi badla ho, toh hum har possibility calculate karke aapko likely Guna Milan range imaandaari se dikhate hain."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Kya partner ka exact birth time zaroori hai?",
+          "a": "Nahi. Guna Milan Moon sign aur Nakshatra par based hota hai jo date se mil jaata hai. Agar us din Moon sign badla ho toh hum dono options calculate karke dikhate hain."
+        },
+        {
+          "q": "Kya yeh report Manglik dosha bhi check karti hai?",
+          "a": "Haan, dono charts ke liye calm aur balanced Manglik check include hota hai — bina kisi dar ya mehenge gemstone upay ke."
+        },
+        {
+          "q": "Report kitne ki hai aur payment kaise hoti hai?",
+          "a": "Poori report one-time ₹99 ki hai. UPI, card ya netbanking Razorpay ke zariye secure payment hoti hai."
+        }
+      ]
+    },
+    {
+      "path": "/muhurat",
+      "type": "product",
+      "priority": "0.9",
+      "changefreq": "weekly",
+      "title": "Shubh Muhurat Finder (Personal) — ₹149 | Vedic Pulse",
+      "description": "Griha Pravesh Muhurat, gaadi, business aur shaadi ke liye personal shubh dates. Tara Bala, Chandra Bala aur Rahu Kaal filter ke saath instant PDF.",
+      "breadcrumbLabel": "Shubh Muhurat",
+      "product": {
+        "id": "muhurat",
+        "name": "Personal Shubh Muhurat Finder Report",
+        "price": "149",
+        "currency": "INR",
+        "availability": "https://schema.org/InStock",
+        "category": "Personal Muhurat Report (PDF)"
+      },
+      "h1": "Personal Shubh Muhurat Finder — Ghar, Gaadi, Business, Shaadi",
+      "intro": "Griha Pravesh Muhurat, nayi gaadi, business opening, engagement ya shaadi ke liye aapke city aur birth Nakshatra ke hisaab se best date aur time windows.",
+      "sections": [
+        {
+          "h2": "Shubh Muhurat Report mein kya milega",
+          "paragraphs": [
+            "Generic calendar dates sabke liye same nahi hoti. Hum aapki city ke sunrise/sunset, local Rahu Kaal, aur aapke janam Nakshatra se Tara Bala aur Chandra Bala filter lagate hain."
+          ],
+          "bullets": [
+            "6 tak best date + time windows, Rahu Kaal aur blocked periods ko hata kar",
+            "Aapke Tara Bala aur Chandra Bala ke hisaab se personalised",
+            "Kharmas, Chaturmas aur Guru/Shukra Asta avoid karne wale periods clearly listed",
+            "Griha Pravesh Muhurat, vehicle purchase, business launch, engagement aur marriage support"
+          ]
+        },
+        {
+          "h2": "Kis city aur kitne din ki range dekh sakte hain?",
+          "paragraphs": [
+            "Aap apni event city search karke agle 30, 60, 90 ya 120 din tak ki date range check kar sakte hain. Pay karne se pehle free preview mein dikh jaata hai ki kitne clear shubh windows mile."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Kya Griha Pravesh Muhurat ke liye personal birth details lagti hain?",
+          "a": "Haan. Birth Nakshatra se aapka Tara Bala aur Chandra Bala check hota hai taaki date sirf panchang se nahi, aapke liye bhi shubh ho."
+        },
+        {
+          "q": "Agar selected dates mein koi shubh window na mile toh?",
+          "a": "Pay karne se pehle free preview mein hi yeh dikh jaata hai. Aap date range badha kar naye shubh windows free mein check kar sakte hain."
+        },
+        {
+          "q": "Shubh Muhurat report ka price kya hai?",
+          "a": "Yeh personal PDF report one-time ₹149 ki hai, koi subscription nahi."
+        }
+      ]
+    },
+    {
+      "path": "/about",
+      "type": "info",
+      "priority": "0.6",
+      "changefreq": "monthly",
+      "title": "About Us — KP Astrology | The Vedic Pulse",
+      "description": "The Vedic Pulse Kolkata-based KP astrology service hai. Swiss Ephemeris precision, no fear, no gemstone upsells, aur pehle FREE chart preview.",
+      "breadcrumbLabel": "About Us",
+      "h1": "About The Vedic Pulse",
+      "intro": "Kolkata-based astrology service ek hi soch par bani hai: bilkul sahi astronomical calculation, shaant aur practical language mein.",
+      "sections": [
+        {
+          "h2": "Humara approach",
+          "paragraphs": [
+            "Har chart Swiss Ephemeris se Krishnamurti Paddhati (KP) system aur Placidus houses ke saath calculate hota hai — wahi astronomical engine jo professional astrology software use karta hai.",
+            "Hum kabhi dar nahi failate, remedies ya gemstones nahi bechte, aur pay karne se pehle hamesha free chart preview dikhate hain taaki aap apna Lagna aur Rashi khud check kar sakein."
+          ]
+        },
+        {
+          "h2": "Open-source calculation standard",
+          "paragraphs": [
+            "Calculations Swiss Ephemeris (AGPL-3.0 licence) aur city coordinates GeoNames (CC BY 4.0) par based hain. Payments Razorpay ke zariye secure hote hain."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/pricing",
+      "type": "pricing",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "title": "Pricing — Simple INR Rates | Vedic Pulse",
+      "description": "Varshphal 2027 ₹99, Love Compatibility ₹99, Shubh Muhurat ₹149. One-time INR payment, no subscription, add-on ₹49 aur pehle FREE preview.",
+      "breadcrumbLabel": "Pricing",
+      "h1": "Simple, Transparent Pricing",
+      "intro": "Saari prices Indian Rupees (INR) mein hain aur applicable taxes included hain. One-time payment, koi hidden charge ya subscription nahi.",
+      "sections": [
+        {
+          "h2": "Report Rates",
+          "paragraphs": [
+            "Varshphal 2027 — Your KP Year Ahead: ₹99",
+            "Love Compatibility Report (KP + Guna Milan): ₹99",
+            "Personal Shubh Muhurat Finder: ₹149",
+            "Add-on second report (different product, purchase ke 7 din ke andar): ₹49"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/contact",
+      "type": "info",
+      "priority": "0.6",
+      "changefreq": "monthly",
+      "title": "Contact Us — Support | The Vedic Pulse",
+      "description": "The Vedic Pulse Kolkata support: Mon–Sat 10 AM–7 PM IST. Apni report, refund ya birth-time correction ke liye humse contact karein.",
+      "breadcrumbLabel": "Contact Us",
+      "h1": "Contact The Vedic Pulse",
+      "intro": "Apni report link, payment reference, refund query ya birth-details correction ke liye humari support team se sampark karein.",
+      "sections": [
+        {
+          "h2": "Support Details",
+          "paragraphs": [
+            "Business: The Vedic Pulse, Kolkata, West Bengal, India.",
+            "Email: support@thevedicpulse.in",
+            "Support hours: Mon–Sat, 10 AM–7 PM IST.",
+            "Wrong birth details ki free correction ke liye purchase ke 48 ghante ke andar likhein."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/terms",
+      "type": "legal",
+      "priority": "0.3",
+      "changefreq": "yearly",
+      "title": "Terms & Conditions | The Vedic Pulse",
+      "description": "Terms and conditions for using The Vedic Pulse KP astrology reports, Razorpay payments, digital delivery, and customer eligibility.",
+      "breadcrumbLabel": "Terms & Conditions",
+      "h1": "Terms and Conditions",
+      "intro": "The Vedic Pulse operates personalised digital KP astrology reports calculated with Swiss Ephemeris. In case of any difference, the English version applies.",
+      "sections": [
+        {
+          "h2": "Key Terms",
+          "paragraphs": [
+            "You must be 18 years or older to order a report. Reports are delivered on screen and as downloadable PDF after Razorpay payment.",
+            "Astrology is traditional guidance and self-reflection, not medical, legal or financial advice. Governed by the laws of India with jurisdiction at Kolkata, West Bengal."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/privacy",
+      "type": "legal",
+      "priority": "0.3",
+      "changefreq": "yearly",
+      "title": "Privacy Policy | The Vedic Pulse",
+      "description": "How The Vedic Pulse collects, protects and uses birth details and contact data under India's DPDP Act, 2023. We never sell personal data.",
+      "breadcrumbLabel": "Privacy Policy",
+      "h1": "Privacy Policy",
+      "intro": "We collect only the information needed to calculate and deliver your report and support your order under India's Digital Personal Data Protection Act, 2023.",
+      "sections": [
+        {
+          "h2": "Data Protection",
+          "paragraphs": [
+            "Payments are handled strictly by Razorpay; we never see your UPI PIN, card or bank details. We never sell your personal data.",
+            "Your contact details (email and phone) are never sent to the report writer. You can request access, correction or deletion at any time."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/refund-policy",
+      "type": "legal",
+      "priority": "0.3",
+      "changefreq": "yearly",
+      "title": "Refund & Cancellation Policy | Vedic Pulse",
+      "description": "Full refund if report is not delivered within 24 hours or charged twice. Free one-time correction within 48 hours for wrong birth details.",
+      "breadcrumbLabel": "Refund Policy",
+      "h1": "Refund & Cancellation Policy",
+      "intro": "All reports are digital and created instantly after payment. We stand behind fair refunds for technical issues and duplicate charges.",
+      "sections": [
+        {
+          "h2": "When you qualify for a refund",
+          "paragraphs": [
+            "Full refund applies if payment succeeded but your report was not delivered within 24 hours, you were charged twice, or a technical fault made the report unusable.",
+            "If you entered wrong birth details, write within 48 hours of purchase for one free corrected report. Approved refunds are initiated within 3 working days."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/shipping-policy",
+      "type": "legal",
+      "priority": "0.3",
+      "changefreq": "yearly",
+      "title": "Shipping & Delivery Policy | Vedic Pulse",
+      "description": "Instant digital delivery for all reports — screen view and downloadable PDF usually within 2 minutes plus permanent email link.",
+      "breadcrumbLabel": "Shipping & Delivery",
+      "h1": "Shipping & Delivery Policy",
+      "intro": "All products on The Vedic Pulse are 100% digital. No physical item is shipped and there are no shipping charges.",
+      "sections": [
+        {
+          "h2": "Instant Digital Delivery",
+          "paragraphs": [
+            "Your report opens on screen right after payment, usually within 2 minutes, and can be downloaded as a PDF. A permanent link is also emailed to you."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/disclaimer",
+      "type": "legal",
+      "priority": "0.3",
+      "changefreq": "yearly",
+      "title": "Disclaimer | The Vedic Pulse",
+      "description": "Astrology guidance disclaimer: KP reports are for self-reflection only, not medical, legal or financial advice. No fear or gemstone remedies.",
+      "breadcrumbLabel": "Disclaimer",
+      "h1": "Disclaimer",
+      "intro": "Astrology is traditional knowledge offered for guidance and self-reflection. Outcomes are not guaranteed.",
+      "sections": [
+        {
+          "h2": "Important Notice",
+          "paragraphs": [
+            "Do not use our reports for medical, legal, financial or safety decisions; always consult a qualified professional.",
+            "We do not sell remedies, gemstones, yantras or pujas. For marriage and griha pravesh muhurat, please confirm with your family pandit."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/griha-pravesh-muhurat-2027",
+      "type": "muhurat_calendar",
+      "dataFile": "griha-pravesh-2027.json",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "title": "Griha Pravesh Muhurat 2027: Shubh Dates & Timings",
+      "description": "2027 ke month-wise Griha Pravesh Muhurat dates, tithi, nakshatra aur best time windows (New Delhi). Swiss Ephemeris Lahiri panchang calculation.",
+      "breadcrumbLabel": "Griha Pravesh Muhurat 2027",
+      "h1": "Griha Pravesh Muhurat 2027 — Month-wise Shubh Dates & Timings",
+      "intro": "Naye ghar mein pravesh karne ke liye 2027 ke month-wise shubh Griha Pravesh muhurat yahan diye gaye hain. Rahu Kaal, Vishti, Kharmas, Chaturmas, Guru aur Shukra Asta hata kar calculated.",
+      "faq": [
+        {
+          "q": "Griha Pravesh ke liye 2027 mein kaunse mahine sabse ache hain?",
+          "a": "Kharmas aur Chaturmas ke bahar January (15 ke baad), February, early March, late April, May, June, November (Devutthana Ekadashi ke baad) aur early December mein sabse zyada general shubh dates milti hain."
+        },
+        {
+          "q": "Kya Kharmas ya Chaturmas mein Griha Pravesh kar sakte hain?",
+          "a": "Traditional panchang rules mein Kharmas, Chaturmas, Guru Asta aur Shukra Asta ke dauran naye ghar mein Griha Pravesh taala jaata hai."
+        },
+        {
+          "q": "Meri city alag hai toh timing kaise dekhein?",
+          "a": "Yahan diye timings New Delhi ke liye hain. Apni city ke exact sunrise, Rahu Kaal aur personal birth chart ke hisaab se Personal Shubh Muhurat report (₹149) le sakte hain."
+        }
+      ]
+    },
+    {
+      "path": "/gaadi-kharidne-ka-shubh-muhurat-2027",
+      "type": "muhurat_calendar",
+      "dataFile": "vehicle-2027.json",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "title": "Gaadi Kharidne ka Shubh Muhurat 2027 (Car & Bike)",
+      "description": "2027 mein car, bike ya gaadi kharidne aur delivery ke shubh muhurat dates, time window, tithi aur nakshatra. Swiss Ephemeris Lahiri calculation.",
+      "breadcrumbLabel": "Gaadi Muhurat 2027",
+      "h1": "Gaadi Kharidne ka Shubh Muhurat 2027 — Car & Bike Delivery Dates",
+      "intro": "2027 mein nayi car, bike ya commercial vehicle kharidne aur delivery lene ke liye month-wise shubh muhurat dates, Rahu Kaal aur Vishti hata kar.",
+      "faq": [
+        {
+          "q": "Kya Saturday ko gaadi kharidna sahi hota hai?",
+          "a": "Traditional North Indian muhurat rules mein gaadi purchase ke liye Sunday, Monday, Wednesday, Thursday aur Friday ko zyada prefer kiya jaata hai."
+        },
+        {
+          "q": "Car booking aur delivery mein kis din muhurat dekhna chahiye?",
+          "a": "Shubh muhurat delivery (ghar laane aur key lene) ke time ke liye zyada important mana jaata hai."
+        },
+        {
+          "q": "Kya personal Janma Nakshatra se check karna zaroori hai?",
+          "a": "Haan, Personal Shubh Muhurat report (₹149) mein aapke Tara Bala aur Chandra Bala ke mutabik best dates filter ho jaati hain."
+        }
+      ]
+    },
+    {
+      "path": "/business-shuru-karne-ka-muhurat-2027",
+      "type": "muhurat_calendar",
+      "dataFile": "business-2027.json",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "title": "Business Shuru Karne ka Muhurat 2027 — Shop/Office",
+      "description": "2027 mein naya business, dukaan, office ya startup shuru karne ke shubh muhurat dates, weekday, best time, tithi aur nakshatra (New Delhi).",
+      "breadcrumbLabel": "Business Muhurat 2027",
+      "h1": "Business Shuru Karne ka Muhurat 2027 — Shop, Office & Startup Dates",
+      "intro": "Nayi dukaan, office, startup ya company opening ke liye 2027 ke month-wise shubh muhurat windows. Kharmas, Rahu Kaal aur Vishti hata kar calculated.",
+      "faq": [
+        {
+          "q": "Naya business shuru karne ke liye kaunsa din sabse best hai?",
+          "a": "Panchang rules mein Wednesday, Thursday, Friday aur Monday business opening ke liye sabse zyada shubh maane jaate hain."
+        },
+        {
+          "q": "Kya Kharmas mein dukaan ya office kholna chahiye?",
+          "a": "Zyadatar paramparaon mein Kharmas (Dhanu aur Meena Sankranti) ke dauran naya business opening postpone kiya jaata hai."
+        },
+        {
+          "q": "Apne naam aur city ke hisaab se best opening time kaise milega?",
+          "a": "Personal Shubh Muhurat report (₹149) aapki city aur birth Nakshatra ke Tara Bala / Chandra Bala ke hisaab se best dates deti hai."
+        }
+      ]
+    },
+    {
+      "path": "/shaadi-muhurat-2027",
+      "type": "muhurat_calendar",
+      "dataFile": "marriage-2027.json",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "title": "Shaadi Muhurat 2027: Vivah Shubh Dates & Timings",
+      "description": "2027 ke month-wise Shaadi (Vivah) Muhurat dates, tithi, nakshatra aur panchang timings. Kharmas, Chaturmas aur Guru/Shukra Asta hata kar.",
+      "breadcrumbLabel": "Shaadi Muhurat 2027",
+      "h1": "Shaadi Muhurat 2027 — Month-wise Vivah Shubh Dates (Panchang)",
+      "intro": "2027 mein shaadi (Vivah) ke liye month-wise panchang-shuddhi dates yahan di gayi hain, Kharmas, Chaturmas, Guru Asta aur Shukra Asta hata kar.",
+      "faq": [
+        {
+          "q": "2027 mein shaadi ke liye kaunse mahine blocked hain?",
+          "a": "2027 mein 1–14 Jan aur 16 Mar–14 Apr (Kharmas), 7 Jul–17 Sep (Shukra Asta), 14 Jul–10 Nov (Chaturmas), 17 Aug–14 Sep (Guru Asta) aur 17–31 Dec (Kharmas) mein general vivah muhurat nahi hote."
+        },
+        {
+          "q": "Kya pehle kundli milan karna chahiye?",
+          "a": "Haan, date fix karne se pehle Love Compatibility (36 Guna Milan + KP) report se compatibility aur Manglik check dekh lena useful hota hai."
+        },
+        {
+          "q": "Kya yeh dates sabhi regions ke liye identical hain?",
+          "a": "Regional panchang (North Indian, Bengali, Marathi, South Indian) mein kuch variations hote hain; timings New Delhi ke hisaab se hain."
+        }
+      ]
+    },
+    {
+      "path": "/sagai-engagement-muhurat-2027",
+      "type": "muhurat_calendar",
+      "dataFile": "engagement-2027.json",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "title": "Sagai & Engagement Muhurat 2027: Roka Shubh Dates",
+      "description": "2027 mein Sagai, Roka aur Ring Ceremony ke shubh muhurat dates, daytime best window, tithi aur nakshatra. Swiss Ephemeris Lahiri panchang.",
+      "breadcrumbLabel": "Sagai Muhurat 2027",
+      "h1": "Sagai & Engagement Muhurat 2027 — Roka & Ring Ceremony Dates",
+      "intro": "2027 mein Sagai, Roka ya Ring Ceremony ke liye month-wise shubh daytime windows, Kharmas, Chaturmas, Guru aur Shukra Asta hata kar.",
+      "faq": [
+        {
+          "q": "Sagai aur shaadi muhurat mein kya farak hota hai?",
+          "a": "Dono panchang-shuddhi rules follow karte hain, lekin sagai/roka ke liye daytime windows ko preference di jaati hai."
+        },
+        {
+          "q": "Kya 2027 mein July se October ke beech sagai muhurat hai?",
+          "a": "Nahi, is period mein Shukra Asta, Guru Asta aur Chaturmas ke kaaran traditional sagai aur shaadi muhurat avoid kiye jaate hain."
+        },
+        {
+          "q": "Personal chart ke hisaab se dates kaise chunein?",
+          "a": "Personal Shubh Muhurat report (₹149) mein aapki city aur janam Nakshatra ke hisaab se top windows filter ho kar milte hain."
+        }
+      ]
+    },
+    {
+      "path": "/kharmas-chaturmas-2027-dates",
+      "type": "blocked_calendar",
+      "dataFile": "blocked-2027.json",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "title": "Kharmas, Chaturmas, Guru & Shukra Asta 2027 Dates",
+      "description": "2027 ke Kharmas, Chaturmas, Guru Asta, Shukra Asta aur Adhik Maas ki exact start aur end dates. Swiss Ephemeris Lahiri calculation (New Delhi).",
+      "breadcrumbLabel": "Kharmas & Chaturmas 2027",
+      "h1": "Kharmas, Chaturmas, Guru & Shukra Asta 2027 Dates",
+      "intro": "2027 ke saare major blocked panchang periods — Kharmas, Chaturmas, Guru Asta, Shukra Asta aur Adhik Maas check — exact start aur end dates ke saath.",
+      "faq": [
+        {
+          "q": "Kya 2027 mein Adhik Maas hai?",
+          "a": "Nahi. Swiss Ephemeris Lahiri panchang calculation ke mutabik 2027 mein koi Adhik Maas (Malmaas) nahi hai."
+        },
+        {
+          "q": "2027 mein Kharmas kab-kab hai?",
+          "a": "1–14 January 2027 (Sun in Dhanu), 16 March–14 April 2027 (Sun in Meena) aur 17–31 December 2027 (Sun in Dhanu)."
+        },
+        {
+          "q": "2027 mein Chaturmas kab se kab tak hai?",
+          "a": "14 July 2027 (Devshayani Ekadashi) se 10 November 2027 (Devutthana Ekadashi) tak — total 120 din."
+        }
+      ]
+    },
+    {
+      "path": "/varshphal-2027",
+      "type": "guide",
+      "guideSlug": "/varshphal-2027",
+      "priority": "0.85",
+      "changefreq": "monthly",
+      "title": "Varshphal 2027 Kya Hai? KP Calculation, Guide & PDF",
+      "description": "Varshphal 2027 kya hai aur KP astrology se kaise calculate hota hai? Dasha, Varsha Pravesh, transits aur career/love preview — pehle FREE chart dekhein.",
+      "breadcrumbLabel": "Varshphal 2027 Guide"
+    },
+    {
+      "path": "/guna-milan-kya-hai",
+      "type": "guide",
+      "guideSlug": "/guna-milan-kya-hai",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "title": "Guna Milan Kya Hai? 36 Gunas & 8 Kootas Poora Guide",
+      "description": "36 Guna Milan (Ashtakoot) kya hota hai? Varna, Vashya, Tara, Yoni, Maitri, Gana, Bhakoot aur Nadi ke points aur KP matching ka sahi matlab samjhein.",
+      "breadcrumbLabel": "Guna Milan Guide"
+    },
+    {
+      "path": "/love-compatibility-by-date-of-birth",
+      "type": "guide",
+      "guideSlug": "/love-compatibility-by-date-of-birth",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "title": "Love Compatibility by Date of Birth (Time Optional)",
+      "description": "Sirf date of birth se love compatibility aur Guna Milan kaise check karein? Partner ka birth time na pata ho tab bhi range-based accurate reading.",
+      "breadcrumbLabel": "Love Compatibility by DOB"
+    },
+    {
+      "path": "/kp-astrology-kya-hai",
+      "type": "guide",
+      "guideSlug": "/kp-astrology-kya-hai",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "title": "KP Astrology Kya Hai? Sub Lord & Placidus System",
+      "description": "KP astrology (Krishnamurti Paddhati) kya hoti hai aur traditional Vedic kundli se kaise alag hai? Sub-lord, Placidus houses aur accuracy samjhein.",
+      "breadcrumbLabel": "KP Astrology Guide"
+    },
+    {
+      "path": "/sitemap",
+      "type": "info",
+      "priority": "0.4",
+      "changefreq": "monthly",
+      "title": "Sitemap — All Pages | The Vedic Pulse",
+      "description": "The Vedic Pulse ke saare KP astrology reports, 2027 Shubh Muhurat calendars, Hinglish guides aur policy pages ki poori list.",
+      "breadcrumbLabel": "Sitemap",
+      "h1": "Sitemap — All Pages on The Vedic Pulse",
+      "intro": "Sabhi reports, 2027 Shubh Muhurat calendars, Hinglish astrology guides aur policy pages yahan ek jagah par milenge.",
+      "sections": [
+        {
+          "h2": "KP Astrology Reports",
+          "paragraphs": ["Pay karne se pehle teeno reports ka free preview dekhein."],
+          "bullets": [
+            "Varshphal 2027 Report — ₹99",
+            "Love Compatibility & 36 Guna Milan — ₹99",
+            "Personal Shubh Muhurat Finder — ₹149"
+          ]
+        },
+        {
+          "h2": "2027 Shubh Muhurat Calendars & Guides",
+          "paragraphs": ["Swiss Ephemeris (Lahiri ayanamsa) se calculate kiye gaye month-wise calendars aur Hinglish guides."],
+          "bullets": [
+            "Griha Pravesh Muhurat 2027, Gaadi Kharidne ka Shubh Muhurat 2027, Business Shuru Karne ka Muhurat 2027",
+            "Shaadi Muhurat 2027, Sagai & Engagement Muhurat 2027, Kharmas & Chaturmas 2027 Dates",
+            "Varshphal 2027 Guide, Guna Milan Kya Hai, Love Compatibility by Date of Birth, KP Astrology Kya Hai"
+          ]
+        }
+      ]
+    }
+  ]
+}

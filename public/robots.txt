@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /report
+Disallow: /report/
+Disallow: /find-report
+Disallow: /admin
+Disallow: /sample/
+Disallow: /api/
+Disallow: /payment
+Disallow: /success
+Disallow: /thank-you
+
+Sitemap: https://www.thevedicpulse.in/sitemap.xml
