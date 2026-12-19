@@ -284,7 +284,8 @@ export function PrivacyPage() {
         compatibility reports, the details you give about your partner; order and payment references (payment ID,
         amount, status) — card, UPI and bank details are handled only by Razorpay; technical data such as IP address,
         device and browser type; cookies and similar technologies including the Meta Pixel for measuring our
-        advertising.
+        advertising and Microsoft Clarity, which records anonymised page interactions (clicks, scrolling) on our public
+        pages to help us improve them; Clarity masks form fields and is not used on your report page.
       </p>
       <p>
         <strong>Why we use it:</strong> to calculate and deliver your report, to verify payments and prevent fraud, to

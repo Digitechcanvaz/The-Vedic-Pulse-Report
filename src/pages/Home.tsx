@@ -327,13 +327,13 @@ export default function Home() {
           <div className="vp-glass-card rounded-2xl p-4 flex flex-wrap items-center gap-2 text-sm min-w-0">
             <span className="font-semibold text-gold-light">{t('home.myReports')}:</span>
             {savedReports.slice(0, 4).map((r) => (
-              <Link
+              <a
                 key={r.id}
-                to={`/report/${encodeURIComponent(r.id)}?k=${encodeURIComponent(r.k)}`}
+                href={`/report/${encodeURIComponent(r.id)}?k=${encodeURIComponent(r.k)}`}
                 className="min-h-[48px] max-w-full px-4 py-2 rounded-full bg-space-900/70 border border-gold/25 text-cosmic-text font-medium hover:border-gold transition-colors inline-flex items-center [overflow-wrap:anywhere]"
               >
                 {r.name.split(' ')[0]} · {r.product}
-              </Link>
+              </a>
             ))}
           </div>
         )}
