@@ -4,33 +4,93 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/index.ts": { "maxDuration": 300, "includeFiles": "node_modules/swisseph-wasm/wasm/**" }
+    "api/index.ts": {
+      "maxDuration": 300,
+      "includeFiles": "node_modules/swisseph-wasm/wasm/**"
+    }
   },
   "redirects": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "thevedicpulse.in" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "thevedicpulse.in"
+        }
+      ],
       "destination": "https://www.thevedicpulse.in/$1",
       "statusCode": 301
     },
     {
       "source": "/(.*)",
-      "has": [{ "type": "header", "key": "x-forwarded-proto", "value": "http" }],
+      "has": [
+        {
+          "type": "header",
+          "key": "x-forwarded-proto",
+          "value": "http"
+        }
+      ],
       "destination": "https://www.thevedicpulse.in/$1",
       "statusCode": 301
     }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(varshphal|love|muhurat|find-report|about|pricing|contact|terms|privacy|refund-policy|shipping-policy|disclaimer|griha-pravesh-muhurat-2027|gaadi-kharidne-ka-shubh-muhurat-2027|business-shuru-karne-ka-muhurat-2027|shaadi-muhurat-2027|sagai-engagement-muhurat-2027|kharmas-chaturmas-2027-dates|varshphal-2027|guna-milan-kya-hai|love-compatibility-by-date-of-birth|kp-astrology-kya-hai|sitemap|admin)/?",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/report/:id/?",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sample/:product/?",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
-    ] }
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    }
   ]
 }
