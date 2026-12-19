@@ -67,6 +67,18 @@ async function markPaid(o: OrderDoc, paymentId: string, k?: string, base: string
   await timeout(Promise.allSettled(tasks), 3000);
 }
 
+/** The webhook can mark an order paid before the customer's browser returns, and it never knows the access key
+ *  (only its hash is stored). So the "report ready" email is also sent here, the first time the customer opens
+ *  their report link with a valid key, if it has not gone out yet. */
+async function ensureEmail(o: OrderDoc, k: string, base: string): Promise<void> {
+  const store = await getStore();
+  const fresh = await store.getOrder(o.id);
+  if (!fresh || fresh.emailSent || fresh.status === 'created' || fresh.status === 'refunded') return;
+  const name = PRODUCTS[fresh.product].name;
+  const ok = await timeout(sendEmail(fresh.customer.email, `Your ${name} is ready`, reportEmailHtml(fresh.customer.name, name, reportLink(base, fresh.id, k))), 4000);
+  if (ok) await store.updateOrder(fresh.id, { emailSent: true });
+}
+
 async function generate(o: OrderDoc): Promise<void> {
   const store = await getStore();
   try {
@@ -212,6 +224,7 @@ export function createApp(): express.Express {
       if (ok) { await markPaid(order, ok.id, String(req.query.k), baseUrl(req)); order = (await store.getOrder(order.id)) as OrderDoc; }
     }
     if (order.status === 'created') return res.json({ status: 'unpaid', order: publicOrder(order) });
+    await ensureEmail(order, String(req.query.k), baseUrl(req)).catch((e) => console.warn('[email] ensure failed', e));
     if (order.status === 'refunded') return res.json({ status: 'refunded', order: publicOrder(order) });
     if (order.status !== 'ready' && (await store.claimGeneration(order.id))) {
       await generate(order);
