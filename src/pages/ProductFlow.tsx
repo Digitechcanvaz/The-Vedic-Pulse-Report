@@ -548,23 +548,34 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     );
   };
 
+  // Visitors tap the badge, the price and the step tabs expecting to start; take them to the form.
+  const goToForm = (): void => {
+    document.getElementById('vp-flow-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="max-w-[680px] mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
       {/* Header summary */}
       <div className="vp-glass-card rounded-2xl p-5 sm:p-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet/20 border border-violet/35 text-gold-light text-sm font-semibold">
+          <button
+            type="button"
+            onClick={goToForm}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet/20 border border-violet/35 text-gold-light text-sm font-semibold cursor-pointer"
+          >
             <Sparkles className="w-3.5 h-3.5 text-gold shrink-0" />
             {t('flow.freeBadge')}
-          </span>
-          <OfferPrice
-            price={price}
-            regularPrice={isAddon ? undefined : productPricing.regularPrice}
-            discountPct={isAddon ? null : productPricing.discountPct}
-            showOffer={!isAddon && productPricing.showOffer}
-            variant="detail"
-            loaded={offer.loaded}
-          />
+          </button>
+          <div role="button" tabIndex={0} onClick={goToForm} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToForm(); } }} className="cursor-pointer">
+            <OfferPrice
+              price={price}
+              regularPrice={isAddon ? undefined : productPricing.regularPrice}
+              discountPct={isAddon ? null : productPricing.discountPct}
+              showOffer={!isAddon && productPricing.showOffer}
+              variant="detail"
+              loaded={offer.loaded}
+            />
+          </div>
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-cosmic-text">{productTitle}</h1>
         {!isAddon && productPricing.showOffer && offer.endsAt && (
@@ -599,7 +610,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
       )}
 
       {/* Step progress indicator */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+      <div id="vp-flow-form" className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full scroll-mt-20">
         {steps.map((s, idx) => {
           const active = idx === draft.step;
           const done = idx < draft.step;
@@ -607,8 +618,8 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             <button
               key={s}
               type="button"
-              disabled={idx > draft.step}
-              onClick={() => idx < draft.step && patch({ step: idx })}
+              aria-disabled={idx > draft.step}
+              onClick={() => (idx < draft.step ? patch({ step: idx }) : goToForm())}
               className={`shrink-0 sm:flex-1 min-h-[48px] px-3 py-2 rounded-xl text-sm font-semibold transition-colors text-center whitespace-nowrap ${
                 active
                   ? 'bg-violet text-cosmic-text'
