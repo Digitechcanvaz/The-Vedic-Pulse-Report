@@ -394,7 +394,8 @@
     "paymentPlaceholder": "pay_...",
     "submit": "রিপোর্ট খুঁজুন",
     "searching": "খোঁজা হচ্ছে...",
-    "savedOnDevice": "এই ডিভাইসে সংরক্ষিত রিপোর্ট"
+    "savedOnDevice": "এই ডিভাইসে সংরক্ষিত রিপোর্ট",
+    "errBoth": "অনুগ্রহ করে আপনার ইমেল এবং Razorpay Payment ID (pay_ দিয়ে শুরু) দুটোই দিন।"
   },
   "notFound": {
     "title": "পেজ পাওয়া যায়নি",

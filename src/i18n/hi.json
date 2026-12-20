@@ -394,7 +394,8 @@
     "paymentPlaceholder": "pay_...",
     "submit": "मेरा रिपोर्ट खोजें",
     "searching": "खोजा जा रहा है...",
-    "savedOnDevice": "इस डिवाइस पर सहेजे गए रिपोर्ट"
+    "savedOnDevice": "इस डिवाइस पर सहेजे गए रिपोर्ट",
+    "errBoth": "कृपया अपना ईमेल और Razorpay Payment ID (pay_ से शुरू) दोनों भरें।"
   },
   "notFound": {
     "title": "पृष्ठ नहीं मिला",

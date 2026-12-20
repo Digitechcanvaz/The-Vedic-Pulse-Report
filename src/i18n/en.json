@@ -394,7 +394,8 @@
     "paymentPlaceholder": "pay_...",
     "submit": "Find my report",
     "searching": "Searching...",
-    "savedOnDevice": "Reports saved on this device"
+    "savedOnDevice": "Reports saved on this device",
+    "errBoth": "Please enter both your email and the Razorpay Payment ID (it starts with pay_)."
   },
   "notFound": {
     "title": "Page not found",

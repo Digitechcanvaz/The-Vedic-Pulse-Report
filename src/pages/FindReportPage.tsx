@@ -17,6 +17,11 @@ export default function FindReportPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
+    // Checked here (not only by the browser) because in-app browsers often hide the native "fill this field" bubble.
+    if (!email.trim() || !email.includes('@') || !paymentId.trim()) {
+      setErr(t('find.errBoth'));
+      return;
+    }
     setBusy(true);
     try {
       const res = await api.recover(email.trim().toLowerCase(), paymentId.trim());
@@ -36,7 +41,7 @@ export default function FindReportPage() {
           <p className="text-sm text-muted">{t('find.subtitle')}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="find-email" className="block text-sm font-medium text-night">
               {t('find.email')}
@@ -67,7 +72,7 @@ export default function FindReportPage() {
             />
           </div>
 
-          {err && <p className="text-sm text-red-300 font-medium">{err}</p>}
+          {err && <p role="alert" className="text-sm text-red-300 font-medium">{err}</p>}
 
           <button
             type="submit"

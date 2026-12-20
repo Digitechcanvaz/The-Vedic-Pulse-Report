@@ -394,7 +394,8 @@
     "paymentPlaceholder": "pay_...",
     "submit": "Meri report dhoondhein",
     "searching": "Dhoondh rahe hain...",
-    "savedOnDevice": "Is device par saved reports"
+    "savedOnDevice": "Is device par saved reports",
+    "errBoth": "Email aur Razorpay Payment ID (pay_ se shuru) dono daalein."
   },
   "notFound": {
     "title": "Page nahi mila",
