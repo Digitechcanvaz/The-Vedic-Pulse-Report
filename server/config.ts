@@ -9,20 +9,20 @@ export function forecastYear(now = new Date()): number {
 }
 
 export const PRODUCTS: Record<ProductId, { id: ProductId; name: string; pricePaise: number }> = {
-  varshphal: { id: 'varshphal', name: `Varshphal ${forecastYear()} — Your KP Year Ahead`, pricePaise: 9900 },
-  love: { id: 'love', name: 'Love Compatibility Report (KP + Guna Milan)', pricePaise: 9900 },
-  muhurat: { id: 'muhurat', name: 'Personal Shubh Muhurat Finder', pricePaise: 14900 },
+  varshphal: { id: 'varshphal', name: `Varshphal ${forecastYear()} — Your KP Year Ahead`, pricePaise: 1200 },
+  love: { id: 'love', name: 'Love Compatibility Report (KP + Guna Milan)', pricePaise: 1200 },
+  muhurat: { id: 'muhurat', name: 'Personal Shubh Muhurat Finder', pricePaise: 2100 },
 };
 /**
- * Launch offer: a REAL, time-limited price. Until OFFER_END the launch price (pricePaise) is charged;
- * from OFFER_END the regular price is charged, enforced here on the server.
+ * Flat permanent prices (no launch offer, no strikethrough "regular" price). Enforced on the server.
+ * REGULAR_PRICE_PAISE equals the charged price on purpose, so the UI never shows a fake discount.
  */
-export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 49500, love: 49500, muhurat: 74500 };
-export const OFFER_END_ISO = (process.env.LAUNCH_OFFER_END ?? '2026-12-25T23:59:59+05:30').trim();
-export const offerActive = (now = new Date()): boolean => now.getTime() <= Date.parse(OFFER_END_ISO);
-export const priceFor = (id: ProductId, now = new Date()): number => (offerActive(now) ? PRODUCTS[id].pricePaise : REGULAR_PRICE_PAISE[id]);
+export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 1200, love: 1200, muhurat: 2100 };
+export const OFFER_END_ISO = '';
+export const offerActive = (_now = new Date()): boolean => false;
+export const priceFor = (id: ProductId, _now = new Date()): number => PRODUCTS[id].pricePaise;
 /** Price for a second, different report bought within 7 days of a paid order (shown openly on the thank-you page). */
-export const ADDON_PRICE_PAISE = 4900;
+export const ADDON_PRICE_PAISE = 1200;
 
 export const env = (k: string, fallback = ''): string => (process.env[k] ?? fallback).trim();
 export const IS_PROD = env('VERCEL_ENV') === 'production' || env('NODE_ENV') === 'production';

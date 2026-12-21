@@ -25,7 +25,7 @@
       "title": "Varshphal {year}",
       "subtitle": "Your KP Year Ahead",
       "benefit": "Your year ahead, month by month — dasha dates, transits, career, love.",
-      "cta": "See my free preview",
+      "cta": "Get my report",
       "bullets": [
         "12-month forecast with exact Mahadasha, Antardasha & Pratyantardasha dates",
         "Jupiter, Saturn & Rahu–Ketu transits plus Varsha Pravesh (birthday chart)",
@@ -36,7 +36,7 @@
       "title": "Love Compatibility",
       "subtitle": "KP + Guna Milan",
       "benefit": "36-guna match + KP relationship reading. Partner's birth time not needed.",
-      "cta": "See my free preview",
+      "cta": "Get my report",
       "bullets": [
         "Full 36-guna Ashtakoot score table & emotional compatibility",
         "KP reading of 5th, 7th & 11th cusps plus a calm Manglik check",
@@ -47,7 +47,7 @@
       "title": "Shubh Muhurat",
       "subtitle": "Personal Auspicious Dates",
       "benefit": "Your best dates and times for griha pravesh, vehicle, business, engagement or marriage.",
-      "cta": "See my free preview",
+      "cta": "Get my report",
       "bullets": [
         "Up to 6 best date + time windows avoiding Rahu Kaal and blocked periods",
         "Personalised with your Tara Bala and Chandra Bala",
@@ -58,14 +58,14 @@
   "home": {
     "myReports": "My saved reports on this device",
     "heroTitle": "Your stars, calculated precisely. Explained kindly.",
-    "heroSub": "KP astrology reports for {year}, love and auspicious dates — with a free chart preview before you pay.",
+    "heroSub": "KP astrology reports for {year}, love and auspicious dates — pay once and get your PDF instantly.",
     "trustShort": [
       "KP accurate calculation",
       "UPI secure payment",
       "Instant PDF"
     ],
     "trust": [
-      "Free chart preview before you pay",
+      "One-time payment, no hidden charges",
       "Swiss Ephemeris + KP method",
       "Instant PDF, usually under 2 minutes",
       "Secure UPI & card payments by Razorpay",
@@ -78,8 +78,8 @@
         "desc": "Pick your birth date, time (if known) and city from our list."
       },
       {
-        "title": "See your Lagna, Rashi & Nakshatra free",
-        "desc": "Check your chart details before paying a single rupee."
+        "title": "Pay securely",
+        "desc": "Pay safely by UPI or card through Razorpay."
       },
       {
         "title": "Pay ₹{price} and download your PDF",
@@ -100,12 +100,12 @@
     "sampleLinkMuhurat": "Sample Muhurat",
     "deliveredCount": "{count} reports delivered",
     "reviewsTitle": "From people who tried a report",
-    "noFakeTrust": "Every report starts with a free chart preview so you can verify your Lagna, Rashi and Nakshatra before you pay.",
+    "noFakeTrust": "Every report is calculated with the Swiss Ephemeris from the birth details you enter, so please enter them as accurately as you can.",
     "faqTitle": "Common questions",
     "faq": [
       {
         "q": "How accurate is it?",
-        "a": "All astronomical positions are calculated with the Swiss Ephemeris (KP ayanamsa and Placidus houses for charts; Lahiri ayanamsa for panchang). Accuracy depends on the birth date, time and place you enter — and we show you a free preview first so you can verify your Lagna and Rashi."
+        "a": "All astronomical positions are calculated with the Swiss Ephemeris (KP ayanamsa and Placidus houses for charts; Lahiri ayanamsa for panchang). Accuracy depends on the birth date, time and place you enter."
       },
       {
         "q": "I don't know my birth time",
@@ -141,11 +141,11 @@
       }
     ],
     "finalTitle": "Ready to check your chart?",
-    "finalSub": "Start with a free preview — pay only when your details look right.",
+    "finalSub": "Enter your details, pay, and get your PDF instantly.",
     "stickyCta": "Get my {year} report — ₹{price}"
   },
   "flow": {
-    "freeBadge": "Free preview first",
+    "freeBadge": "Only ₹{price}",
     "failedBanner": "Payment was not completed. If money was debited, it is usually auto-reversed by your bank; you can also use Find my report or contact us.",
     "addonBadge": "Customer add-on price applied: ₹{price}",
     "stepEvent": "Event details",

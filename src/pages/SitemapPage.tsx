@@ -7,9 +7,9 @@ const GROUPS = [
     title: 'KP Astrology Reports',
     links: [
       { to: '/', label: 'Home' },
-      { to: '/varshphal', label: 'Varshphal 2027 Report — ₹99' },
-      { to: '/love', label: 'Love Compatibility & 36 Guna Milan — ₹99' },
-      { to: '/muhurat', label: 'Personal Shubh Muhurat Finder — ₹149' },
+      { to: '/varshphal', label: 'Varshphal 2027 Report — ₹12' },
+      { to: '/love', label: 'Love Compatibility & 36 Guna Milan — ₹12' },
+      { to: '/muhurat', label: 'Personal Shubh Muhurat Finder — ₹21' },
     ],
   },
   {

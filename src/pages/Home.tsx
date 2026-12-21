@@ -186,7 +186,7 @@ export default function Home() {
               style={{ animationDelay: '70ms' }}
             >
               <span className="vp-hero-sub-full">{t('home.heroSub', { year })}</span>
-              <span className="vp-hero-sub-short">Pehle FREE preview, phir pay.</span>
+              <span className="vp-hero-sub-short">Seedha pay, turant PDF.</span>
             </p>
           </div>
 

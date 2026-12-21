@@ -25,7 +25,7 @@
       "title": "Varshphal {year}",
       "subtitle": "Aapka KP Year Ahead",
       "benefit": "Pura saal, mahine-dar-mahine: dasha, career, love",
-      "cta": "Free preview dekhein",
+      "cta": "Report paayein",
       "bullets": [
         "12-month forecast exact Mahadasha, Antardasha aur Pratyantardasha dates ke saath",
         "Jupiter, Saturn aur Rahu–Ketu transits plus Varsha Pravesh (birthday chart)",
@@ -36,7 +36,7 @@
       "title": "Love Compatibility",
       "subtitle": "KP + Guna Milan",
       "benefit": "36 Guna Milan + KP. Partner ka birth time optional",
-      "cta": "Free preview dekhein",
+      "cta": "Report paayein",
       "bullets": [
         "Poora 36 Guna Milan (Ashtakoot) score table aur emotional compatibility",
         "5th, 7th aur 11th cusps ki KP reading plus calm Manglik check",
@@ -47,7 +47,7 @@
       "title": "Shubh Muhurat",
       "subtitle": "Personal Shubh Dates",
       "benefit": "Ghar, gaadi, business, shaadi ka best date & time",
-      "cta": "Free preview dekhein",
+      "cta": "Report paayein",
       "bullets": [
         "6 tak best date + time windows, Rahu Kaal aur blocked periods ko hata kar",
         "Aapke Tara Bala aur Chandra Bala ke hisaab se personalised",
@@ -58,14 +58,14 @@
   "home": {
     "myReports": "Is device par aapki saved reports",
     "heroTitle": "Aapke sitare, bilkul sahi calculation ke saath.",
-    "heroSub": "Teeno mein pehle FREE preview dekhein, pasand aaye tab pay karein.",
+    "heroSub": "KP astrology reports — seedha pay karein, turant PDF paayein.",
     "trustShort": [
       "KP accurate calculation",
       "UPI secure payment",
       "Turant PDF"
     ],
     "trust": [
-      "Pay karne se pehle free chart preview",
+      "Ek baar ka payment, koi hidden charge nahi",
       "Swiss Ephemeris + KP method",
       "Instant PDF, aksar 2 minute ke andar",
       "Razorpay se secure UPI & card payments",
@@ -78,8 +78,8 @@
         "desc": "List se apni birth date, time (agar pata ho) aur city chunein."
       },
       {
-        "title": "Lagna, Rashi & Nakshatra free dekhein",
-        "desc": "Ek bhi rupaya dene se pehle apne chart ki details check karein."
+        "title": "Secure payment karein",
+        "desc": "UPI ya card se Razorpay par safely pay karein."
       },
       {
         "title": "₹{price} pay karein aur PDF download karein",
@@ -100,12 +100,12 @@
     "sampleLinkMuhurat": "Sample Muhurat",
     "deliveredCount": "{count} reports deliver ho chuki hain",
     "reviewsTitle": "Jin logon ne report try ki",
-    "noFakeTrust": "Har report ek free chart preview se shuru hoti hai, taaki pay karne se pehle aap apna Lagna, Rashi aur Nakshatra khud check kar sakein.",
+    "noFakeTrust": "Har report aapke diye hue birth details se Swiss Ephemeris par calculate hoti hai. Jo details dein, wahi sahi dein — report unhi par bani hoti hai.",
     "faqTitle": "Aam sawal",
     "faq": [
       {
         "q": "Yeh kitni accurate hai?",
-        "a": "Saari astronomical positions Swiss Ephemeris se calculate hoti hain (charts ke liye KP ayanamsa aur Placidus houses; panchang ke liye Lahiri ayanamsa). Accuracy aapke diye hue date, time aur place par depend karti hai — aur pehle free preview dikhaya jaata hai taaki aap apna Lagna aur Rashi verify kar sakein."
+        "a": "Saari astronomical positions Swiss Ephemeris se calculate hoti hain (charts ke liye KP ayanamsa aur Placidus houses; panchang ke liye Lahiri ayanamsa). Accuracy aapke diye hue date, time aur place par depend karti hai."
       },
       {
         "q": "Mujhe apna birth time nahi pata",
@@ -141,11 +141,11 @@
       }
     ],
     "finalTitle": "Apna chart check karne ke liye ready hain?",
-    "finalSub": "Pehle free preview dekhein — sirf tab pay karein jab details bilkul sahi lagein.",
+    "finalSub": "Details bharein, pay karein, aur PDF turant paayein.",
     "stickyCta": "Apni {year} report paayein — ₹{price}"
   },
   "flow": {
-    "freeBadge": "Pehle free preview",
+    "freeBadge": "Sirf ₹{price} mein",
     "failedBanner": "Payment poora nahi ho paaya. Agar paisa kat gaya ho toh bank aksar khud wapas kar deta hai; aap \"Meri report dhoondhein\" use kar sakte hain ya humse contact karein.",
     "addonBadge": "Customer add-on price lag gaya: ₹{price}",
     "stepEvent": "Event details",

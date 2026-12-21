@@ -188,10 +188,10 @@ function buildStaticBody(page) {
       <table>
         <thead><tr><th>Report</th><th>Price</th></tr></thead>
         <tbody>
-          <tr><td>Varshphal 2027 — KP Year Ahead</td><td>₹99</td></tr>
-          <tr><td>Love Compatibility Report (KP + 36 Guna Milan)</td><td>₹99</td></tr>
-          <tr><td>Personal Shubh Muhurat Finder</td><td>₹149</td></tr>
-          <tr><td>Add-on second report (within 7 days)</td><td>₹49</td></tr>
+          <tr><td>Varshphal 2027 — KP Year Ahead</td><td>₹12</td></tr>
+          <tr><td>Love Compatibility Report (KP + 36 Guna Milan)</td><td>₹12</td></tr>
+          <tr><td>Personal Shubh Muhurat Finder</td><td>₹21</td></tr>
+          <tr><td>Add-on second report (within 7 days)</td><td>₹12</td></tr>
         </tbody>
       </table>
     </section>`
@@ -256,15 +256,15 @@ function buildStaticBody(page) {
     : '';
 
   const productCtaHtml = page.product
-    ? `<p><a href="${esc(page.path)}">Apna FREE ${esc(page.breadcrumbLabel)} preview dekhein — ₹${esc(page.product.price)}</a></p>`
+    ? `<p><a href="${esc(page.path)}">Apni ${esc(page.breadcrumbLabel)} report paayein — ₹${esc(page.product.price)}</a></p>`
     : page.ctaTo
       ? `<p><a href="${esc(page.ctaTo)}">${esc(page.ctaLabel)}</a></p>`
       : page.type === 'muhurat_calendar' || page.type === 'blocked_calendar'
-        ? `<p><a href="/muhurat">Personal Shubh Muhurat preview dekhein — ₹149</a></p>`
+        ? `<p><a href="/muhurat">Personal Shubh Muhurat report paayein — ₹21</a></p>`
         : `<nav aria-label="Primary reports">
-      <a href="/varshphal">Varshphal 2027 Report — ₹99</a> ·
-      <a href="/love">Love Compatibility &amp; 36 Guna Milan — ₹99</a> ·
-      <a href="/muhurat">Personal Shubh Muhurat Finder — ₹149</a>
+      <a href="/varshphal">Varshphal 2027 Report — ₹12</a> ·
+      <a href="/love">Love Compatibility &amp; 36 Guna Milan — ₹12</a> ·
+      <a href="/muhurat">Personal Shubh Muhurat Finder — ₹21</a>
     </nav>`;
 
   const footerLinksHtml = navLinks

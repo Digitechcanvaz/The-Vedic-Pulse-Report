@@ -50,8 +50,8 @@ export function AboutPage() {
         is written from those exact calculations in clear, practical language.
       </p>
       <p>
-        We never use fear, we never sell remedies, gemstones or pujas, and we always show you a free preview of your
-        chart before you pay, so you can check that your Lagna and Rashi are right.
+        We never use fear, we never sell remedies, gemstones or pujas, and we always tell you plainly how each report is
+        calculated, so you know what you are paying for.
       </p>
       <p>
         Our calculation engine uses the Swiss Ephemeris under the AGPL-3.0 licence

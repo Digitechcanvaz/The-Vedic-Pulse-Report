@@ -1,7 +1,7 @@
 // server/app.ts — all API routes. Used by server.ts (AI Studio preview / local) and api/index.ts (Vercel).
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { ADDON_PRICE_PAISE, BUSINESS, OFFER_END_ISO, PRODUCTS, REGULAR_PRICE_PAISE, SITE_URL, env, forecastYear, offerActive, paymentMode, priceFor, type ProductId } from './config.js';
+import { ADDON_PRICE_PAISE, BUSINESS, PRODUCTS, REGULAR_PRICE_PAISE, SITE_URL, env, forecastYear, paymentMode, priceFor, type ProductId } from './config.js';
 import { getStore, type OrderDoc } from './db.js';
 import { createRazorpayOrder, fetchOrderPayments, fetchPayment, newAccessKey, newOrderId, refundPayment, safeEqualHex, sha256, verifyCheckoutSignature, verifyWebhookSignature } from './payments.js';
 import { reportEmailHtml, sendEmail, sendMetaPurchase } from './integrations.js';
@@ -139,7 +139,7 @@ export function createApp(): express.Express {
       brand: BUSINESS.brand, business: BUSINESS, siteUrl: SITE_URL, forecastYear: forecastYear(), paymentMode: mode,
       razorpayKeyId: env('RAZORPAY_KEY_ID'), metaPixelId: env('META_PIXEL_ID'), sourceCodeUrl: env('SOURCE_CODE_URL'),
       products: Object.fromEntries(Object.values(PRODUCTS).map((p) => [p.id, { name: p.name, price: priceFor(p.id) / 100, regularPrice: REGULAR_PRICE_PAISE[p.id] / 100, launchPrice: p.pricePaise / 100 }])), addonPrice: ADDON_PRICE_PAISE / 100,
-      offer: { active: offerActive(), endsAt: OFFER_END_ISO },
+      offer: { active: false, endsAt: '' },
     });
   }));
 
@@ -170,7 +170,7 @@ export function createApp(): express.Express {
     let addonOf: string | undefined;
     if (b.addonOf) {
       const prev = await store.getOrder(b.addonOf.orderId);
-      if (prev && keyOk(prev, b.addonOf.k) && ['ready', 'paid', 'generating'].includes(prev.status) && prev.product !== product && Date.now() - Date.parse(prev.paidAt ?? prev.createdAt) < 7 * 86400000) { amountPaise = ADDON_PRICE_PAISE; addonOf = prev.id; }
+      if (prev && keyOk(prev, b.addonOf.k) && ['ready', 'paid', 'generating'].includes(prev.status) && prev.product !== product && Date.now() - Date.parse(prev.paidAt ?? prev.createdAt) < 7 * 86400000) { amountPaise = Math.min(amountPaise, ADDON_PRICE_PAISE); addonOf = prev.id; }
     }
     const id = newOrderId(), k = newAccessKey();
     const rzp = await createRazorpayOrder(amountPaise, id, { orderId: id, product });

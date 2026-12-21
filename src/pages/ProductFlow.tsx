@@ -174,15 +174,13 @@ export default function ProductFlow({ product }: { product: ProductId }) {
   }, [product, price, offer.loaded]);
 
   const steps = useMemo(() => {
-    if (product === 'varshphal') return ['you', 'preview', 'pay'] as const;
-    if (product === 'love') return ['you', 'partner', 'preview', 'pay'] as const;
-    return ['event', 'you', 'preview', 'pay'] as const;
+    if (product === 'varshphal') return ['you', 'pay'] as const;
+    if (product === 'love') return ['you', 'partner', 'pay'] as const;
+    return ['event', 'you', 'pay'] as const;
   }, [product]);
 
   const currentStepKey = steps[Math.min(draft.step, steps.length - 1)];
 
-  const [teaser, setTeaser] = useState<Teaser | null>(null);
-  const [previewLoading, setPreviewLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -314,26 +312,17 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     return errs;
   };
 
-  const loadPreview = async () => {
+  // No free preview any more: once the details are valid, go straight to contact + payment.
+  const goToPay = () => {
     const input = buildInput();
     if (!input) {
       setFormError(t('flow.errDob'));
       return;
     }
-    setPreviewLoading(true);
     setFormError(null);
-    try {
-      const res = await api.preview(input);
-      setTeaser(res.teaser);
-      const previewStepIdx = steps.indexOf('preview');
-      patch({ step: previewStepIdx });
-      track('Lead', { content_ids: [product] });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (e) {
-      setFormError(e instanceof ApiError ? e.message : 'Something went wrong. Please check your details.');
-    } finally {
-      setPreviewLoading(false);
-    }
+    patch({ step: steps.indexOf('pay') });
+    track('Lead', { content_ids: [product] });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNext = async () => {
@@ -363,7 +352,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      await loadPreview();
+      goToPay();
       return;
     }
     if (currentStepKey === 'partner') {
@@ -374,7 +363,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
         return;
       }
       setFieldErrors({});
-      await loadPreview();
+      goToPay();
     }
   };
 
@@ -477,7 +466,6 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     if (k === 'event') return t('flow.stepEvent');
     if (k === 'you') return t('flow.stepYou');
     if (k === 'partner') return t('flow.stepPartner');
-    if (k === 'preview') return t('flow.stepPreview');
     return t('flow.stepPay');
   };
 
@@ -564,7 +552,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet/20 border border-violet/35 text-gold-light text-sm font-semibold cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-gold shrink-0" />
-            {t('flow.freeBadge')}
+            {t('flow.freeBadge', { price: price > 0 ? price : '' })}
           </button>
           <div role="button" tabIndex={0} onClick={goToForm} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToForm(); } }} className="cursor-pointer">
             <OfferPrice
@@ -814,15 +802,10 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             )}
             <button
               type="button"
-              disabled={previewLoading}
               onClick={handleNext}
-              className="flex-1 min-h-[48px] px-5 rounded-xl bg-gold text-space-900 font-semibold text-base hover:bg-gold-light transition-colors disabled:opacity-60 cursor-pointer"
+              className="flex-1 min-h-[48px] px-5 rounded-xl bg-gold text-space-900 font-semibold text-base hover:bg-gold-light transition-colors cursor-pointer"
             >
-              {previewLoading
-                ? t('flow.calculating')
-                : product === 'love'
-                  ? t('flow.next')
-                  : t('flow.seePreview')}
+              {t('flow.next')}
             </button>
           </div>
         </div>
@@ -1008,202 +991,10 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             </button>
             <button
               type="button"
-              disabled={previewLoading}
               onClick={handleNext}
-              className="flex-1 min-h-[48px] px-5 rounded-xl bg-gold text-space-900 font-semibold text-base hover:bg-gold-light transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              {previewLoading ? t('flow.calculating') : t('flow.seePreview')}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* STEP: FREE PREVIEW */}
-      {currentStepKey === 'preview' && teaser && (
-        <div className="space-y-5">
-          <div className="vp-glass-card relative overflow-visible rounded-2xl border-gold/55 p-5 sm:p-6 space-y-4">
-            <SparkleBurst />
-            <div className="flex items-center gap-2 text-gold-light font-semibold text-sm">
-              <Sparkles className="w-4 h-4 text-gold" />
-              <span>{t('flow.previewReady')}</span>
-            </div>
-
-            {product === 'varshphal' && (() => {
-              const x = teaser as Extract<Teaser, { periodsInYear: number }>;
-              return (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                    {x.lagna && (
-                      <div className="p-3.5 rounded-xl bg-sky/40">
-                        <div className="text-sm text-muted">{t('flow.previewLagna')}</div>
-                        <div className="font-semibold text-night text-base">
-                          {term(x.lagna.sign, lang)} · {term(x.lagna.nakshatra, lang)}
-                        </div>
-                      </div>
-                    )}
-                    <div className="p-3.5 rounded-xl bg-sky/40">
-                      <div className="text-sm text-muted">{t('flow.previewRashi')}</div>
-                      <div className="font-semibold text-night text-base">
-                        {term(x.rashi, lang)} · {term(x.nakshatra, lang)} pada {x.pada}
-                      </div>
-                    </div>
-                    <div className="p-3.5 rounded-xl bg-cream sm:col-span-2">
-                      <div className="text-sm text-muted">{t('flow.previewDasha')}</div>
-                      <div className="font-semibold text-night">
-                        {term(x.dasha.md, lang)} Mahadasha – {term(x.dasha.ad, lang)} Antardasha
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-sm font-medium text-indigo">
-                    {t('flow.previewPeriods', { year: x.year, count: x.periodsInYear })}
-                  </p>
-                  {renderWarnings(x.warnings, x.lagnaWindow, x.lagna?.sign)}
-                  <div className="pt-2 space-y-2">
-                    <div className="text-sm font-semibold text-muted uppercase tracking-wider">
-                      {t('flow.lockedInside')}
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {tList<string>('flow.lockedVarshphal').map((lbl, i) => (
-                        <div
-                          key={i}
-                          className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-cream/80 border border-night/10 text-sm text-night"
-                        >
-                          <span>{lbl.replace('{year}', String(x.year))}</span>
-                          <Lock className="w-4 h-4 text-muted shrink-0" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              );
-            })()}
-
-            {product === 'love' && (() => {
-              const x = teaser as Extract<Teaser, { band: string }>;
-              return (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                    <div className="p-3.5 rounded-xl bg-rose/40">
-                      <div className="text-sm text-muted">{draft.name}</div>
-                      <div className="font-semibold text-night">
-                        {term(x.me.rashi, lang)} · {term(x.me.nakshatra, lang)}
-                      </div>
-                      {x.me.lagna && (
-                        <div className="text-sm text-muted mt-0.5">
-                          {t('report.lagna')}: {term(x.me.lagna, lang)}
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-3.5 rounded-xl bg-rose/40">
-                      <div className="text-sm text-muted">{draft.pName}</div>
-                      {x.partnerMoonCertain && x.partnerMoonOptions.length > 0 ? (
-                        <div className="font-semibold text-night">
-                          {phrase(x.partnerMoonOptions[0].moon, lang)}
-                        </div>
-                      ) : (
-                        <>
-                          <div className="font-semibold text-night">{t('flow.previewPartnerOptions')}</div>
-                          <ul className="text-sm text-ink mt-1 space-y-0.5">
-                            {x.partnerMoonOptions.map((o, idx) => (
-                              <li key={idx}>
-                                {phrase(o.moon, lang)} ({Math.round(o.share)}%)
-                              </li>
-                            ))}
-                          </ul>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-violet/25 border border-gold/40 text-cosmic-text text-center space-y-1">
-                    <div className="text-sm text-muted">{t('flow.previewMatchBand')}</div>
-                    <div className="font-display text-2xl font-semibold text-gold-light">
-                      {t(`flow.bands.${x.band}`)}
-                    </div>
-                  </div>
-
-                  {renderWarnings(x.warnings)}
-
-                  <div className="pt-2 space-y-2">
-                    <div className="text-sm font-semibold text-muted uppercase tracking-wider">
-                      {t('flow.lockedInside')}
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {tList<string>('flow.lockedLove').map((lbl, i) => (
-                        <div
-                          key={i}
-                          className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-cream/80 border border-night/10 text-sm text-night"
-                        >
-                          <span>{lbl}</span>
-                          <Lock className="w-4 h-4 text-muted shrink-0" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              );
-            })()}
-
-            {product === 'muhurat' && (() => {
-              const x = teaser as Extract<Teaser, { datesFound: number }>;
-              const uniqueBlocked = [...new Set(x.blocked)];
-              return (
-                <>
-                  <div className="p-4 rounded-xl bg-sage/50 text-night font-semibold">
-                    {x.datesFound > 0
-                      ? t('flow.muhuratFound', { count: x.datesFound, event: term(x.event, lang), place: x.place })
-                      : t('flow.muhuratNone')}
-                  </div>
-                  <p className="text-sm text-indigo font-medium">
-                    {x.personalFilters
-                      ? t('flow.muhuratPersonalOn', { rashi: term(x.rashi, lang), nakshatra: term(x.nakshatra, lang) })
-                      : t('flow.muhuratPersonalOff')}
-                  </p>
-                  {uniqueBlocked.length > 0 && (
-                    <div className="space-y-1 text-sm">
-                      <div className="font-semibold text-night">{t('flow.muhuratBlocked')}:</div>
-                      <ul className="list-disc pl-5 text-muted">
-                        {uniqueBlocked.map((b, i) => (
-                          <li key={i}>{b}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {x.datesFound > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {Array.from({ length: x.datesFound }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="px-3 py-3 rounded-xl bg-cream border border-night/10 flex items-center justify-between text-sm text-muted"
-                        >
-                          <span>Window #{i + 1}</span>
-                          <Lock className="w-3.5 h-3.5" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              );
-            })()}
-          </div>
-
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => patch({ step: 0 })}
-              className="min-h-[48px] px-4 rounded-xl border border-night/20 text-night font-semibold cursor-pointer"
-            >
-              {t('flow.editDetails')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                patch({ step: steps.indexOf('pay') });
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
               className="flex-1 min-h-[48px] px-5 rounded-xl bg-gold text-space-900 font-semibold text-base hover:bg-gold-light transition-colors cursor-pointer"
             >
-              {t('flow.continuePay', { price: price > 0 ? price : '—' })}
+              {t('flow.next')}
             </button>
           </div>
         </div>

@@ -60,9 +60,9 @@ const RELATED_GUIDE_LINKS = [
 ];
 
 const PRODUCT_LINKS = [
-  { to: '/varshphal', label: 'Varshphal 2027 Report', price: '₹99', desc: '12-month KP forecast & Dasha' },
-  { to: '/love', label: 'Love Compatibility Report', price: '₹99', desc: '36 Guna Milan + KP matching' },
-  { to: '/muhurat', label: 'Personal Shubh Muhurat', price: '₹149', desc: 'Your city + birth Nakshatra' },
+  { to: '/varshphal', label: 'Varshphal 2027 Report', price: '₹12', desc: '12-month KP forecast & Dasha' },
+  { to: '/love', label: 'Love Compatibility Report', price: '₹12', desc: '36 Guna Milan + KP matching' },
+  { to: '/muhurat', label: 'Personal Shubh Muhurat', price: '₹21', desc: 'Your city + birth Nakshatra' },
 ];
 
 function RelatedSection({ currentPath }: { currentPath: string }) {
@@ -199,7 +199,7 @@ export function MuhuratCalendarPage({
             to="/muhurat"
             className="vp-btn-shimmer w-full sm:w-auto px-6 py-2.5 text-sm sm:text-base inline-flex items-center justify-center gap-2 text-center"
           >
-            <span>Personal Shubh Muhurat preview dekhein — ₹149</span>
+            <span>Personal Shubh Muhurat report paayein — ₹21</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </Link>
         </div>
@@ -284,13 +284,13 @@ export function MuhuratCalendarPage({
           Apne City aur Birth Nakshatra ka Exact Muhurat Chahiye?
         </h2>
         <p className="text-sm sm:text-base text-muted max-w-xl mx-auto">
-          Tara Bala, Chandra Bala aur aapki city ke local Rahu Kaal filter ke saath personal PDF paayein. Pay se pehle free preview dekhein.
+          Tara Bala, Chandra Bala aur aapki city ke local Rahu Kaal filter ke saath personal PDF paayein.
         </p>
         <Link
           to="/muhurat"
           className="vp-btn-shimmer w-full sm:w-auto px-6 py-2.5 text-sm sm:text-base inline-flex items-center justify-center gap-2"
         >
-          <span>Personal Shubh Muhurat Report — ₹149</span>
+          <span>Personal Shubh Muhurat Report — ₹21</span>
           <ChevronRight className="w-4 h-4 shrink-0" />
         </Link>
       </section>
@@ -319,7 +319,7 @@ export function GrihaPraveshPage({ data }: { data: MuhuratJson }) {
         },
         {
           q: 'Meri city alag hai toh timing kaise dekhein?',
-          a: 'Yahan diye timings New Delhi ke liye hain. Apni city ke exact sunrise, Rahu Kaal aur personal birth chart ke hisaab se Personal Shubh Muhurat report (₹149) le sakte hain.',
+          a: 'Yahan diye timings New Delhi ke liye hain. Apni city ke exact sunrise, Rahu Kaal aur personal birth chart ke hisaab se Personal Shubh Muhurat report (₹21) le sakte hain.',
         },
       ]}
     />
@@ -344,7 +344,7 @@ export function VehicleMuhuratPage({ data }: { data: MuhuratJson }) {
         },
         {
           q: 'Kya personal Janma Nakshatra se check karna zaroori hai?',
-          a: 'Haan, agar aapke paas birth details hain toh Personal Shubh Muhurat report (₹149) mein aapke Tara Bala aur Chandra Bala ke mutabik best dates filter ho jaati hain.',
+          a: 'Haan, agar aapke paas birth details hain toh Personal Shubh Muhurat report (₹21) mein aapke Tara Bala aur Chandra Bala ke mutabik best dates filter ho jaati hain.',
         },
       ]}
     />
@@ -369,7 +369,7 @@ export function BusinessMuhuratPage({ data }: { data: MuhuratJson }) {
         },
         {
           q: 'Apne naam aur city ke hisaab se best opening time kaise milega?',
-          a: 'Personal Shubh Muhurat report (₹149) aapki city aur birth Nakshatra ke Tara Bala / Chandra Bala ke hisaab se best dates deti hai.',
+          a: 'Personal Shubh Muhurat report (₹21) aapki city aur birth Nakshatra ke Tara Bala / Chandra Bala ke hisaab se best dates deti hai.',
         },
       ]}
     />
@@ -419,7 +419,7 @@ export function EngagementMuhuratPage({ data }: { data: MuhuratJson }) {
         },
         {
           q: 'Personal chart ke hisaab se dates kaise chunein?',
-          a: 'Personal Shubh Muhurat report (₹149) mein aapki city aur janam Nakshatra ke hisaab se top windows filter ho kar milte hain.',
+          a: 'Personal Shubh Muhurat report (₹21) mein aapki city aur janam Nakshatra ke hisaab se top windows filter ho kar milte hain.',
         },
       ]}
     />
@@ -545,7 +545,7 @@ export function BlockedDatesPage({ data }: { data: BlockedJson }) {
             to="/muhurat"
             className="vp-btn-shimmer w-full sm:w-auto px-6 py-2.5 text-sm sm:text-base inline-flex items-center justify-center gap-2 text-center"
           >
-            <span>Personal Shubh Muhurat Finder — ₹149</span>
+            <span>Personal Shubh Muhurat Finder — ₹21</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </Link>
         </div>
