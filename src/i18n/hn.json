@@ -146,6 +146,7 @@
   },
   "flow": {
     "freeBadge": "Sirf ₹{price} mein",
+    "seeSample": "Sample report dekhein (ek fictional example)",
     "failedBanner": "Payment poora nahi ho paaya. Agar paisa kat gaya ho toh bank aksar khud wapas kar deta hai; aap \"Meri report dhoondhein\" use kar sakte hain ya humse contact karein.",
     "addonBadge": "Customer add-on price lag gaya: ₹{price}",
     "stepEvent": "Event details",

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
   ExternalLink,
+  FileText,
   X,
 } from 'lucide-react';
 import {
@@ -367,6 +368,22 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     }
   };
 
+  // Save contact details as soon as they are valid, so a visitor who drops off at payment can still be followed up.
+  const leadSent = useRef('');
+  useEffect(() => {
+    if (currentStepKey !== 'pay' || isAddon) return;
+    const email = draft.email.trim().toLowerCase();
+    const phone = draft.phone.replace(/\D/g, '').slice(-10);
+    if (draft.name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[6-9]\d{9}$/.test(phone)) return;
+    const key = `${email}|${phone}|${product}`;
+    if (leadSent.current === key) return;
+    const timer = window.setTimeout(() => {
+      leadSent.current = key;
+      api.lead({ product, name: draft.name.trim(), email, phone, language: draft.reportLang }).catch(() => { leadSent.current = ''; });
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [currentStepKey, isAddon, draft.name, draft.email, draft.phone, draft.reportLang, product]);
+
   const handlePay = async (overrideShownPrice?: number) => {
     setFormError(null);
     const errs: Record<string, string> = {};
@@ -589,6 +606,12 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             </li>
           ))}
         </ul>
+        {!isAddon && (
+          <Link to={`/sample/${product}`} className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-gold-light underline underline-offset-4">
+            <FileText className="w-4 h-4" />
+            {t('flow.seeSample')}
+          </Link>
+        )}
       </div>
 
       {failedFlag && (
@@ -1005,6 +1028,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
         <div className="vp-glass-card rounded-2xl p-4 sm:p-6 space-y-5 min-w-0 pb-24 sm:pb-6">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-night">{t('flow.contactHeading')}</h2>
 
+          {draft.name.trim().length < 2 && (
           <div className="space-y-1.5">
             <label htmlFor="vp-cname" className="block text-sm font-medium text-night">
               {t('flow.fullName')}
@@ -1022,6 +1046,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
               <p className="text-sm text-red-300 font-medium [overflow-wrap:anywhere]">{fieldErrors.name}</p>
             )}
           </div>
+          )}
 
           <div className="space-y-1.5">
             <label htmlFor="vp-email" className="block text-sm font-medium text-night">

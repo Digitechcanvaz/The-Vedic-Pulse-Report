@@ -309,7 +309,14 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-w-0">
             {howSteps.map((step, idx) => (
-              <div key={idx} className="vp-glass-card rounded-2xl p-5 space-y-2.5 min-w-0">
+              <div
+                key={idx}
+                role="button"
+                tabIndex={0}
+                onClick={() => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('products')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }}
+                className="vp-glass-card rounded-2xl p-5 space-y-2.5 min-w-0 cursor-pointer"
+              >
                 <span className="w-9 h-9 rounded-full bg-gradient-to-br from-violet to-magenta text-cosmic-text text-sm font-bold inline-flex items-center justify-center shadow-sm">
                   {idx + 1}
                 </span>

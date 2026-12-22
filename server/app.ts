@@ -255,6 +255,18 @@ export function createApp(): express.Express {
     res.json({ link: `/report/${encodeURIComponent(order.id)}?k=${encodeURIComponent(k)}` });
   }));
 
+  // Early lead capture: saved when someone has filled their contact details but not (yet) paid.
+  app.post('/api/lead', wrap(async (req, res) => {
+    if (limited(req, 'lead', 20, 60000)) return res.status(429).json({ error: 'Too many requests' });
+    const s = z.object({
+      product: z.enum(['varshphal', 'love', 'muhurat']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
+      phone: z.string().regex(/^[6-9]\d{9}$/), language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn'),
+    }).safeParse(req.body);
+    if (!s.success) return res.status(400).json({ error: 'Invalid' });
+    const id = sha256(`${s.data.email}|${s.data.phone}|${s.data.product}`).slice(0, 32);
+    await (await getStore()).addLead({ id, ...s.data, createdAt: new Date().toISOString() });
+    res.json({ ok: true });
+  }));
   app.post('/api/reviews', wrap(async (req, res) => {
     const s = z.object({ orderId: z.string().max(40), k: z.string().max(80), rating: z.number().int().min(1).max(5), text: z.string().trim().min(10).max(600), displayName: z.string().trim().min(2).max(40), city: z.string().trim().max(40), consentToPublish: z.literal(true) }).safeParse(req.body);
     if (!s.success) return res.status(400).json({ error: 'Please complete the review form.' });

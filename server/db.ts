@@ -17,7 +17,10 @@ export interface OrderDoc {
 }
 export interface ReviewDoc { id: string; orderId: string; product: string; rating: number; text: string; displayName: string; city: string; approved: boolean; createdAt: string }
 
+export interface LeadDoc { id: string; product: string; name: string; email: string; phone: string; language: string; createdAt: string; utm?: Record<string, string>; }
+
 export interface Store {
+  addLead(l: LeadDoc): Promise<void>;
   kind: 'firestore' | 'memory';
   getOrder(id: string): Promise<OrderDoc | null>;
   createOrder(o: OrderDoc): Promise<void>;
@@ -43,6 +46,8 @@ class MemoryStore implements Store {
   kind = 'memory' as const;
   orders = new Map<string, OrderDoc>();
   reviews = new Map<string, ReviewDoc>();
+  leads = new Map<string, LeadDoc>();
+  async addLead(l: LeadDoc) { this.leads.set(l.id, l); }
   delivered = 0;
   async getOrder(id: string) { return structuredClone(this.orders.get(id) ?? null); }
   async createOrder(o: OrderDoc) { this.orders.set(o.id, structuredClone(o)); }
@@ -85,6 +90,7 @@ class FirestoreStore implements Store {
     });
   }
   async listOrders(limit: number) { const q = await this.orders().orderBy('createdAt', 'desc').limit(limit).get(); return q.docs.map((d: { data: () => OrderDoc }) => d.data()); }
+  async addLead(l: LeadDoc) { await this.db.collection('leads').doc(l.id).set(l, { merge: true }); }
   async addReview(r: ReviewDoc) { await this.db.collection('reviews').doc(r.id).set(r); }
   async listReviews(approvedOnly: boolean, limit: number) {
     // Single-field query + in-memory filter: avoids needing a composite index.

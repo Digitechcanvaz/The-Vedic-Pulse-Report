@@ -146,6 +146,7 @@
   },
   "flow": {
     "freeBadge": "Only ₹{price}",
+    "seeSample": "See a sample report (fictional example)",
     "failedBanner": "Payment was not completed. If money was debited, it is usually auto-reversed by your bank; you can also use Find my report or contact us.",
     "addonBadge": "Customer add-on price applied: ₹{price}",
     "stepEvent": "Event details",

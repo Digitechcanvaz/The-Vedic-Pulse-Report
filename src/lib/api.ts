@@ -94,6 +94,7 @@ export const api = {
   config: () => call<PublicConfig>('/api/public-config'),
   places: (q: string) => call<{ results: Place[] }>(`/api/places?q=${encodeURIComponent(q)}`),
   preview: (input: ReportInput) => call<{ teaser: Teaser }>('/api/preview', { method: 'POST', body: JSON.stringify({ input }) }),
+  lead: (body: { product: ProductId; name: string; email: string; phone: string; language: Lang }) => call<{ ok: boolean }>('/api/lead', { method: 'POST', body: JSON.stringify(body) }),
   createOrder: (body: { input: ReportInput; customer: { name: string; email: string; phone: string }; language: Lang; consent: { terms: true; age18: true }; shownPrice?: number; addonOf?: { orderId: string; k: string } | null; tracking?: { fbp?: string; fbc?: string; utm?: Record<string, string> } }) =>
     call<OrderResponse>('/api/orders', { method: 'POST', body: JSON.stringify(body) }),
   demoComplete: (orderId: string, k: string) => call<{ redirect: string }>('/api/payments/demo-complete', { method: 'POST', body: JSON.stringify({ orderId, k }) }),
