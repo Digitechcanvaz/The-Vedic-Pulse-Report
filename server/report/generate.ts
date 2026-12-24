@@ -154,7 +154,9 @@ function tarotData(input: Extract<ReportInput, { product: 'tarot' }>): { display
 export function finishTarot(ai: AiReport, lang: Lang, input: Extract<ReportInput, { product: 'tarot' }>): AiReport {
   // The three newly opened cards come first: that is what the person paid to see.
   const order = ['card4', 'card5', 'card6', 'together', 'next_steps', 'card1', 'card2', 'card3'];
-  return { ...ai, sections: [...ai.sections].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((s) => {
+  const have = new Set(ai.sections.map((s) => s.id));
+  const free = [1, 2, 3].filter((n) => !have.has(`card${n}`)).map((n) => ({ id: `card${n}`, title: '', body: input.readings[n - 1] ?? '', keyPoints: [] as string[] }));
+  return { ...ai, sections: [...ai.sections, ...free].filter((s) => order.includes(s.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((s) => {
     const i = /^card[1-6]$/.test(s.id) ? Number(s.id.slice(4)) - 1 : -1;
     if (i < 0) return s;
     return { ...s, title: `${positionTitle(lang, i)}: ${DECK[input.cards[i]].name}`, body: input.readings[i] ?? s.body, keyPoints: [] };
@@ -214,7 +216,7 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
         const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(70000), systemInstruction: sys, responseMimeType: 'application/json', responseJsonSchema: REPORT_SCHEMA, temperature: 0.7, maxOutputTokens: 24000 } });
         const out = normalise(product, JSON.parse(res.text ?? ''));
         if (product === 'mind') out.sections = out.sections.map((s) => ({ ...s, title: mindTitle(lang, s.id) }));
-        if (product === 'tarot' && SECTION_PLAN.tarot.some((p) => !out.sections.some((s) => s.id === p.id && s.body.length > 5))) throw new Error('tarot report incomplete');
+        if (product === 'tarot' && SECTION_PLAN.tarot.slice(3).some((p) => !out.sections.some((s) => s.id === p.id && s.body.length > 5))) throw new Error('tarot report incomplete');
         return { ai: out, model };
       } catch (e) {
         last = e;
