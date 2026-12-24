@@ -1,6 +1,8 @@
 // server/report/prompts.ts — Gemini instructions. Gemini only WRITES; every number/date comes from the engine data.
 import type { Lang, ProductId } from '../config.js';
 
+import { tarotSystem } from '../tarot/reading.js';
+
 export const LANG_NAME: Record<Lang, string> = { en: 'English', hi: 'Hindi (Devanagari script)', bn: 'Bengali (Bangla script)', hn: 'Hinglish: everyday Hindi written in English (Roman) letters, mixed naturally with simple English words, the way Indians text on WhatsApp. Never use Devanagari' };
 
 export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide: string }[]> = {
@@ -34,6 +36,11 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
     { id: 'your_question', title: 'Your question, answered', guide: 'Answer the specific question the person asked (given in the data as "question") honestly from the chart indications. Be clear about what the chart supports and where it only indicates a possibility. Never promise marriage, never state a fixed outcome. 2 paragraphs.' },
     { id: 'timing', title: 'When your connection gets a clearer signal', guide: 'Use ONLY the listed favourable periods with their exact dates and what each is good for (honest conversation, meeting, commitment talk). If none are listed, say the chart suggests patience and describe the current period gently.' },
     { id: 'what_to_do', title: 'What you can do now', guide: 'keyPoints: exactly 5 specific, kind, practical steps tailored to the situation (relationship / single with a crush / single) and the chart: communication, timing, self-care, clarity. No paid remedies.' },
+  ],
+  tarot: [
+    ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `card${n}`, title: `Card ${n}`, guide: n <= 3 ? `Card ${n} of the data. The person has already read this one: write one short sentence only.` : `Card ${n} of the data. 110-150 words, 2 paragraphs. Interpret this card in its position for this topic and question, building on the earlier cards. ${n === 6 ? 'This position answers the question: be direct about which way the card leans and what that depends on, without promising an outcome.' : 'Be concrete and personal.'}` })),
+    { id: 'together', title: 'All six cards together', guide: '120-160 words. The single story the six cards tell for this question: what repeats (suits, major cards), what changes from card 1 to card 6.' },
+    { id: 'next_steps', title: 'What you can do now', guide: 'body: 1-2 sentences. keyPoints: exactly 4 kind, practical steps drawn from the cards. No remedies.' },
   ],
   muhurat: [
     { id: 'about_event', title: 'About your muhurat', guide: 'Explain how the dates were selected: panchang (tithi, nakshatra, yoga, karana), weekday, Rahu Kaal avoided, and the person\'s Tara Bala and Chandra Bala when available. Lahiri (Chitrapaksha) ayanamsa is used for panchang, as Indian panchangs do.' },
@@ -70,6 +77,7 @@ export function mindTitle(lang: Lang, id: string): string {
 }
 
 export function systemInstruction(lang: Lang, product?: ProductId): string {
+  if (product === 'tarot') return `${tarotSystem(lang)}\n- Paragraphs in "body" separated by a blank line. Return JSON matching the response schema exactly, with the sections in the given order and the given ids.`;
   return `You are the senior astrologer-writer of "The Vedic Pulse", an Indian astrology service using the Krishnamurti Paddhati (KP) system.
 You write personal reports from PRE-CALCULATED chart data that you receive as JSON. You never calculate anything yourself.
 
@@ -109,7 +117,7 @@ RELATIONSHIP-INSIGHT RULES (this product only)
 
 export function userPrompt(product: ProductId, firstName: string, data: unknown): string {
   const plan = SECTION_PLAN[product].map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n');
-  return `Write the ${product === 'varshphal' ? 'Varshphal (year-ahead)' : product === 'love' ? 'Love Compatibility' : product === 'mind' ? 'Partner Mind Reading' : 'Shubh Muhurat'} report for ${firstName}.
+  return `Write the ${product === 'varshphal' ? 'Varshphal (year-ahead)' : product === 'love' ? 'Love Compatibility' : product === 'mind' ? 'Partner Mind Reading' : product === 'tarot' ? 'six-card Tarot' : 'Shubh Muhurat'} report for ${firstName}.
 Translate the section titles into the report language.
 
 SECTIONS (in this order):

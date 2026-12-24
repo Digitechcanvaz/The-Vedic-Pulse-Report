@@ -191,6 +191,8 @@ function buildStaticBody(page) {
           <tr><td>Varshphal 2027 — KP Year Ahead</td><td>₹12</td></tr>
           <tr><td>Love Compatibility Report (KP + 36 Guna Milan)</td><td>₹12</td></tr>
           <tr><td>Personal Shubh Muhurat Finder</td><td>₹21</td></tr>
+          <tr><td>Partner Mind Reading</td><td>₹21</td></tr>
+          <tr><td>Tarot Reading — 6 Card Spread (first 3 cards free)</td><td>₹99</td></tr>
           <tr><td>Add-on second report (within 7 days)</td><td>₹12</td></tr>
         </tbody>
       </table>

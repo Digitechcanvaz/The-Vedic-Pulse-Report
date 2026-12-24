@@ -3,7 +3,7 @@ import { IS_PROD, env } from './config.js';
 
 export type OrderStatus = 'created' | 'paid' | 'generating' | 'ready' | 'failed' | 'refunded';
 export interface OrderDoc {
-  id: string; product: 'varshphal' | 'love' | 'muhurat' | 'mind'; amountPaise: number; status: OrderStatus;
+  id: string; product: 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot'; amountPaise: number; status: OrderStatus;
   razorpayOrderId: string; razorpayPaymentId?: string; accessKeyHash: string; extraKeyHashes?: string[];
   customer: { name: string; email: string; phone: string };
   language: 'en' | 'hi' | 'bn' | 'hn';

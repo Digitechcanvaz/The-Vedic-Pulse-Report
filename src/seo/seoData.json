@@ -212,6 +212,47 @@
       ]
     },
     {
+      "path": "/tarot",
+      "type": "product",
+      "priority": "0.9",
+      "changefreq": "weekly",
+      "title": "Tarot Reading Online — 3 Cards Free | The Vedic Pulse",
+      "description": "78 cards ki deck se 6 cards chuniye. Pehle 3 cards turant free kholein: pyaar, crush, shaadi ya career ke sawaal par personal tarot reading.",
+      "breadcrumbLabel": "Tarot Reading",
+      "product": {
+        "id": "tarot",
+        "name": "Tarot Reading — 6 Card Spread",
+        "price": "99",
+        "currency": "INR",
+        "availability": "https://schema.org/InStock",
+        "category": "Tarot Reading"
+      },
+      "h1": "Dil mein ek sawaal rakhiye. 6 cards chuniye.",
+      "intro": "Poori 78-card tarot deck se apne haath se 6 cards chuniye. Pehle 3 cards aur unki reading free hai.",
+      "sections": [
+        {
+          "h2": "6-card tarot spread kaise kaam karta hai",
+          "paragraphs": [
+            "Apna topic chuniye, sawaal sochiye aur deck se 6 cards chuniye. Pehle 3 cards aapka aaj, aapke dil ki baat aur raaste ki rukawat dikhate hain. Baaki 3 cards band rehte hain aur ek baar ke payment ke baad khulte hain."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Kya cards sach mein random hote hain?",
+          "a": "Haan. Aapke chunne par poori 78-card deck server par random shuffle hoti hai aur aapki chuni hui jagah ke cards nikalte hain."
+        },
+        {
+          "q": "Free mein kya milta hai?",
+          "a": "Pehle 3 cards aur har card ki poori reading. Baaki 3 cards ek baar ke payment ke baad khulte hain."
+        },
+        {
+          "q": "Kya tarot bhavishya ki guarantee deta hai?",
+          "a": "Nahi. Tarot guidance aur apne aap ko samajhne ke liye hai, guarantee nahi."
+        }
+      ]
+    },
+    {
       "path": "/about",
       "type": "info",
       "priority": "0.6",
@@ -589,7 +630,9 @@
       "sections": [
         {
           "h2": "KP Astrology Reports",
-          "paragraphs": ["Teeno reports ek-ek karke turant PDF mein milti hain."],
+          "paragraphs": [
+            "Teeno reports ek-ek karke turant PDF mein milti hain."
+          ],
           "bullets": [
             "Varshphal 2027 Report — ₹12",
             "Love Compatibility & 36 Guna Milan — ₹12",
@@ -598,7 +641,9 @@
         },
         {
           "h2": "2027 Shubh Muhurat Calendars & Guides",
-          "paragraphs": ["Swiss Ephemeris (Lahiri ayanamsa) se calculate kiye gaye month-wise calendars aur Hinglish guides."],
+          "paragraphs": [
+            "Swiss Ephemeris (Lahiri ayanamsa) se calculate kiye gaye month-wise calendars aur Hinglish guides."
+          ],
           "bullets": [
             "Griha Pravesh Muhurat 2027, Gaadi Kharidne ka Shubh Muhurat 2027, Business Shuru Karne ka Muhurat 2027",
             "Shaadi Muhurat 2027, Sagai & Engagement Muhurat 2027, Kharmas & Chaturmas 2027 Dates",

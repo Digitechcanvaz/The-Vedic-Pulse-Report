@@ -121,7 +121,7 @@ function Hearts() {
   );
 }
 
-function Sheet({ title, sub, onClose, children }: { title: string; sub?: string; onClose?: () => void; children: React.ReactNode }) {
+export function Sheet({ title, sub, onClose, children }: { title: string; sub?: string; onClose?: () => void; children: React.ReactNode }) {
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-space-900/85 flex items-end sm:items-center justify-center" onClick={onClose}>
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-space-800 border border-pink-400/25 shadow-2xl p-5 space-y-4 text-cosmic-text" onClick={(e) => e.stopPropagation()}>

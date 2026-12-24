@@ -9,6 +9,7 @@ const GROUPS = [
       { to: '/', label: 'Home' },
       { to: '/varshphal', label: 'Varshphal 2027 Report — ₹12' },
       { to: '/love', label: 'Love Compatibility & 36 Guna Milan — ₹12' },
+      { to: '/tarot', label: 'Tarot Reading — 6 Card Spread' },
       { to: '/muhurat', label: 'Personal Shubh Muhurat Finder — ₹21' },
     ],
   },

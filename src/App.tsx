@@ -9,6 +9,7 @@ import { track } from './lib/pixel';
 const Home = lazy(() => import('./pages/Home'));
 import MindPage from './pages/MindPage';
 
+const TarotPage = lazy(() => import('./pages/TarotPage'));
 const ProductFlow = lazy(() => import('./pages/ProductFlow'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
 const FindReportPage = lazy(() => import('./pages/FindReportPage'));
@@ -93,6 +94,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<MindPage />} />
                 <Route path="/mind" element={<MindPage />} />
+                <Route path="/tarot" element={<TarotPage />} />
                 <Route path="/reports" element={<Home />} />
                 <Route path="/varshphal" element={<ProductFlow key="varshphal" product="varshphal" />} />
                 <Route path="/love" element={<ProductFlow key="love" product="love" />} />

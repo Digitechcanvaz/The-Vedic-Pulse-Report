@@ -182,6 +182,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-cosmic-text/85">
+            <Link to="/tarot" className="min-h-[48px] inline-flex items-center font-semibold text-gold-light underline-offset-4 hover:underline">
+              Tarot Reading
+            </Link>
             <Link to="/varshphal" className="min-h-[48px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">
               Varshphal {config.forecastYear}
             </Link>

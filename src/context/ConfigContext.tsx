@@ -27,6 +27,7 @@ const EMPTY_CONFIG: PublicConfig = {
     love: { name: 'Love Compatibility Report (KP + Guna Milan)', price: 0 },
     muhurat: { name: 'Personal Shubh Muhurat Finder', price: 0 },
     mind: { name: 'Partner Mind Reading', price: 0 },
+    tarot: { name: 'Tarot Reading — 6 Card Spread', price: 0 },
   },
 };
 

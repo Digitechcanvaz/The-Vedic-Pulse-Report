@@ -6,6 +6,7 @@ import { ashtakoot, ashtakootNeutral, manglik, type AshtakootResult } from '../a
 import { yearAhead } from '../astro/year.js';
 import { findMuhurats, type MuhuratEvent } from '../astro/muhurat.js';
 import { placeById } from '../astro/places.js';
+import { DECK, TAROT_TOPICS, positionTitle, publicCard, type TarotTopic } from '../tarot/deck.js';
 import { REPORT_SCHEMA, SECTION_PLAN, mindTitle, systemInstruction, userPrompt, type AiReport } from './prompts.js';
 
 export type Gender = 'male' | 'female' | 'other';
@@ -15,7 +16,8 @@ export type ReportInput =
   | { product: 'varshphal'; person: PersonIn }
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: string }
   | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
-  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] };
+  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] }
+  | { product: 'tarot'; person: { name: string }; topic: TarotTopic; question: string; cards: number[]; readings: string[] };
 export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant';
 const QUESTION_TEXT: Record<MindQuestion, string> = { thinking_of_me: 'Is my partner/crush thinking about me?', loves_me: 'Do they truly love me?', will_marry: 'Will we end up together in marriage?', will_unite: 'Will we get together (or reconcile)?', why_distant: 'Why do they feel distant?' };
 
@@ -139,11 +141,32 @@ async function muhuratData(input: Extract<ReportInput, { product: 'muhurat' }>):
   return { display, ai };
 }
 
+function tarotData(input: Extract<ReportInput, { product: 'tarot' }>): { display: Record<string, unknown>; ai: Record<string, unknown> } {
+  const cards = input.cards.map((id) => DECK[id]);
+  if (cards.length !== 6 || cards.some((c) => !c)) throw new InputError('Please draw your cards again.');
+  return {
+    display: { topic: input.topic, question: input.question, cards: cards.map(publicCard) },
+    ai: { name: firstName(input.person.name), topic: TAROT_TOPICS[input.topic], question: input.question || '(none given: read for the topic)', cards: cards.map((c, i) => ({ number: i + 1, position: positionTitle('en', i), card: c.name, meaning: c.meaning, ...(input.readings[i] ? { alreadyRead: input.readings[i] } : {}) })) },
+  };
+}
+
+/** Titles come from the real cards, and the three free readings stay exactly as the person first saw them. */
+export function finishTarot(ai: AiReport, lang: Lang, input: Extract<ReportInput, { product: 'tarot' }>): AiReport {
+  // The three newly opened cards come first: that is what the person paid to see.
+  const order = ['card4', 'card5', 'card6', 'together', 'next_steps', 'card1', 'card2', 'card3'];
+  return { ...ai, sections: [...ai.sections].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((s) => {
+    const i = /^card[1-6]$/.test(s.id) ? Number(s.id.slice(4)) - 1 : -1;
+    if (i < 0) return s;
+    return { ...s, title: `${positionTitle(lang, i)}: ${DECK[input.cards[i]].name}`, body: input.readings[i] ?? s.body, keyPoints: [] };
+  }) };
+}
+
 export async function buildReportData(input: ReportInput): Promise<{ display: Record<string, unknown>; ai: Record<string, unknown> }> {
   try {
     if (input.product === 'varshphal') return await varshphalData(input);
     if (input.product === 'love') return await loveData(input);
     if (input.product === 'mind') return await mindData(input);
+    if (input.product === 'tarot') return tarotData(input);
     return await muhuratData(input);
   } catch (e) {
     if (e instanceof InputError) throw e;
@@ -191,6 +214,7 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
         const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(70000), systemInstruction: sys, responseMimeType: 'application/json', responseJsonSchema: REPORT_SCHEMA, temperature: 0.7, maxOutputTokens: 24000 } });
         const out = normalise(product, JSON.parse(res.text ?? ''));
         if (product === 'mind') out.sections = out.sections.map((s) => ({ ...s, title: mindTitle(lang, s.id) }));
+        if (product === 'tarot' && SECTION_PLAN.tarot.some((p) => !out.sections.some((s) => s.id === p.id && s.body.length > 5))) throw new Error('tarot report incomplete');
         return { ai: out, model };
       } catch (e) {
         last = e;

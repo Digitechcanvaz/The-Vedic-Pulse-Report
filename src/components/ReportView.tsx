@@ -5,9 +5,11 @@ import type {
   PublicConfig,
   PublicOrder,
   ReportDoc,
+  TarotData,
   VarshphalData,
   Lang,
 } from '../lib/api';
+import { TarotFace } from './TarotCard';
 import { phrase, term } from '../i18n/astroTerms';
 import { formatMonthYear, formatWallDate, formatWallDateTime, formatWallTime, translateIn } from '../i18n';
 
@@ -836,9 +838,23 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
         );
       })()}
 
+      {order.product === 'tarot' && (
+        <section className="avoid-break grid grid-cols-3 gap-2.5 sm:gap-4">
+          {(data as TarotData).cards.map((c, i) => (
+            <figure key={c.id} className="m-0 text-center">
+              <TarotFace card={c} className="w-full h-auto block" />
+              <figcaption className="text-xs text-muted mt-1">{i + 1}</figcaption>
+            </figure>
+          ))}
+        </section>
+      )}
+
       {/* 5. AI Sections */}
       {ai.sections.map((sec) => (
         <section key={sec.id} className="avoid-break rounded-2xl border border-night/10 bg-card p-5 sm:p-6 space-y-3">
+          {order.product === 'tarot' && /^card[1-6]$/.test(sec.id) && (
+            <TarotFace card={(data as TarotData).cards[Number(sec.id.slice(4)) - 1]} className="w-28 h-auto block" />
+          )}
           <h2 className="font-display text-2xl font-semibold text-night">{sec.title}</h2>
           <div className="space-y-3 text-ink leading-relaxed">
             {sec.body
@@ -872,7 +888,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
       {/* 7. About this report */}
       <section className="avoid-break rounded-2xl border border-night/10 bg-card p-5 space-y-2 text-xs sm:text-sm text-muted">
         <h3 className="font-display text-xl font-semibold text-night">{t('report.aboutReportTitle')}</h3>
-        <p>{t('report.aboutReportBody')}</p>
+        <p>{order.product === 'tarot' ? (rLang === 'en' ? 'Your cards were drawn at random from a full 78-card deck at the moment you picked them. This reading is for guidance and reflection. It does not guarantee any event or another person’s feelings, and is not medical, legal or financial advice.' : 'Aapke cards 78 cards ki poori deck se usi waqt random nikale gaye jab aapne unhe chuna. Yeh reading guidance aur sochne ke liye hai. Yeh kisi ghatna ya kisi aur ki feelings ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.') : t('report.aboutReportBody')}</p>
       </section>
 
       {/* 8. Receipt */}

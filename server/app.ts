@@ -1,12 +1,14 @@
 // server/app.ts — all API routes. Used by server.ts (AI Studio preview / local) and api/index.ts (Vercel).
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { ADDON_PRICE_PAISE, BUSINESS, PRODUCTS, REGULAR_PRICE_PAISE, SITE_URL, env, forecastYear, paymentMode, priceFor, type ProductId } from './config.js';
+import { ADDON_PRICE_PAISE, ADDON_PRODUCTS, BUSINESS, PRODUCTS, REGULAR_PRICE_PAISE, SITE_URL, env, forecastYear, paymentMode, priceFor, type ProductId } from './config.js';
 import { getStore, type OrderDoc } from './db.js';
 import { createRazorpayOrder, fetchOrderPayments, fetchPayment, newAccessKey, newOrderId, refundPayment, safeEqualHex, sha256, verifyCheckoutSignature, verifyWebhookSignature } from './payments.js';
 import { reportEmailHtml, sendEmail, sendMetaPurchase } from './integrations.js';
-import { InputError, buildReportData, writeMindTeaser, writeReport, type ReportInput } from './report/generate.js';
+import { InputError, buildReportData, finishTarot, writeMindTeaser, writeReport, type ReportInput } from './report/generate.js';
 import { SECTION_PLAN, mindTitle } from './report/prompts.js';
+import { DECK, TAROT_TOPICS, drawCards, openSeal, positionTitle, publicCard, sealSpread, type TarotTopic } from './tarot/deck.js';
+import { readOpenCards } from './tarot/reading.js';
 import { searchPlaces } from './astro/places.js';
 import { TIME_BUCKETS } from './astro/core.js';
 
@@ -21,6 +23,7 @@ const inputSchema = z.discriminatedUnion('product', [
   z.object({ product: z.literal('varshphal'), person }),
   z.object({ product: z.literal('love'), person, partner, relationship: z.enum(['dating', 'engaged', 'married', 'interested', 'other']) }),
   z.object({ product: z.literal('mind'), person, status: z.enum(['relationship', 'single']), duration: z.object({ years: z.number().int().min(0).max(80), months: z.number().int().min(0).max(11), days: z.number().int().min(0).max(31) }).optional(), crush: z.boolean().optional(), question: z.enum(['thinking_of_me', 'loves_me', 'will_marry', 'will_unite', 'why_distant']), teaser: z.array(z.object({ title: z.string().max(160), body: z.string().max(1300) })).max(2).optional() }),
+  z.object({ product: z.literal('tarot'), person: z.object({ name: z.string().trim().min(2).max(60) }), seal: z.string().min(40).max(12000) }),
   z.object({ product: z.literal('muhurat'), person, event: z.enum(['griha_pravesh', 'vehicle', 'business', 'engagement', 'marriage']), eventPlaceId: z.string().min(1).max(20), fromDate: date, toDate: date }),
 ]);
 const orderSchema = z.object({
@@ -87,6 +90,7 @@ async function generate(o: OrderDoc): Promise<void> {
     const data = await buildReportData(o.input as unknown as ReportInput);
     const name = (o.input as { person: { name: string } }).person.name;
     const written = await writeReport(o.product, o.language, name, data.ai);
+    if (o.product === 'tarot') written.ai = finishTarot(written.ai, o.language, o.input as unknown as Extract<ReportInput, { product: 'tarot' }>);
     await store.updateOrder(o.id, { status: 'ready', readyAt: new Date().toISOString(), error: '', report: { version: 1, product: o.product, language: o.language, generatedAt: new Date().toISOString(), model: written.model, data: data.display, ai: written.ai } });
     await store.incrementDelivered();
   } catch (e) {
@@ -154,7 +158,7 @@ export function createApp(): express.Express {
   app.post('/api/preview', wrap(async (req, res) => {
     if (limited(req, 'preview', 30, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
     const parsed = inputSchema.safeParse(req.body?.input);
-    if (!parsed.success) return res.status(400).json({ error: 'Please check the details you entered.', issues: parsed.error.issues.map((i) => i.path.join('.')) });
+    if (!parsed.success || parsed.data.product === 'mind' || parsed.data.product === 'tarot') return res.status(400).json({ error: 'Please check the details you entered.' });
     const data = await buildReportData(parsed.data as ReportInput);
     res.json({ teaser: teaser(parsed.data.product, data.display) });
   }));
@@ -175,18 +179,43 @@ export function createApp(): express.Express {
     });
   }));
 
+  // Tarot: shuffles, takes the six cards the visitor touched, and returns three. The other three leave the server only inside the encrypted seal.
+  app.post('/api/tarot/draw', wrap(async (req, res) => {
+    if (limited(req, 'tarot', 6, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
+    const parsed = z.object({
+      name: z.string().trim().min(2).max(60), topic: z.enum(Object.keys(TAROT_TOPICS) as [TarotTopic, ...TarotTopic[]]), question: z.string().trim().max(160).default(''),
+      picks: z.array(z.number().int().min(0).max(DECK.length - 1)).length(6).refine((p) => new Set(p).size === 6), language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn'),
+    }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Please check the details you entered.' });
+    const { name, topic, question, picks, language } = parsed.data;
+    const cards = drawCards(picks);
+    const { readings, bridge } = await readOpenCards(language, name.split(/\s+/)[0], topic, question, cards.slice(0, 3));
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      open: cards.slice(0, 3).map((c, i) => ({ title: positionTitle(language, i), card: publicCard(c), reading: readings[i] })),
+      closed: cards.slice(3).map((c, i) => ({ title: positionTitle(language, i + 3), major: c.arcana === 'major', suit: c.suit })),
+      bridge, seal: sealSpread({ cards: cards.map((c) => c.id), topic, question, readings }),
+    });
+  }));
+
   app.post('/api/orders', wrap(async (req, res) => {
     if (limited(req, 'orders', 10, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
     const parsed = orderSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Please check the details you entered.', issues: parsed.error.issues.map((i) => i.path.join('.')) });
     const b = parsed.data;
-    await buildReportData(b.input as ReportInput); // validates the birth data can be calculated before taking money
+    let input = b.input as unknown as ReportInput;
+    if (b.input.product === 'tarot') {
+      const spread = openSeal(b.input.seal);
+      if (!spread) return res.status(400).json({ error: 'Your cards could not be read. Please draw them again.' });
+      input = { product: 'tarot', person: b.input.person, ...spread };
+    }
+    await buildReportData(input); // validates the birth data can be calculated before taking money
     const store = await getStore();
     const product = b.input.product as ProductId;
     let amountPaise = priceFor(product);
     if (!b.addonOf && b.shownPrice !== undefined && b.shownPrice !== amountPaise / 100) return res.status(409).json({ error: 'PRICE_CHANGED', price: amountPaise / 100 });
     let addonOf: string | undefined;
-    if (b.addonOf) {
+    if (b.addonOf && ADDON_PRODUCTS.includes(product)) {
       const prev = await store.getOrder(b.addonOf.orderId);
       if (prev && keyOk(prev, b.addonOf.k) && ['ready', 'paid', 'generating'].includes(prev.status) && prev.product !== product && Date.now() - Date.parse(prev.paidAt ?? prev.createdAt) < 7 * 86400000) { amountPaise = Math.min(amountPaise, ADDON_PRICE_PAISE); addonOf = prev.id; }
     }
@@ -195,7 +224,7 @@ export function createApp(): express.Express {
     const phone = b.customer.phone.replace(/\D/g, '').slice(-10);
     const doc: OrderDoc = {
       id, product, amountPaise, status: 'created', razorpayOrderId: rzp.id, accessKeyHash: sha256(k),
-      customer: { name: b.customer.name, email: b.customer.email, phone }, language: b.language, input: b.input as unknown as Record<string, unknown>,
+      customer: { name: b.customer.name, email: b.customer.email, phone }, language: b.language, input: input as unknown as Record<string, unknown>,
       createdAt: new Date().toISOString(), addonOf, consent: { terms: true, age18: true, at: new Date().toISOString() },
       tracking: { fbp: b.tracking?.fbp, fbc: b.tracking?.fbc, utm: b.tracking?.utm, ip: ipOf(req), ua: String(req.headers['user-agent'] ?? '').slice(0, 300) },
     };
@@ -277,7 +306,7 @@ export function createApp(): express.Express {
   app.post('/api/lead', wrap(async (req, res) => {
     if (limited(req, 'lead', 20, 60000)) return res.status(429).json({ error: 'Too many requests' });
     const s = z.object({
-      product: z.enum(['varshphal', 'love', 'muhurat', 'mind']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
+      product: z.enum(['varshphal', 'love', 'muhurat', 'mind', 'tarot']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
       phone: z.string().regex(/^[6-9]\d{9}$/), language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn'),
     }).safeParse(req.body);
     if (!s.success) return res.status(400).json({ error: 'Invalid' });

@@ -1,6 +1,6 @@
 // src/lib/api.ts — typed client for the backend. Do not call any other API from the browser.
 export type Lang = 'en' | 'hi' | 'bn' | 'hn';
-export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind';
+export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot';
 export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant';
 export type Gender = 'male' | 'female' | 'other';
 export type TimeBucket = 'late_night' | 'early_morning' | 'morning' | 'afternoon' | 'evening' | 'night' | 'unknown';
@@ -14,7 +14,12 @@ export type ReportInput =
   | { product: 'varshphal'; person: PersonIn }
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: 'dating' | 'engaged' | 'married' | 'interested' | 'other' }
   | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
-  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] };
+  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] }
+  | { product: 'tarot'; person: { name: string }; seal: string };
+export type TarotTopic = 'love' | 'crush' | 'ex' | 'marriage' | 'career' | 'life';
+export interface TarotCardInfo { id: number; name: string; arcana: 'major' | 'minor'; suit: 'cups' | 'swords' | 'wands' | 'pentacles' | null; number: number }
+export interface TarotDraw { open: { title: string; card: TarotCardInfo; reading: string }[]; closed: { title: string; major: boolean; suit: TarotCardInfo['suit'] }[]; bridge: string; seal: string }
+export interface TarotData { topic: TarotTopic; question: string; cards: TarotCardInfo[] }
 export interface MindTeaser { sections: { title: string; body: string }[]; facts: { moonSign: string; nakshatra: string; lagna: string | null }; locked: { id: string; title: string }[] }
 
 export interface PublicConfig {
@@ -64,7 +69,7 @@ export interface MuhuratData {
     windows: { date: string; weekday: string; fromISO: string; toISO: string; minutes: number; nakshatra: string; tithi: string; paksha: string; yoga: string; taraBalaOk: boolean | null; chandraBalaOk: boolean | null; score: number }[] };
 }
 export interface AiReport { headline: string; summary: string; sections: { id: string; title: string; body: string; keyPoints: string[] }[]; closing: string }
-export interface ReportDoc { version: number; product: ProductId; language: Lang; generatedAt: string; model: string; data: VarshphalData | LoveData | MuhuratData; ai: AiReport }
+export interface ReportDoc { version: number; product: ProductId; language: Lang; generatedAt: string; model: string; data: VarshphalData | LoveData | MuhuratData | TarotData; ai: AiReport }
 export interface PublicOrder { id: string; product: ProductId; productName: string; status: string; amount: number; language: Lang; customerName: string; email: string; createdAt: string; paidAt?: string; paymentId?: string; attempts: number }
 export interface ReportResponse { status: 'unpaid' | 'generating' | 'ready' | 'failed' | 'refunded'; order: PublicOrder; report?: ReportDoc }
 export type Teaser =
@@ -98,6 +103,7 @@ export const api = {
   places: (q: string) => call<{ results: Place[] }>(`/api/places?q=${encodeURIComponent(q)}`),
   preview: (input: ReportInput) => call<{ teaser: Teaser }>('/api/preview', { method: 'POST', body: JSON.stringify({ input }) }),
   mindTeaser: (input: ReportInput, language: Lang) => call<MindTeaser>('/api/mind/teaser', { method: 'POST', body: JSON.stringify({ input, language }) }),
+  tarotDraw: (body: { name: string; topic: TarotTopic; question: string; picks: number[]; language: Lang }) => call<TarotDraw>('/api/tarot/draw', { method: 'POST', body: JSON.stringify(body) }),
   lead: (body: { product: ProductId; name: string; email: string; phone: string; language: Lang }) => call<{ ok: boolean }>('/api/lead', { method: 'POST', body: JSON.stringify(body) }),
   createOrder: (body: { input: ReportInput; customer: { name: string; email: string; phone: string }; language: Lang; consent: { terms: true; age18: true }; shownPrice?: number; addonOf?: { orderId: string; k: string } | null; tracking?: { fbp?: string; fbc?: string; utm?: Record<string, string> } }) =>
     call<OrderResponse>('/api/orders', { method: 'POST', body: JSON.stringify(body) }),

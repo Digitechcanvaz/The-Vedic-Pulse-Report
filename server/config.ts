@@ -1,5 +1,5 @@
 // server/config.ts — single source of truth for products, prices and environment.
-export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind';
+export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot';
 export type Lang = 'en' | 'hi' | 'bn' | 'hn';
 
 /** Year sold as "Varshphal": from October onward we sell next year. */
@@ -13,17 +13,20 @@ export const PRODUCTS: Record<ProductId, { id: ProductId; name: string; pricePai
   love: { id: 'love', name: 'Love Compatibility Report (KP + Guna Milan)', pricePaise: 1200 },
   muhurat: { id: 'muhurat', name: 'Personal Shubh Muhurat Finder', pricePaise: 2100 },
   mind: { id: 'mind', name: 'Partner Mind Reading — What Are They Thinking About You?', pricePaise: 2100 },
+  tarot: { id: 'tarot', name: 'Tarot Reading — 6 Card Spread', pricePaise: 9900 },
 };
 /**
  * Flat permanent prices (no launch offer, no strikethrough "regular" price). Enforced on the server.
  * REGULAR_PRICE_PAISE equals the charged price on purpose, so the UI never shows a fake discount.
  */
-export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 1200, love: 1200, muhurat: 2100, mind: 2100 };
+export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 1200, love: 1200, muhurat: 2100, mind: 2100, tarot: 9900 };
 export const OFFER_END_ISO = '';
 export const offerActive = (_now = new Date()): boolean => false;
 export const priceFor = (id: ProductId, _now = new Date()): number => PRODUCTS[id].pricePaise;
 /** Price for a second, different report bought within 7 days of a paid order (shown openly on the thank-you page). */
 export const ADDON_PRICE_PAISE = 1200;
+/** Only these can be bought at the add-on price. */
+export const ADDON_PRODUCTS: ProductId[] = ['varshphal', 'love', 'muhurat'];
 
 export const env = (k: string, fallback = ''): string => (process.env[k] ?? fallback).trim();
 export const IS_PROD = env('VERCEL_ENV') === 'production' || env('NODE_ENV') === 'production';

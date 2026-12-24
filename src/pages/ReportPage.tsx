@@ -198,7 +198,9 @@ export default function ReportPage() {
   }
 
   if (!resp || resp.status === 'generating') {
-    const progressSteps = [t('report.step1'), t('report.step2'), t('report.step3')];
+    const progressSteps = resp?.order.product === 'tarot'
+      ? (resp.order.language === 'en' ? ['Opening your three closed cards', 'Reading all six cards together', 'Writing your answer (30–90 seconds)'] : ['Aapke 3 band cards khul rahe hain', 'Chhe cards ko ek saath padha ja raha hai', 'Aapka jawab likha ja raha hai (30–90 seconds)'])
+      : [t('report.step1'), t('report.step2'), t('report.step3')];
     return (
       <div className="max-w-lg mx-auto px-4 py-12">
         <div className="vp-glass-card rounded-2xl p-6 sm:p-8 space-y-6">
@@ -324,7 +326,7 @@ export default function ReportPage() {
               type="button"
               disabled={pdfBusy}
               onClick={handleDownloadPdf}
-              className="flex-1 sm:flex-initial min-h-[48px] px-3.5 py-2 rounded-full bg-gold text-space-900 font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-gold-light cursor-pointer disabled:opacity-60 text-center leading-tight"
+              className="basis-full sm:basis-auto min-h-[48px] px-3.5 py-2 rounded-full bg-gold text-space-900 font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-gold-light cursor-pointer disabled:opacity-60 text-center leading-tight"
             >
               {pdfBusy ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Download className="w-4 h-4 shrink-0" />}
               <span>{pdfBusy ? t('report.buildingPdf') : t('report.downloadPdf')}</span>

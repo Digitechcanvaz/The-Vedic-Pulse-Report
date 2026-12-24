@@ -80,10 +80,12 @@ export function PricingPage() {
   const { config } = useConfig();
   const offer = useOfferState();
   const dates = config.offer?.endsAt ? formatOfferDates(config.offer.endsAt) : null;
-  const rows: { id: 'varshphal' | 'love' | 'muhurat'; name: string }[] = [
+  const rows: { id: 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot'; name: string }[] = [
     { id: 'varshphal', name: config.products.varshphal.name },
     { id: 'love', name: config.products.love.name },
     { id: 'muhurat', name: config.products.muhurat.name },
+    { id: 'mind', name: config.products.mind.name },
+    { id: 'tarot', name: config.products.tarot.name },
   ];
 
   return (
