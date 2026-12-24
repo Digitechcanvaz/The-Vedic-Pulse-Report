@@ -7,7 +7,7 @@ import { track } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
-import { DateSelects, TimeSelects, datePartsToISO, timePartsTo24, type DateParts, type TimeParts } from '../components/BirthInputs';
+import { DateSelects, TimeSelects, datePartsToISO, timeComplete, timePartsTo24, type DateParts, type TimeParts } from '../components/BirthInputs';
 import { PlaceAutocomplete } from '../components/PlaceAutocomplete';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 
@@ -21,7 +21,7 @@ interface Draft {
   email: string; phone: string;
 }
 const blank = (): Draft => ({
-  stage: 'hero', name: '', gender: 'female', dob: { day: '', month: '', year: '' }, tob: { hour: '12', minute: '00', ampm: 'PM' }, timeUnknown: true, place: null,
+  stage: 'hero', name: '', gender: 'female', dob: { day: '', month: '', year: '' }, tob: { hour: '', minute: '', ampm: '' }, timeUnknown: false, place: null,
   inRelationship: null, years: 0, months: 0, days: 0, crush: null, question: null, teaser: null, email: '', phone: '',
 });
 
@@ -60,7 +60,7 @@ const COPY = {
     pay_t: 'Poori reading kholein', pay_sub: 'Email par link bhi milega, taaki reading kabhi kho na jaye.',
     email: 'Email', phone: 'Mobile number (10 digit)', age: 'Main 18+ hoon', agree: 'Main Terms, Privacy aur Refund policy se sehmat hoon', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: 'Secure payment — ₹{p}', paying: 'Payment khul raha hai…', secure: 'Razorpay se secure · UPI, card, netbanking',
-    errName: 'Naam daalein (kam se kam 2 letters).', errDob: 'Sahi janm tithi chunein.', errPlace: 'Janm sthan list se chunein.', errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
+    errName: 'Naam daalein (kam se kam 2 letters).', errDob: 'Sahi janm tithi chunein.', errTime: 'Janm ka samay chunein (ghanta, minute, AM/PM), ya "exact birth time nahi pata" tick karein.', errPlace: 'Janm sthan list se chunein.', errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
     errGeneric: 'Kuch gadbad hui. Please dobara koshish karein.', retry: 'Dobara koshish karein',
     sample: 'Sample reading dekhein', other: 'Aur reports dekhein', tapOpen: 'Chrome mein kholein',
   },
@@ -97,7 +97,7 @@ const COPY = {
     pay_t: 'Unlock your full reading', pay_sub: 'We also email you the link so you never lose your reading.',
     email: 'Email', phone: 'Mobile number (10 digits)', age: 'I am 18 or older', agree: 'I agree to the Terms, Privacy and Refund policy', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: 'Pay securely — ₹{p}', paying: 'Opening payment…', secure: 'Secured by Razorpay · UPI, card, netbanking',
-    errName: 'Enter your name (at least 2 letters).', errDob: 'Choose a valid date of birth.', errPlace: 'Pick your birth place from the list.', errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please confirm you are 18+ and agree to the policies.',
+    errName: 'Enter your name (at least 2 letters).', errDob: 'Choose a valid date of birth.', errTime: 'Choose your birth time (hour, minute, AM/PM), or tick the box if you don’t know it.', errPlace: 'Pick your birth place from the list.', errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please confirm you are 18+ and agree to the policies.',
     errGeneric: 'Something went wrong. Please try again.', retry: 'Try again',
     sample: 'See a sample reading', other: 'See more reports', tapOpen: 'Open in Chrome',
   },
@@ -152,6 +152,8 @@ export default function MindPage() {
 
   const [d, setD] = useState<Draft>(() => {
     const saved = store.get<(Draft & { savedAt?: number }) | null>('vp_mind2', null);
+    // Drafts from when "I don't know my birth time" was ticked by default: ask for the time again.
+    if (saved && saved.savedAt && Date.now() - saved.savedAt < 6 * 3600 * 1000 && saved.stage !== 'teaser' && saved.timeUnknown && saved.tob.hour === '12' && saved.tob.minute === '00') return { ...blank(), ...saved, tob: blank().tob, timeUnknown: false, stage: saved.stage === 'hero' ? 'hero' : 'details' };
     if (saved && saved.savedAt && Date.now() - saved.savedAt < 6 * 3600 * 1000 && (saved.stage === 'teaser' ? saved.teaser : true)) return { ...blank(), ...saved, stage: saved.stage === 'loading' ? 'question' : saved.stage };
     return blank();
   });
@@ -168,6 +170,10 @@ export default function MindPage() {
   const [policy, setPolicy] = useState<PolicyType | null>(null);
   const [loadIdx, setLoadIdx] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
+  // The message sits above the form, so bring it into view: the button is below the fold on phones.
+  const errRef = useRef<HTMLDivElement>(null);
+  const [errTick, setErrTick] = useState(0);
+  useEffect(() => { if (errTick) errRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [errTick]);
 
   const go = (stage: Stage): void => { setErr(null); patch({ stage }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
@@ -193,8 +199,10 @@ export default function MindPage() {
   };
 
   const submitDetails = (): void => {
+    setErrTick((n) => n + 1);
     if (d.name.trim().length < 2) return setErr(c.errName);
     if (!dobISO) return setErr(c.errDob);
+    if (!d.timeUnknown && !timeComplete(d.tob)) return setErr(c.errTime);
     if (!d.place) return setErr(c.errPlace);
     track('Lead', { content_ids: ['mind'], content_name: 'details' });
     go('status');
@@ -329,7 +337,7 @@ export default function MindPage() {
         </div>
       )}
 
-      {err && <div role="alert" className="rounded-xl bg-red-500/15 border border-red-400/40 p-3.5 text-sm text-red-200 font-medium [overflow-wrap:anywhere]">{err}</div>}
+      {err && <div ref={errRef} role="alert" className="scroll-mt-24 rounded-xl bg-red-500/15 border border-red-400/40 p-3.5 text-sm text-red-200 font-medium [overflow-wrap:anywhere]">{err}</div>}
 
       {d.stage === 'details' && (
         <div className={card}>

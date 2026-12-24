@@ -9,7 +9,12 @@ export interface DateParts {
 export interface TimeParts {
   hour: string;
   minute: string;
-  ampm: 'AM' | 'PM';
+  ampm: 'AM' | 'PM' | '';
+}
+
+/** True once hour, minute and AM/PM have all been chosen. */
+export function timeComplete(t: TimeParts): boolean {
+  return t.hour !== '' && t.minute !== '' && t.ampm !== '';
 }
 
 export function datePartsToISO(p: DateParts): string | null {
@@ -170,6 +175,8 @@ export function TimeSelects({
     ? formattedDate
       ? t('flow.readBackUnknown', { date: formattedDate })
       : ''
+    : !timeComplete(value)
+    ? ''
     : formattedDate
       ? t('flow.readBackKnown', {
           time: `${value.hour}:${value.minute} ${value.ampm}`,
@@ -190,6 +197,7 @@ export function TimeSelects({
           onChange={(e) => onChange({ ...value, hour: e.target.value })}
           className={cls}
         >
+          {value.hour === '' && <option value="">{t('flow.hour')}</option>}
           {hours.map((h) => (
             <option key={h} value={h}>
               {h}
@@ -204,6 +212,7 @@ export function TimeSelects({
           onChange={(e) => onChange({ ...value, minute: e.target.value })}
           className={cls}
         >
+          {value.minute === '' && <option value="">{t('flow.minute')}</option>}
           {minutes.map((m) => (
             <option key={m} value={m}>
               {m}
