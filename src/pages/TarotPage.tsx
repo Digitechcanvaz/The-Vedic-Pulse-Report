@@ -26,7 +26,7 @@ const COPY = {
     trust: ['Poori 78-card deck', 'Har baar asli random shuffle', 'Aapka sawaal private'],
     stepsT: 'Aise hota hai', steps: [['Sawaal sochiye', 'Pyaar, crush, shaadi, career. Jo dil mein hai.'], ['6 cards chuniye', '24 cards aapke saamne honge. Jo kheenche, usse touch karein.'], ['3 cards turant kholiye', 'Har card ko tap karke palatiye aur apni reading padhiye.'], ['Baaki 3 band rahenge', 'Ek baar ka payment karke unhe bhi khol sakte hain. Price pehle dikhega.']],
     askT: 'Aapka sawaal kis baare mein hai?', topics: { love: 'Mera rishta', crush: 'Mera crush', ex: 'Ex ya doori', marriage: 'Shaadi', career: 'Career aur paisa', life: 'Meri zindagi' },
-    name: 'Aapka naam', namePh: 'Jaise: Ananya', q: 'Apna sawaal likhiye (optional)',
+    name: 'Aapka naam', q: 'Apna sawaal likhiye (optional)',
     qPh: { love: 'Kya woh mujhe sach mein chahte hain?', crush: 'Kya use bhi main pasand hoon?', ex: 'Kya hum phir se baat karenge?', marriage: 'Kya main is rishte ke liye taiyaar hoon?', career: 'Kya mujhe job badalni chahiye?', life: 'Mujhe abhi kis baat par dhyaan dena chahiye?' },
     toDeck: 'Deck shuffle karein', errName: 'Naam daalein (kam se kam 2 letters).', errTopic: 'Pehle topic chuniye.',
     pickT: 'Ab apne cards chuniye', pickS: 'Sawaal mann mein rakhiye aur jo card kheenche, usse touch karein.', left: (n: number) => (n === 1 ? 'Bas 1 card aur' : `${n} cards aur chuniye`), auto: 'Meri taraf se chun lijiye',
@@ -51,7 +51,7 @@ const COPY = {
     trust: ['Full 78-card deck', 'A true random shuffle every time', 'Your question stays private'],
     stepsT: 'How it goes', steps: [['Think of your question', 'Love, a crush, marriage, career. Whatever is on your mind.'], ['Pick 6 cards', '24 cards lie in front of you. Touch the ones that pull you.'], ['Open 3 right away', 'Tap each card to turn it over and read what it says.'], ['3 stay closed', 'A one-time payment opens them too. You see the price first.']],
     askT: 'What is your question about?', topics: { love: 'My relationship', crush: 'My crush', ex: 'An ex, or distance', marriage: 'Marriage', career: 'Career and money', life: 'My life' },
-    name: 'Your name', namePh: 'e.g. Ananya', q: 'Write your question (optional)',
+    name: 'Your name', q: 'Write your question (optional)',
     qPh: { love: 'Do they truly want to be with me?', crush: 'Do they like me too?', ex: 'Will we talk again?', marriage: 'Am I ready for this commitment?', career: 'Should I change my job?', life: 'What should I focus on right now?' },
     toDeck: 'Shuffle the deck', errName: 'Enter your name (at least 2 letters).', errTopic: 'Choose a topic first.',
     pickT: 'Now pick your cards', pickS: 'Keep your question in mind and touch the cards that pull you.', left: (n: number) => (n === 1 ? 'Just 1 more card' : `${n} more cards to pick`), auto: 'Pick for me',
@@ -241,7 +241,7 @@ export default function TarotPage() {
             return <button key={k} type="button" aria-pressed={on} onClick={() => { setErr(null); patch({ topic: k }); }} className={`min-h-[64px] px-3.5 rounded-2xl border text-left font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${on ? 'bg-gold text-space-900 border-gold' : 'bg-black/25 border-gold/25'}`}><Icon className={`w-5 h-5 shrink-0 ${on ? '' : 'text-gold'}`} />{c.topics[k]}</button>;
           })}
         </div>
-        <label className="block space-y-1.5 text-sm font-medium">{c.name}<input value={s.name} maxLength={60} autoComplete="given-name" onChange={(e) => patch({ name: e.target.value })} placeholder={c.namePh} className={input} /></label>
+        <label className="block space-y-1.5 text-sm font-medium">{c.name}<input value={s.name} maxLength={60} autoComplete="given-name" onChange={(e) => patch({ name: e.target.value })} className={input} /></label>
         <label className="block space-y-1.5 text-sm font-medium">{c.q}<textarea value={s.question} rows={2} maxLength={160} onChange={(e) => patch({ question: e.target.value })} placeholder={c.qPh[s.topic ?? 'love']} className={`${input} py-3 resize-none`} /></label>
         {alert}
         <button type="button" onClick={startPick} className={cta}>{c.toDeck}</button>

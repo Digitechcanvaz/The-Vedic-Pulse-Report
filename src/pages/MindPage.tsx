@@ -44,7 +44,7 @@ const COPY = {
     ],
     disc: 'Yeh service astrology par aadharit guidance aur manoranjan ke liye hai. Yeh kisi ke vichaar ya bhavishya ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.',
     d_title: 'Pehle aapka chart banate hain', d_sub: 'Sirf aapki birth details — partner ki zaroorat nahi.',
-    name: 'Aapka naam', namePh: 'Jaise: Ananya', gender: 'Aap kaun hain?', g: { female: 'Female', male: 'Male', other: 'Other' },
+    name: 'Aapka naam', gender: 'Aap kaun hain?', g: { female: 'Female', male: 'Male', other: 'Other' },
     dob: 'Janm tithi', tob: 'Janm ka samay', place: 'Janm sthan', placeHint: 'Shehar chunein list se',
     next: 'Aage badhein', back: 'Peeche',
     s_title: 'Ek chhota sa sawaal', s_q: 'Kya aap abhi kisi rishte mein hain?', yes: 'Haan', no: 'Nahi',
@@ -81,7 +81,7 @@ const COPY = {
     ],
     disc: 'This service is astrology-based guidance and entertainment. It does not guarantee anyone’s thoughts or your future, and it is not medical, legal or financial advice.',
     d_title: 'First, let us build your chart', d_sub: 'Only your birth details — your partner’s are not needed.',
-    name: 'Your name', namePh: 'e.g. Ananya', gender: 'You are', g: { female: 'Female', male: 'Male', other: 'Other' },
+    name: 'Your name', gender: 'You are', g: { female: 'Female', male: 'Male', other: 'Other' },
     dob: 'Date of birth', tob: 'Time of birth', place: 'Place of birth', placeHint: 'Pick a city from the list',
     next: 'Continue', back: 'Back',
     s_title: 'One quick question', s_q: 'Are you in a relationship right now?', yes: 'Yes', no: 'No',
@@ -368,7 +368,7 @@ export default function MindPage() {
           <div><h1 className="font-display text-3xl font-semibold">{c.d_title}</h1><p className="text-sm text-muted mt-1">{c.d_sub}</p></div>
           <div className="space-y-1.5">
             <label htmlFor="mn-name" className="block text-sm font-medium">{c.name}</label>
-            <input id="mn-name" autoComplete="given-name" value={d.name} onChange={(e) => patch({ name: e.target.value })} placeholder={c.namePh} className={`${inp} border-cosmic-text/20`} />
+            <input id="mn-name" autoComplete="given-name" value={d.name} onChange={(e) => patch({ name: e.target.value })} className={`${inp} border-cosmic-text/20`} />
           </div>
           <div className="space-y-1.5">
             <span className="block text-sm font-medium">{c.gender}</span>

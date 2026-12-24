@@ -760,7 +760,6 @@ export default function ProductFlow({ product }: { product: ProductId }) {
               type="text"
               value={draft.name}
               onChange={(e) => patch({ name: e.target.value })}
-              placeholder={t('flow.namePlaceholder')}
               className={`w-full min-h-[48px] px-3.5 rounded-xl bg-space-900/65 border text-base text-cosmic-text placeholder:text-muted/70 ${
                 fieldErrors.name ? 'border-red-400' : 'border-cosmic-text/20'
               }`}
@@ -852,7 +851,6 @@ export default function ProductFlow({ product }: { product: ProductId }) {
               type="text"
               value={draft.pName}
               onChange={(e) => patch({ pName: e.target.value })}
-              placeholder={t('flow.namePlaceholder')}
               className={`w-full min-h-[48px] px-3.5 rounded-xl bg-space-900/65 border text-base text-cosmic-text placeholder:text-muted/70 ${
                 fieldErrors.pName ? 'border-red-400' : 'border-cosmic-text/20'
               }`}
