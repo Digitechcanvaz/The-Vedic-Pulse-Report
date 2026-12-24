@@ -1,5 +1,5 @@
 // server/config.ts — single source of truth for products, prices and environment.
-export type ProductId = 'varshphal' | 'love' | 'muhurat';
+export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind';
 export type Lang = 'en' | 'hi' | 'bn' | 'hn';
 
 /** Year sold as "Varshphal": from October onward we sell next year. */
@@ -12,12 +12,13 @@ export const PRODUCTS: Record<ProductId, { id: ProductId; name: string; pricePai
   varshphal: { id: 'varshphal', name: `Varshphal ${forecastYear()} — Your KP Year Ahead`, pricePaise: 1200 },
   love: { id: 'love', name: 'Love Compatibility Report (KP + Guna Milan)', pricePaise: 1200 },
   muhurat: { id: 'muhurat', name: 'Personal Shubh Muhurat Finder', pricePaise: 2100 },
+  mind: { id: 'mind', name: 'Partner Mind Reading — What Are They Thinking About You?', pricePaise: 2100 },
 };
 /**
  * Flat permanent prices (no launch offer, no strikethrough "regular" price). Enforced on the server.
  * REGULAR_PRICE_PAISE equals the charged price on purpose, so the UI never shows a fake discount.
  */
-export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 1200, love: 1200, muhurat: 2100 };
+export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 1200, love: 1200, muhurat: 2100, mind: 2100 };
 export const OFFER_END_ISO = '';
 export const offerActive = (_now = new Date()): boolean => false;
 export const priceFor = (id: ProductId, _now = new Date()): number => PRODUCTS[id].pricePaise;

@@ -12,6 +12,11 @@ function istDate(offsetDays = 0): string {
 }
 
 const SAMPLE_COPY: Record<ProductId, string[]> = {
+  mind: [
+    'This fictional sample shows how a partner-mind reading works: your 5th, 7th and 11th house sub lords and Venus describe how attraction and attachment tend to feel, and the running dasha shows the mood of the period.',
+    'Rather than claiming to read anyone’s thoughts, the reading explains what your own chart indicates about the connection and where it may head, with exact dates for clearer signals.',
+    'The full reading adds what they may think when you are apart, the dream they may carry, what holds you back, your own question answered, and five practical steps.',
+  ],
   varshphal: [
     'This fictional sample shows how your 12-month Varshphal turns exact dasha dates and Placidus house significations into calm, practical guidance.',
     'During a supportive Antardasha signifying houses 2, 10 and 11, steady effort at work tends to bring visible recognition and calmer financial planning. Periods linked to the 6th or 12th house encourage rest, routine check-ups and avoiding impulsive loans.',

@@ -25,6 +25,16 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
     { id: 'manglik', title: 'Manglik check (calm and factual)', guide: 'State the result from the data for both people, what it traditionally means, that many astrologers consider cancellations and that it alone never decides a relationship. No fear, no remedies to buy.' },
     { id: 'growing_together', title: 'Growing together', guide: 'keyPoints: 6 practical tips tailored to their Moon signs and koota results.' },
   ],
+  mind: [
+    { id: 'first_glimpse', title: 'What your chart whispers about them', guide: 'VISIBLE FREE PART. 110-140 words. Open with the most striking real fact from the data (e.g. the 7th/5th cusp sub lord and what it signifies, or Venus/Moon placement), then explain in warm plain words what it indicates about how love and attachment work in this person\'s life. End with an unfinished thought that points to what the next sections reveal (e.g. "…and one detail in your chart explains exactly why this person is on your mind — see below"). Use only facts from the data.' },
+    { id: 'hidden_signal', title: 'A hidden signal in your love houses', guide: 'VISIBLE FREE PART. 90-120 words. Pick a DIFFERENT real chart fact (current Mahadasha/Antardasha lord and the houses it signifies, or the 11th cusp sub lord) and explain what it suggests about the emotional exchange between the person and the one in their heart. End mid-reveal on a genuine open question the paid sections answer.' },
+    { id: 'what_they_think', title: 'What they think about you when you are apart', guide: 'Using the 5th, 7th and 11th cusp sub lords and Venus/Moon, describe in warm, specific language the kind of feelings and thoughts the chart indicates the other person may carry toward the person: attraction, comfort, hesitation, admiration. Always as indications and tendencies, never as certainty. 2-3 paragraphs.' },
+    { id: 'what_they_dream', title: 'The dream they may carry about you', guide: 'What the chart indicates the other person may hope for with this person (closeness, security, commitment, freedom) based on 7th cusp sub lord significations, Venus and Moon. Hopeful, romantic, tasteful. 2 paragraphs.' },
+    { id: 'what_holds_back', title: 'What is holding the two of you back', guide: 'Calm and factual: which houses in the period lords or cusp sub lords show delay, shyness, timing or independence (1, 6, 10, 12) and how it may feel from the outside. No doom, no blame. End with how it can ease.' },
+    { id: 'your_question', title: 'Your question, answered', guide: 'Answer the specific question the person asked (given in the data as "question") honestly from the chart indications. Be clear about what the chart supports and where it only indicates a possibility. Never promise marriage, never state a fixed outcome. 2 paragraphs.' },
+    { id: 'timing', title: 'When your connection gets a clearer signal', guide: 'Use ONLY the listed favourable periods with their exact dates and what each is good for (honest conversation, meeting, commitment talk). If none are listed, say the chart suggests patience and describe the current period gently.' },
+    { id: 'what_to_do', title: 'What you can do now', guide: 'keyPoints: exactly 5 specific, kind, practical steps tailored to the situation (relationship / single with a crush / single) and the chart: communication, timing, self-care, clarity. No paid remedies.' },
+  ],
   muhurat: [
     { id: 'about_event', title: 'About your muhurat', guide: 'Explain how the dates were selected: panchang (tithi, nakshatra, yoga, karana), weekday, Rahu Kaal avoided, and the person\'s Tara Bala and Chandra Bala when available. Lahiri (Chitrapaksha) ayanamsa is used for panchang, as Indian panchangs do.' },
     { id: 'best_dates', title: 'Your best dates', guide: 'For EACH window in the data (and only those), one keyPoint: "Weekday, DD Month YYYY, HH:MM–HH:MM — why it is good" using its nakshatra/tithi/yoga. Use the exact times given. Then 1 paragraph on how to choose between them.' },
@@ -34,7 +44,7 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
   ],
 };
 
-export function systemInstruction(lang: Lang): string {
+export function systemInstruction(lang: Lang, product?: ProductId): string {
   return `You are the senior astrologer-writer of "The Vedic Pulse", an Indian astrology service using the Krishnamurti Paddhati (KP) system.
 You write personal reports from PRE-CALCULATED chart data that you receive as JSON. You never calculate anything yourself.
 
@@ -56,6 +66,7 @@ TONE AND SAFETY
 - Never sell or recommend paid remedies, gemstones, yantras or pujas. Only free practices.
 - No judgments about caste, religion, gender or community. Do not assume heterosexuality or marital status beyond the data.
 - This is guidance for reflection, not a guarantee.
+${product === 'mind' ? MIND_RULES : ''}
 
 LANGUAGE
 - Write the ENTIRE report in ${LANG_NAME[lang]}. Keep astrology terms natural for Indian readers (for Hindi/Bengali you may add the English term in brackets once). Use simple words.
@@ -63,15 +74,22 @@ LANGUAGE
 Return JSON matching the response schema exactly, with the sections in the given order and the given ids.`;
 }
 
+const MIND_RULES = `
+RELATIONSHIP-INSIGHT RULES (this product only)
+- You only have ONE person's chart. You cannot know what another person really thinks. Write what THIS person's chart INDICATES about how the connection, attraction and emotional exchange tend to unfold. Use phrases like "your chart indicates", "this suggests", "there is a tendency". Never write "he/she thinks/loves you" as a fact.
+- Never say the other person is cheating, lying, will leave, will divorce, or is "not interested". Never promise marriage or a reunion. Hope and honesty together.
+- Refer to the other person as "your partner", "the person in your heart" or "your crush" according to the situation in the data; do not assume their gender unless the data allows it from the person's gender and orientation is unknown, so use neutral words ("they").
+- Make the free-visible sections genuinely insightful and built from real chart facts, with a natural pull to read on, but never invent chart facts or use fear to sell.`;
+
 export function userPrompt(product: ProductId, firstName: string, data: unknown): string {
   const plan = SECTION_PLAN[product].map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n');
-  return `Write the ${product === 'varshphal' ? 'Varshphal (year-ahead)' : product === 'love' ? 'Love Compatibility' : 'Shubh Muhurat'} report for ${firstName}.
+  return `Write the ${product === 'varshphal' ? 'Varshphal (year-ahead)' : product === 'love' ? 'Love Compatibility' : product === 'mind' ? 'Partner Mind Reading' : 'Shubh Muhurat'} report for ${firstName}.
 Translate the section titles into the report language.
 
 SECTIONS (in this order):
 ${plan}
 
-Also write: "headline" (max 12 words), "summary" (3-4 sentences), "closing" (2-3 warm sentences).
+${product === 'mind' ? 'IMPORTANT: the data contains "alreadyShownToUser" when the person has already read a free preview. If present, the FIRST TWO sections (first_glimpse, hidden_signal) MUST repeat those titles and texts exactly, word for word, and the remaining sections continue from them. If absent, write them fresh.\n' : ''}Also write: "headline" (max 12 words), "summary" (3-4 sentences), "closing" (2-3 warm sentences).
 
 PRE-CALCULATED DATA (JSON):
 ${JSON.stringify(data)}`;

@@ -5,7 +5,8 @@ import { ADDON_PRICE_PAISE, BUSINESS, PRODUCTS, REGULAR_PRICE_PAISE, SITE_URL, e
 import { getStore, type OrderDoc } from './db.js';
 import { createRazorpayOrder, fetchOrderPayments, fetchPayment, newAccessKey, newOrderId, refundPayment, safeEqualHex, sha256, verifyCheckoutSignature, verifyWebhookSignature } from './payments.js';
 import { reportEmailHtml, sendEmail, sendMetaPurchase } from './integrations.js';
-import { InputError, buildReportData, writeReport, type ReportInput } from './report/generate.js';
+import { InputError, buildReportData, writeMindTeaser, writeReport, type ReportInput } from './report/generate.js';
+import { SECTION_PLAN } from './report/prompts.js';
 import { searchPlaces } from './astro/places.js';
 import { TIME_BUCKETS } from './astro/core.js';
 
@@ -19,6 +20,7 @@ const partner = z.object({ name: z.string().trim().min(2).max(60), gender, date:
 const inputSchema = z.discriminatedUnion('product', [
   z.object({ product: z.literal('varshphal'), person }),
   z.object({ product: z.literal('love'), person, partner, relationship: z.enum(['dating', 'engaged', 'married', 'interested', 'other']) }),
+  z.object({ product: z.literal('mind'), person, status: z.enum(['relationship', 'single']), duration: z.object({ years: z.number().int().min(0).max(80), months: z.number().int().min(0).max(11), days: z.number().int().min(0).max(31) }).optional(), crush: z.boolean().optional(), question: z.enum(['thinking_of_me', 'loves_me', 'will_marry', 'will_unite', 'why_distant']), teaser: z.array(z.object({ title: z.string().max(160), body: z.string().max(1300) })).max(2).optional() }),
   z.object({ product: z.literal('muhurat'), person, event: z.enum(['griha_pravesh', 'vehicle', 'business', 'engagement', 'marriage']), eventPlaceId: z.string().min(1).max(20), fromDate: date, toDate: date }),
 ]);
 const orderSchema = z.object({
@@ -157,6 +159,22 @@ export function createApp(): express.Express {
     res.json({ teaser: teaser(parsed.data.product, data.display) });
   }));
 
+  // Free first ~30% of the Partner Mind Reading. Locked section TEXT never leaves the server; only their titles do.
+  app.post('/api/mind/teaser', wrap(async (req, res) => {
+    if (limited(req, 'mindteaser', 6, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
+    const parsed = z.object({ input: inputSchema, language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn') }).safeParse(req.body);
+    if (!parsed.success || parsed.data.input.product !== 'mind') return res.status(400).json({ error: 'Please check the details you entered.' });
+    const input = parsed.data.input as unknown as Extract<ReportInput, { product: 'mind' }>;
+    const data = await buildReportData(input);
+    const sections = await writeMindTeaser(parsed.data.language, input.person.name, data.ai);
+    const c = data.display.chart as { moon: { signVedic: string; nakshatra: string }; lagna: { signVedic: string }; timeKnown: boolean };
+    res.json({
+      sections,
+      facts: { moonSign: c.moon.signVedic, nakshatra: c.moon.nakshatra, lagna: c.timeKnown ? c.lagna.signVedic : null },
+      locked: SECTION_PLAN.mind.slice(2).map((s) => ({ id: s.id, title: s.title })),
+    });
+  }));
+
   app.post('/api/orders', wrap(async (req, res) => {
     if (limited(req, 'orders', 10, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
     const parsed = orderSchema.safeParse(req.body);
@@ -259,7 +277,7 @@ export function createApp(): express.Express {
   app.post('/api/lead', wrap(async (req, res) => {
     if (limited(req, 'lead', 20, 60000)) return res.status(429).json({ error: 'Too many requests' });
     const s = z.object({
-      product: z.enum(['varshphal', 'love', 'muhurat']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
+      product: z.enum(['varshphal', 'love', 'muhurat', 'mind']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
       phone: z.string().regex(/^[6-9]\d{9}$/), language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn'),
     }).safeParse(req.body);
     if (!s.success) return res.status(400).json({ error: 'Invalid' });

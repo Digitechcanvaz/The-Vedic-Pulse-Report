@@ -1,6 +1,7 @@
 // src/lib/api.ts — typed client for the backend. Do not call any other API from the browser.
 export type Lang = 'en' | 'hi' | 'bn' | 'hn';
-export type ProductId = 'varshphal' | 'love' | 'muhurat';
+export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind';
+export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant';
 export type Gender = 'male' | 'female' | 'other';
 export type TimeBucket = 'late_night' | 'early_morning' | 'morning' | 'afternoon' | 'evening' | 'night' | 'unknown';
 export type MuhuratEvent = 'griha_pravesh' | 'vehicle' | 'business' | 'engagement' | 'marriage';
@@ -12,7 +13,9 @@ export interface PartnerIn { name: string; gender: Gender; date: string; timeMod
 export type ReportInput =
   | { product: 'varshphal'; person: PersonIn }
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: 'dating' | 'engaged' | 'married' | 'interested' | 'other' }
-  | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string };
+  | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
+  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] };
+export interface MindTeaser { sections: { title: string; body: string }[]; facts: { moonSign: string; nakshatra: string; lagna: string | null }; locked: { id: string; title: string }[] }
 
 export interface PublicConfig {
   brand: string; siteUrl: string; forecastYear: number; paymentMode: 'live' | 'test' | 'demo' | 'misconfigured';
@@ -94,6 +97,7 @@ export const api = {
   config: () => call<PublicConfig>('/api/public-config'),
   places: (q: string) => call<{ results: Place[] }>(`/api/places?q=${encodeURIComponent(q)}`),
   preview: (input: ReportInput) => call<{ teaser: Teaser }>('/api/preview', { method: 'POST', body: JSON.stringify({ input }) }),
+  mindTeaser: (input: ReportInput, language: Lang) => call<MindTeaser>('/api/mind/teaser', { method: 'POST', body: JSON.stringify({ input, language }) }),
   lead: (body: { product: ProductId; name: string; email: string; phone: string; language: Lang }) => call<{ ok: boolean }>('/api/lead', { method: 'POST', body: JSON.stringify(body) }),
   createOrder: (body: { input: ReportInput; customer: { name: string; email: string; phone: string }; language: Lang; consent: { terms: true; age18: true }; shownPrice?: number; addonOf?: { orderId: string; k: string } | null; tracking?: { fbp?: string; fbc?: string; utm?: Record<string, string> } }) =>
     call<OrderResponse>('/api/orders', { method: 'POST', body: JSON.stringify(body) }),

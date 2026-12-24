@@ -26,6 +26,7 @@ const EMPTY_CONFIG: PublicConfig = {
     varshphal: { name: 'Varshphal 2027 — Your KP Year Ahead', price: 0 },
     love: { name: 'Love Compatibility Report (KP + Guna Milan)', price: 0 },
     muhurat: { name: 'Personal Shubh Muhurat Finder', price: 0 },
+    mind: { name: 'Partner Mind Reading', price: 0 },
   },
 };
 

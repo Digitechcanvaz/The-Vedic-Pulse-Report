@@ -6,7 +6,8 @@ import { Layout } from './components/Layout';
 import { SeoHead } from './components/SeoHead';
 import { captureTracking } from './lib/browser';
 import { track } from './lib/pixel';
-import Home from './pages/Home';
+const Home = lazy(() => import('./pages/Home'));
+import MindPage from './pages/MindPage';
 
 const ProductFlow = lazy(() => import('./pages/ProductFlow'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
@@ -90,7 +91,9 @@ export default function App() {
           <Layout>
             <Suspense fallback={<PageFallback />}>
               <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<MindPage />} />
+                <Route path="/mind" element={<MindPage />} />
+                <Route path="/reports" element={<Home />} />
                 <Route path="/varshphal" element={<ProductFlow key="varshphal" product="varshphal" />} />
                 <Route path="/love" element={<ProductFlow key="love" product="love" />} />
                 <Route path="/muhurat" element={<ProductFlow key="muhurat" product="muhurat" />} />

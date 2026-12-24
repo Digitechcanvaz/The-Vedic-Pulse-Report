@@ -14,7 +14,10 @@ export interface PartnerIn { name: string; gender: Gender; date: string; timeMod
 export type ReportInput =
   | { product: 'varshphal'; person: PersonIn }
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: string }
-  | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string };
+  | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
+  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] };
+export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant';
+const QUESTION_TEXT: Record<MindQuestion, string> = { thinking_of_me: 'Is my partner/crush thinking about me?', loves_me: 'Do they truly love me?', will_marry: 'Will we end up together in marriage?', will_unite: 'Will we get together (or reconcile)?', why_distant: 'Why do they feel distant?' };
 
 export class InputError extends Error {}
 const firstName = (n: string): string => n.trim().split(/\s+/)[0] || n;
@@ -95,6 +98,23 @@ async function loveData(input: Extract<ReportInput, { product: 'love' }>): Promi
   return { display, ai };
 }
 
+async function mindData(input: Extract<ReportInput, { product: 'mind' }>): Promise<{ display: Record<string, unknown>; ai: Record<string, unknown> }> {
+  const me = await chartFor(input.person);
+  const swe = await getSwe();
+  const now = jdFromUtc(swe, DateTime.utc());
+  const sig = (lord: string): number[] => me.planets.find((p) => p.name === lord)?.signifies ?? [];
+  const fav = dashaPeriodsBetween(me.moon.lon, me.meta.jdUt, now, now + 3 * 365.25)
+    .filter((p) => p.level === 'PD' && p.endJd > now && sig(p.lord).filter((h) => [2, 5, 7, 11].includes(h)).length >= 2)
+    .slice(0, 6)
+    .map((p) => ({ period: `${p.parent}/${p.lord}`, from: jdToLocalISO(Math.max(p.startJd, now), me.meta.tz).slice(0, 10), to: jdToLocalISO(p.endJd, me.meta.tz).slice(0, 10), lordSignifies: sig(p.lord) }));
+  const cusps = me.meta.timeKnown ? [5, 7, 11].map((h) => ({ house: h, subLord: me.cusps[h - 1].subLord, subLordSignifies: me.cusps[h - 1].subLordSignifies })) : 'not available (birth time unknown) — rely on Moon, Venus and dasha only';
+  const situation = input.status === 'relationship'
+    ? `in a relationship for ${input.duration?.years ?? 0} years, ${input.duration?.months ?? 0} months, ${input.duration?.days ?? 0} days`
+    : input.crush ? 'single, with a crush on someone' : 'single, not currently attached to anyone';
+  const ai = { name: firstName(input.person.name), gender: input.person.gender, situation, question: QUESTION_TEXT[input.question], chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
+  return { display: { chart: chartSummary(me), favourablePeriods: fav }, ai };
+}
+
 async function varshphalData(input: Extract<ReportInput, { product: 'varshphal' }>): Promise<{ display: Record<string, unknown>; ai: Record<string, unknown> }> {
   const c = await chartFor(input.person);
   const year = forecastYear();
@@ -123,6 +143,7 @@ export async function buildReportData(input: ReportInput): Promise<{ display: Re
   try {
     if (input.product === 'varshphal') return await varshphalData(input);
     if (input.product === 'love') return await loveData(input);
+    if (input.product === 'mind') return await mindData(input);
     return await muhuratData(input);
   } catch (e) {
     if (e instanceof InputError) throw e;
@@ -160,7 +181,7 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
   const { GoogleGenAI } = await import('@google/genai');
   const ai = new GoogleGenAI({ apiKey: key });
   const models = [env('GEMINI_MODEL', 'gemini-3.8-flash'), env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite')];
-  const sys = systemInstruction(lang), user = userPrompt(product, firstName(name), aiData);
+  const sys = systemInstruction(lang, product), user = userPrompt(product, firstName(name), aiData);
   let last: unknown = null;
   const started = Date.now();
   for (const model of models) {
@@ -177,4 +198,28 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
     }
   }
   throw new Error(`Report writing failed: ${(last as Error)?.message ?? 'unknown'}`);
+}
+
+/** Free first ~30% of the Partner Mind Reading. Only two short sections are written here; the rest stays on the server until payment. */
+export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<string, unknown>): Promise<{ title: string; body: string }[]> {
+  const plan = SECTION_PLAN.mind.slice(0, 2);
+  const mk = (): { title: string; body: string }[] => plan.map((s) => ({ title: s.title, body: `${firstName(name)}, set GEMINI_API_KEY to see the real personalised preview text.` }));
+  const key = env('GEMINI_API_KEY');
+  if (!key) { if (IS_PROD) throw new Error('GEMINI_API_KEY missing'); return mk(); }
+  const { GoogleGenAI } = await import('@google/genai');
+  const ai = new GoogleGenAI({ apiKey: key });
+  const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(aiData)}`;
+  const models = [env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash')];
+  let last: unknown = null;
+  for (const model of models) {
+    try {
+      const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(25000), systemInstruction: systemInstruction(lang, 'mind'), responseMimeType: 'application/json',
+        responseSchema: { type: 'object', properties: { sections: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' } }, required: ['id', 'title', 'body'] } } }, required: ['sections'] } } });
+      const j = JSON.parse(res.text ?? '') as { sections?: { id: string; title: string; body: string }[] };
+      const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x) => ({ title: String(x.title).replace(/[*#]/g, ''), body: String(x.body).replace(/[*#]{1,3}/g, '').slice(0, 1200) }));
+      if (out.length === 2) return out;
+      last = new Error('teaser incomplete');
+    } catch (e) { last = e; console.warn(`[gemini-teaser] ${model} failed:`, (e as Error).message); }
+  }
+  throw new Error(`Teaser failed: ${(last as Error)?.message ?? 'unknown'}`);
 }
