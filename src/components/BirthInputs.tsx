@@ -197,7 +197,7 @@ export function TimeSelects({
           onChange={(e) => onChange({ ...value, hour: e.target.value })}
           className={cls}
         >
-          {value.hour === '' && <option value="">{t('flow.hour')}</option>}
+          {value.hour === '' && <option value="">HH</option>}
           {hours.map((h) => (
             <option key={h} value={h}>
               {h}
@@ -212,7 +212,7 @@ export function TimeSelects({
           onChange={(e) => onChange({ ...value, minute: e.target.value })}
           className={cls}
         >
-          {value.minute === '' && <option value="">{t('flow.minute')}</option>}
+          {value.minute === '' && <option value="">MM</option>}
           {minutes.map((m) => (
             <option key={m} value={m}>
               {m}
