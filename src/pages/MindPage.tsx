@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Heart, Lock, Sparkles, ShieldCheck, Clock, Star, X, Loader2, ChevronRight, FileText } from 'lucide-react';
 import { api, ApiError, type Gender, type Lang, type MindQuestion, type MindTeaser, type Place, type ReportInput } from '../lib/api';
 import { store, trackingForOrder } from '../lib/browser';
@@ -62,7 +62,7 @@ const COPY = {
     payBtn: 'Secure payment — ₹{p}', paying: 'Payment khul raha hai…', secure: 'Razorpay se secure · UPI, card, netbanking',
     errName: 'Naam daalein (kam se kam 2 letters).', errDob: 'Sahi janm tithi chunein.', errTime: 'Janm ka samay chunein (ghanta, minute, AM/PM), ya "exact birth time nahi pata" tick karein.', errPlace: 'Janm sthan list se chunein.', errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
     errGeneric: 'Kuch gadbad hui. Please dobara koshish karein.', retry: 'Dobara koshish karein',
-    editD: 'Details badlein', fresh: 'Nayi reading', sample: 'Sample reading dekhein', other: 'Aur reports dekhein', tapOpen: 'Chrome mein kholein',
+    resume: 'apni reading phir se dekhein', editD: 'Details badlein', fresh: 'Nayi reading', sample: 'Sample reading dekhein', other: 'Aur reports dekhein', tapOpen: 'Chrome mein kholein',
   },
   en: {
     badge: 'KP Astrology · From your birth chart',
@@ -99,7 +99,7 @@ const COPY = {
     payBtn: 'Pay securely — ₹{p}', paying: 'Opening payment…', secure: 'Secured by Razorpay · UPI, card, netbanking',
     errName: 'Enter your name (at least 2 letters).', errDob: 'Choose a valid date of birth.', errTime: 'Choose your birth time (hour, minute, AM/PM), or tick the box if you don’t know it.', errPlace: 'Pick your birth place from the list.', errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please confirm you are 18+ and agree to the policies.',
     errGeneric: 'Something went wrong. Please try again.', retry: 'Try again',
-    editD: 'Edit details', fresh: 'New reading', sample: 'See a sample reading', other: 'See more reports', tapOpen: 'Open in Chrome',
+    resume: 'see your reading again', editD: 'Edit details', fresh: 'New reading', sample: 'See a sample reading', other: 'See more reports', tapOpen: 'Open in Chrome',
   },
 } as const;
 type Copy = (typeof COPY)['hn'];
@@ -142,7 +142,19 @@ function Sheet({ title, sub, onClose, children }: { title: string; sub?: string;
   );
 }
 
+function restoreDraft(): Draft {
+    const saved = store.get<(Draft & { savedAt?: number }) | null>('vp_mind2', null);
+  // Drafts from when "I don't know my birth time" was ticked by default: ask for the time again.
+  if (saved && saved.savedAt && Date.now() - saved.savedAt < 6 * 3600 * 1000 && saved.stage !== 'teaser' && saved.timeUnknown && saved.tob.hour === '12' && saved.tob.minute === '00') return { ...blank(), ...saved, tob: blank().tob, timeUnknown: false, stage: saved.stage === 'hero' ? 'hero' : 'details' };
+  if (saved && saved.savedAt && Date.now() - saved.savedAt < 6 * 3600 * 1000 && (saved.stage === 'teaser' ? saved.teaser : true)) return { ...blank(), ...saved, stage: saved.stage === 'loading' ? 'question' : saved.stage };
+  return blank();
+}
+
+// History key of the page the visitor loaded or refreshed. Any other key means they tapped a link (logo, "home"), so show the landing page.
+const BOOT_KEY: string = (window.history.state as { key?: string } | null)?.key ?? 'default';
+
 export default function MindPage() {
+  const { key: navKey } = useLocation();
   const { lang, t } = useI18n();
   const [params] = useSearchParams();
   const payFailed = params.get('failed') === '1';
@@ -153,12 +165,17 @@ export default function MindPage() {
   const reportLang: Lang = lang;
 
   const [d, setD] = useState<Draft>(() => {
-    const saved = store.get<(Draft & { savedAt?: number }) | null>('vp_mind2', null);
-    // Drafts from when "I don't know my birth time" was ticked by default: ask for the time again.
-    if (saved && saved.savedAt && Date.now() - saved.savedAt < 6 * 3600 * 1000 && saved.stage !== 'teaser' && saved.timeUnknown && saved.tob.hour === '12' && saved.tob.minute === '00') return { ...blank(), ...saved, tob: blank().tob, timeUnknown: false, stage: saved.stage === 'hero' ? 'hero' : 'details' };
-    if (saved && saved.savedAt && Date.now() - saved.savedAt < 6 * 3600 * 1000 && (saved.stage === 'teaser' ? saved.teaser : true)) return { ...blank(), ...saved, stage: saved.stage === 'loading' ? 'question' : saved.stage };
-    return blank();
+    const restored = restoreDraft();
+    return navKey === BOOT_KEY ? restored : { ...restored, stage: 'hero' };
   });
+  const lastNav = useRef(navKey);
+  useEffect(() => {
+    if (lastNav.current === navKey) return;
+    lastNav.current = navKey;
+    setErr(null); setShowDur(false); setShowCrush(false); setShowPay(false);
+    setD((x) => ({ ...x, stage: 'hero' }));
+    window.scrollTo({ top: 0 });
+  }, [navKey]);
   const patch = (p: Partial<Draft>): void => setD((x) => ({ ...x, ...p }));
   useEffect(() => { store.set('vp_mind2', { ...d, savedAt: Date.now() }); }, [d]);
 
@@ -218,10 +235,10 @@ export default function MindPage() {
       const teaser = await api.mindTeaser(input, reportLang);
       const wait = Math.max(0, 5200 - (Date.now() - started)); // let the build-up play so the reveal feels earned
       await new Promise((r) => setTimeout(r, wait));
-      patch({ teaser, stage: 'teaser' });
+      setD((x) => ({ ...x, teaser, stage: x.stage === 'loading' ? 'teaser' : x.stage }));
       trackLeadOnce('mind');
     } catch (e) {
-      patch({ stage: 'question' });
+      setD((x) => ({ ...x, stage: x.stage === 'loading' ? 'question' : x.stage }));
       setErr(e instanceof ApiError ? e.message : c.errGeneric);
     }
   };
@@ -285,6 +302,9 @@ export default function MindPage() {
             <button type="button" onClick={() => go('details')} className={`${primary} max-w-sm mx-auto flex items-center justify-center gap-2`}>
               <Heart className="w-5 h-5 fill-current" /> {c.cta} <ChevronRight className="w-5 h-5" />
             </button>
+            {d.teaser && (
+              <button type="button" onClick={() => go('teaser')} className="min-h-[48px] px-5 rounded-xl border border-pink-300/40 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"><Heart className="w-4 h-4 text-pink-300 fill-current" />{first ? `${first}, ` : ''}{c.resume}</button>
+            )}
             <p className="text-sm text-muted">{c.ctaNote}</p>
             <ul className="flex flex-col sm:flex-row sm:justify-center gap-2 pt-2 text-sm text-cosmic-text/85">
               {c.trust.map((t) => (<li key={t} className="inline-flex items-center justify-center gap-1.5"><ShieldCheck className="w-4 h-4 text-gold shrink-0" />{t}</li>))}
