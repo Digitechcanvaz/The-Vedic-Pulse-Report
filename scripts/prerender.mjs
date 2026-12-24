@@ -262,9 +262,9 @@ function buildStaticBody(page) {
       : page.type === 'muhurat_calendar' || page.type === 'blocked_calendar'
         ? `<p><a href="/muhurat">Personal Shubh Muhurat report paayein — ₹21</a></p>`
         : `<nav aria-label="Primary reports">
-      <a href="/varshphal">Varshphal 2027 Report — ₹12</a> ·
-      <a href="/love">Love Compatibility &amp; 36 Guna Milan — ₹12</a> ·
-      <a href="/muhurat">Personal Shubh Muhurat Finder — ₹21</a>
+      <a href="/varshphal">Varshphal 2027 Report</a> ·
+      <a href="/love">Love Compatibility &amp; 36 Guna Milan</a> ·
+      <a href="/muhurat">Personal Shubh Muhurat Finder</a>
     </nav>`;
 
   const footerLinksHtml = navLinks
