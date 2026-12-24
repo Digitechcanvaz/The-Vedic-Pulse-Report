@@ -35,7 +35,7 @@ const COPY = {
     sub: 'Apni janm tithi se banaiye apna KP chart. Chart batata hai pyaar, lagaav aur rishte ke chhupe signal.',
     cta: 'Abhi jaaniye', ctaNote: '2 minute · bilkul private · turant result',
     trust: ['Swiss Ephemeris se exact chart', 'KP (Krishnamurti) paddhati', 'Aapki details private rehti hain'],
-    howT: 'Kaise kaam karta hai', how: [['Janm details daalein', 'Date, time aur jagah — chart yahin se banta hai.'], ['2 chhote sawaal', 'Rishte ki sthiti aur aapka sabse bada sawaal.'], ['Apna reading dekhein', 'Pehla hissa turant free. Poori reading ek chhote payment ke baad.']],
+    howT: 'Kaise kaam karta hai', how: [['Apni janm details daalein', 'Sirf aapki date, time aur jagah. Partner ki koi detail nahi chahiye.'], ['2 chhote sawaal', 'Rishte ki sthiti aur aapka sabse bada sawaal.'], ['Apna reading dekhein', 'Pehla hissa turant free. Poori reading ek chhote payment ke baad.']],
     seeT: 'Reading mein kya milta hai', see: ['Aapke chart mein rishte ke chhupe signal', 'Woh kya sochte/sochti hain jab aap saath nahi hote', 'Unka sapna aur aapke beech ki rukawat', 'Aapke sawaal ka seedha jawab', 'Kab milega saaf signal — exact dates', 'Aap abhi kya kar sakte hain — 5 steps'],
     faqT: 'Aksar poochhe jaane wale sawaal', faq: [
       ['Kya yeh sach mein partner ka dimaag padh leta hai?', 'Nahi — koi bhi nahi padh sakta. Yeh aapki birth details ke KP chart ka reading hai: aapke chart ke love houses aur dasha batate hain ki rishta kaisa mehsoos hota hai aur kis taraf ja sakta hai. Yeh guidance aur reflection ke liye hai, guarantee nahi.'],
@@ -44,9 +44,9 @@ const COPY = {
       ['Mera data safe hai?', 'Aapki details sirf aapka chart banane ke liye use hoti hain. Payment Razorpay se hota hai (UPI, card, netbanking).'],
     ],
     disc: 'Yeh service astrology par aadharit guidance aur manoranjan ke liye hai. Yeh kisi ke vichaar ya bhavishya ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.',
-    d_title: 'Pehle aapka chart banate hain', d_sub: 'Sirf aapki birth details — partner ki zaroorat nahi.',
-    name: 'Aapka naam', gender: 'Aap kaun hain?', g: { female: 'Female', male: 'Male', other: 'Other' },
-    dob: 'Janm tithi', tob: 'Janm ka samay', place: 'Janm sthan', placeHint: 'Shehar chunein list se',
+    d_title: 'Pehle aapka chart banate hain', d_sub: 'Sirf aapki details chahiye. Partner ki koi detail nahi chahiye.',
+    name: 'Aapka naam', gender: 'Aapka gender', g: { female: 'Female', male: 'Male', other: 'Other' },
+    dob: 'Aapki janm tithi', tob: 'Aapka janm samay', place: 'Aapka janm sthan', placeHint: 'Apna shehar list se chunein',
     next: 'Aage badhein', back: 'Peeche',
     s_title: 'Ek chhota sa sawaal', s_q: 'Kya aap abhi kisi rishte mein hain?', yes: 'Haan', no: 'Nahi',
     dur_t: 'Aap kitne waqt se saath hain?', dur_sub: 'Anumaan bhi chalega.', years: 'Saal', months: 'Mahine', days: 'Din',
@@ -60,9 +60,9 @@ const COPY = {
     lockHead: 'Yahin ruk gaye?', lockText: 'Ek baar ₹{p} ka payment karein, aur baaki reading aapke hi chart se turant likhi jayegi.',
     chart: 'Aapka chart', moon: 'Chandra rashi', nak: 'Nakshatra', lagna: 'Lagna',
     pay_t: 'Poori reading kholein', pay_sub: 'Email par link bhi milega, taaki reading kabhi kho na jaye.',
-    email: 'Email', phone: 'Mobile number (10 digit)', age: 'Main 18+ hoon', agree: 'Main Terms, Privacy aur Refund policy se sehmat hoon', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
+    email: 'Aapka email', phone: 'Aapka mobile number (10 digit)', age: 'Main 18+ hoon', agree: 'Main Terms, Privacy aur Refund policy se sehmat hoon', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: 'Secure payment — ₹{p}', paying: 'Payment khul raha hai…', secure: 'Razorpay se secure · UPI, card, netbanking',
-    errName: 'Naam daalein (kam se kam 2 letters).', errQuestion: 'Pehle apna sawaal chuniye.', errDob: 'Sahi janm tithi chunein.', errTime: 'Janm ka samay chunein (ghanta, minute, AM/PM), ya "exact birth time nahi pata" tick karein.', errPlace: 'Janm sthan list se chunein.', errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
+    errName: 'Aapka naam daalein (kam se kam 2 letters).', errQuestion: 'Pehle apna sawaal chuniye.', errDob: 'Aapki sahi janm tithi chunein.', errTime: 'Aapka janm samay chunein (ghanta, minute, AM/PM), ya "exact birth time nahi pata" tick karein.', errPlace: 'Aapka janm sthan list se chunein.', errEmail: 'Aapka sahi email daalein.', errPhone: 'Aapka sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
     errGeneric: 'Kuch gadbad hui. Please dobara koshish karein.', retry: 'Dobara koshish karein',
     resume: 'apni reading phir se dekhein', editD: 'Details badlein', fresh: 'Nayi reading', sample: 'Sample reading dekhein', other: 'Aur reports dekhein', tapOpen: 'Chrome mein kholein',
   },
@@ -72,7 +72,7 @@ const COPY = {
     sub: 'Build your KP birth chart from your date of birth. Your chart shows the hidden signals of love, attraction and connection.',
     cta: 'Reveal it now', ctaNote: '2 minutes · completely private · instant result',
     trust: ['Exact chart with Swiss Ephemeris', 'KP (Krishnamurti) method', 'Your details stay private'],
-    howT: 'How it works', how: [['Enter birth details', 'Date, time and place — your chart is built from these.'], ['Two quick questions', 'Your relationship status and your biggest question.'], ['See your reading', 'The first part is free. The full reading opens after a small payment.']],
+    howT: 'How it works', how: [['Enter your birth details', 'Only your date, time and place. Nothing about your partner.'], ['Two quick questions', 'Your relationship status and your biggest question.'], ['See your reading', 'The first part is free. The full reading opens after a small payment.']],
     seeT: 'What your reading includes', see: ['Hidden signals about love in your chart', 'What they may think about you when you are apart', 'The dream they may carry and what holds you back', 'A direct answer to your question', 'When the signal gets clearer — exact dates', 'What you can do now — 5 steps'],
     faqT: 'Frequently asked questions', faq: [
       ['Can this really read my partner’s mind?', 'No — nobody can. This is an astrological reading of your own birth chart: its love houses and running periods describe how the connection tends to feel and where it may head. It is guidance for reflection, not a guarantee.'],
@@ -81,9 +81,9 @@ const COPY = {
       ['Is my data safe?', 'Your details are used only to build your chart. Payment is handled by Razorpay (UPI, card, netbanking).'],
     ],
     disc: 'This service is astrology-based guidance and entertainment. It does not guarantee anyone’s thoughts or your future, and it is not medical, legal or financial advice.',
-    d_title: 'First, let us build your chart', d_sub: 'Only your birth details — your partner’s are not needed.',
-    name: 'Your name', gender: 'You are', g: { female: 'Female', male: 'Male', other: 'Other' },
-    dob: 'Date of birth', tob: 'Time of birth', place: 'Place of birth', placeHint: 'Pick a city from the list',
+    d_title: 'First, let us build your chart', d_sub: 'We only need your details. Nothing about your partner.',
+    name: 'Your name', gender: 'Your gender', g: { female: 'Female', male: 'Male', other: 'Other' },
+    dob: 'Your date of birth', tob: 'Your time of birth', place: 'Your place of birth', placeHint: 'Pick your city from the list',
     next: 'Continue', back: 'Back',
     s_title: 'One quick question', s_q: 'Are you in a relationship right now?', yes: 'Yes', no: 'No',
     dur_t: 'How long have you been together?', dur_sub: 'An estimate is fine.', years: 'Years', months: 'Months', days: 'Days',
@@ -97,7 +97,7 @@ const COPY = {
     lockHead: 'Stopped here?', lockText: 'Pay ₹{p} once and the rest of your reading is written from your own chart right away.',
     chart: 'Your chart', moon: 'Moon sign', nak: 'Nakshatra', lagna: 'Lagna',
     pay_t: 'Unlock your full reading', pay_sub: 'We also email you the link so you never lose your reading.',
-    email: 'Email', phone: 'Mobile number (10 digits)', age: 'I am 18 or older', agree: 'I agree to the Terms, Privacy and Refund policy', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
+    email: 'Your email', phone: 'Your mobile number (10 digits)', age: 'I am 18 or older', agree: 'I agree to the Terms, Privacy and Refund policy', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: 'Pay securely — ₹{p}', paying: 'Opening payment…', secure: 'Secured by Razorpay · UPI, card, netbanking',
     errName: 'Enter your name (at least 2 letters).', errQuestion: 'Choose your question first.', errDob: 'Choose a valid date of birth.', errTime: 'Choose your birth time (hour, minute, AM/PM), or tick the box if you don’t know it.', errPlace: 'Pick your birth place from the list.', errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please confirm you are 18+ and agree to the policies.',
     errGeneric: 'Something went wrong. Please try again.', retry: 'Try again',
@@ -364,7 +364,7 @@ export default function MindPage() {
 
       {d.stage === 'details' && (
         <div className={card}>
-          <div><h1 className="font-display text-3xl font-semibold">{c.d_title}</h1><p className="text-sm text-muted mt-1">{c.d_sub}</p></div>
+          <div><h1 className="font-display text-3xl font-semibold">{c.d_title}</h1><p className="mt-2.5 flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2.5 text-sm font-semibold text-gold-light"><ShieldCheck className="w-5 h-5 shrink-0" />{c.d_sub}</p></div>
           <Field name="name" flagged={flagged}><div className="space-y-1.5">
             <label htmlFor="mn-name" className="block text-sm font-medium">{c.name}</label>
             <input id="mn-name" autoComplete="given-name" value={d.name} onChange={(e) => patch({ name: e.target.value })} className={`${inp} border-cosmic-text/20`} />

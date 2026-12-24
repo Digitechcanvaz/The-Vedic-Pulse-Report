@@ -867,7 +867,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
           </div></Field>
 
           <div className="space-y-1.5">
-            <span className="block text-sm font-medium text-night">{t('flow.gender')}</span>
+            <span className="block text-sm font-medium text-night">{t('flow.partnerGender')}</span>
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               {(['male', 'female', 'other'] as const).map((g) => {
                 const active = draft.pGender === g;
@@ -921,7 +921,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             {draft.pTimeMode === 'exact' && (
               <div className="pt-2 space-y-4">
                 <Field name="pTob" flagged={flagged} showMsg={false}><TimeSelects
-                  label={t('flow.tob')}
+                  label={t('flow.partnerTob')}
                   value={draft.pTob}
                   error={fieldErrors.pTob}
                   onChange={(v) => patch({ pTob: v })}
@@ -930,7 +930,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
                   dateValue={draft.pDob}
                 /></Field>
                 <Field name="pPlace" flagged={flagged} showMsg={false}><PlaceAutocomplete
-                  label={t('flow.birthPlace')}
+                  label={t('flow.partnerPlace')}
                   hint={t('flow.placeHint')}
                   value={draft.pPlace}
                   error={fieldErrors.pPlace}
