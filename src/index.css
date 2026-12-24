@@ -940,3 +940,9 @@ main textarea:focus {
 .trt-shuffle { position: absolute; inset: 0; animation: trt-shuffle 1.1s ease-in-out infinite; }
 @keyframes trt-shuffle { 0%,100% { transform: none; } 50% { transform: translateX(var(--sx)) rotate(var(--sr)); } }
 @media (prefers-reduced-motion: reduce) { .trt-cta::after, .trt-hero-card, .trt-glow, .trt-rise, .trt-shuffle, .trt-table button { animation: none; } .trt-hero-card { transform: translateX(-50%) rotate(var(--r)); } .trt-flip-in { transition: none; } }
+
+/* A missed form field flashes three times so the eye lands on it */
+.vp-field { border-radius: 14px; }
+.vp-flash { animation: vp-flash .8s ease-in-out 3; }
+@keyframes vp-flash { 0%, 100% { box-shadow: 0 0 0 6px rgba(248,113,113,0); background-color: rgba(248,113,113,0); } 50% { box-shadow: 0 0 0 6px rgba(248,113,113,.85); background-color: rgba(248,113,113,.22); } }
+@media (prefers-reduced-motion: reduce) { .vp-flash { animation: none; box-shadow: 0 0 0 4px rgba(248,113,113,.85); } }

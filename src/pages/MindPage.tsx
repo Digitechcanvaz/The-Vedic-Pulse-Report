@@ -8,6 +8,7 @@ import { openCheckout } from '../lib/razorpay';
 import { useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { DateSelects, TimeSelects, datePartsToISO, timeComplete, timePartsTo24, type DateParts, type TimeParts } from '../components/BirthInputs';
+import { Field, useFlag } from '../components/Field';
 import { KundliCard } from '../components/KundliCard';
 import { PlaceAutocomplete } from '../components/PlaceAutocomplete';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
@@ -61,7 +62,7 @@ const COPY = {
     pay_t: 'Poori reading kholein', pay_sub: 'Email par link bhi milega, taaki reading kabhi kho na jaye.',
     email: 'Email', phone: 'Mobile number (10 digit)', age: 'Main 18+ hoon', agree: 'Main Terms, Privacy aur Refund policy se sehmat hoon', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: 'Secure payment — ₹{p}', paying: 'Payment khul raha hai…', secure: 'Razorpay se secure · UPI, card, netbanking',
-    errName: 'Naam daalein (kam se kam 2 letters).', errDob: 'Sahi janm tithi chunein.', errTime: 'Janm ka samay chunein (ghanta, minute, AM/PM), ya "exact birth time nahi pata" tick karein.', errPlace: 'Janm sthan list se chunein.', errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
+    errName: 'Naam daalein (kam se kam 2 letters).', errQuestion: 'Pehle apna sawaal chuniye.', errDob: 'Sahi janm tithi chunein.', errTime: 'Janm ka samay chunein (ghanta, minute, AM/PM), ya "exact birth time nahi pata" tick karein.', errPlace: 'Janm sthan list se chunein.', errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
     errGeneric: 'Kuch gadbad hui. Please dobara koshish karein.', retry: 'Dobara koshish karein',
     resume: 'apni reading phir se dekhein', editD: 'Details badlein', fresh: 'Nayi reading', sample: 'Sample reading dekhein', other: 'Aur reports dekhein', tapOpen: 'Chrome mein kholein',
   },
@@ -98,7 +99,7 @@ const COPY = {
     pay_t: 'Unlock your full reading', pay_sub: 'We also email you the link so you never lose your reading.',
     email: 'Email', phone: 'Mobile number (10 digits)', age: 'I am 18 or older', agree: 'I agree to the Terms, Privacy and Refund policy', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: 'Pay securely — ₹{p}', paying: 'Opening payment…', secure: 'Secured by Razorpay · UPI, card, netbanking',
-    errName: 'Enter your name (at least 2 letters).', errDob: 'Choose a valid date of birth.', errTime: 'Choose your birth time (hour, minute, AM/PM), or tick the box if you don’t know it.', errPlace: 'Pick your birth place from the list.', errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please confirm you are 18+ and agree to the policies.',
+    errName: 'Enter your name (at least 2 letters).', errQuestion: 'Choose your question first.', errDob: 'Choose a valid date of birth.', errTime: 'Choose your birth time (hour, minute, AM/PM), or tick the box if you don’t know it.', errPlace: 'Pick your birth place from the list.', errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please confirm you are 18+ and agree to the policies.',
     errGeneric: 'Something went wrong. Please try again.', retry: 'Try again',
     resume: 'see your reading again', editD: 'Edit details', fresh: 'New reading', sample: 'See a sample reading', other: 'See more reports', tapOpen: 'Open in Chrome',
   },
@@ -177,7 +178,8 @@ export default function MindPage() {
     setD((x) => ({ ...x, stage: 'hero' }));
     window.scrollTo({ top: 0 });
   }, [navKey]);
-  const patch = (p: Partial<Draft>): void => setD((x) => ({ ...x, ...p }));
+  const { flagged, flag, clearFlag } = useFlag();
+  const patch = (p: Partial<Draft>): void => { clearFlag(); setD((x) => ({ ...x, ...p })); };
   useEffect(() => { store.set('vp_mind2', { ...d, savedAt: Date.now() }); }, [d]);
 
   const [err, setErr] = useState<string | null>(null);
@@ -190,10 +192,6 @@ export default function MindPage() {
   const [policy, setPolicy] = useState<PolicyType | null>(null);
   const [loadIdx, setLoadIdx] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
-  // The message sits above the form, so bring it into view: the button is below the fold on phones.
-  const errRef = useRef<HTMLDivElement>(null);
-  const [errTick, setErrTick] = useState(0);
-  useEffect(() => { if (errTick) errRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [errTick]);
 
   const go = (stage: Stage): void => { setErr(null); patch({ stage }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
@@ -218,11 +216,11 @@ export default function MindPage() {
   };
 
   const submitDetails = (): void => {
-    setErrTick((n) => n + 1);
-    if (d.name.trim().length < 2) return setErr(c.errName);
-    if (!dobISO) return setErr(c.errDob);
-    if (!d.timeUnknown && !timeComplete(d.tob)) return setErr(c.errTime);
-    if (!d.place) return setErr(c.errPlace);
+    setErr(null);
+    if (d.name.trim().length < 2) return flag('name', c.errName);
+    if (!dobISO) return flag('dob', c.errDob);
+    if (!d.timeUnknown && !timeComplete(d.tob)) return flag('time', c.errTime);
+    if (!d.place) return flag('place', c.errPlace);
     go('status');
   };
   const chooseStatus = (yes: boolean): void => { patch({ inRelationship: yes }); setErr(null); if (yes) setShowDur(true); else setShowCrush(true); };
@@ -247,10 +245,11 @@ export default function MindPage() {
   const pay = async (): Promise<void> => {
     const email = d.email.trim().toLowerCase();
     const phone = d.phone.replace(/\D/g, '').slice(-10);
-    if (d.name.trim().length < 2) return setErr(c.errName);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr(c.errEmail);
-    if (!/^[6-9]\d{9}$/.test(phone)) return setErr(c.errPhone);
-    if (!age || !terms) return setErr(c.errConsent);
+    if (d.name.trim().length < 2) return flag('payname', c.errName);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return flag('email', c.errEmail);
+    if (!/^[6-9]\d{9}$/.test(phone)) return flag('phone', c.errPhone);
+    if (!age) return flag('age', c.errConsent);
+    if (!terms) return flag('terms', c.errConsent);
     const input = buildInput(true);
     if (!input) return setErr(c.errGeneric);
     setErr(null); setBusy(true);
@@ -361,15 +360,15 @@ export default function MindPage() {
         </div>
       )}
 
-      {err && <div ref={errRef} role="alert" className="scroll-mt-24 rounded-xl bg-red-500/15 border border-red-400/40 p-3.5 text-sm text-red-200 font-medium [overflow-wrap:anywhere]">{err}</div>}
+      {err && <div role="alert" className="rounded-xl bg-red-500/15 border border-red-400/40 p-3.5 text-sm text-red-200 font-medium [overflow-wrap:anywhere]">{err}</div>}
 
       {d.stage === 'details' && (
         <div className={card}>
           <div><h1 className="font-display text-3xl font-semibold">{c.d_title}</h1><p className="text-sm text-muted mt-1">{c.d_sub}</p></div>
-          <div className="space-y-1.5">
+          <Field name="name" flagged={flagged}><div className="space-y-1.5">
             <label htmlFor="mn-name" className="block text-sm font-medium">{c.name}</label>
             <input id="mn-name" autoComplete="given-name" value={d.name} onChange={(e) => patch({ name: e.target.value })} className={`${inp} border-cosmic-text/20`} />
-          </div>
+          </div></Field>
           <div className="space-y-1.5">
             <span className="block text-sm font-medium">{c.gender}</span>
             <div className="grid grid-cols-3 gap-2">
@@ -378,9 +377,9 @@ export default function MindPage() {
               ))}
             </div>
           </div>
-          <DateSelects label={c.dob} value={d.dob} onChange={(v) => patch({ dob: v })} />
-          <TimeSelects label={c.tob} value={d.tob} onChange={(v) => patch({ tob: v })} unknown={d.timeUnknown} onUnknownChange={(u) => patch({ timeUnknown: u })} dateValue={d.dob} />
-          <PlaceAutocomplete label={c.place} hint={c.placeHint} value={d.place} onChange={(p) => patch({ place: p })} />
+          <Field name="dob" flagged={flagged}><DateSelects label={c.dob} value={d.dob} onChange={(v) => patch({ dob: v })} /></Field>
+          <Field name="time" flagged={flagged}><TimeSelects label={c.tob} value={d.tob} onChange={(v) => patch({ tob: v })} unknown={d.timeUnknown} onUnknownChange={(u) => patch({ timeUnknown: u })} dateValue={d.dob} /></Field>
+          <Field name="place" flagged={flagged}><PlaceAutocomplete label={c.place} hint={c.placeHint} value={d.place} onChange={(p) => patch({ place: p })} /></Field>
           <button type="button" onClick={submitDetails} className={primary}>{c.next}</button>
         </div>
       )}
@@ -400,12 +399,12 @@ export default function MindPage() {
       {d.stage === 'question' && (
         <div className={card}>
           <div><h1 className="font-display text-3xl font-semibold">{c.q_title}</h1><p className="text-sm text-muted mt-1">{c.q_sub}</p></div>
-          <div className="space-y-2.5">
+          <Field name="question" flagged={flagged}><div className="space-y-2.5">
             {QUESTIONS.map((q) => (
               <button key={q} type="button" aria-pressed={d.question === q} onClick={() => patch({ question: q })} className={`w-full text-left min-h-[56px] px-4 py-3 rounded-2xl border font-medium cursor-pointer ${d.question === q ? 'bg-gradient-to-r from-pink-500/90 to-violet/90 text-white border-transparent' : 'bg-space-900/50 border-cosmic-text/20'}`}>{c.qs[q]}</button>
             ))}
-          </div>
-          <button type="button" disabled={!d.question} onClick={reveal} className={primary}>{c.reveal}</button>
+          </div></Field>
+          <button type="button" onClick={() => (d.question ? void reveal() : flag('question', c.errQuestion))} className={primary}>{c.reveal}</button>
           <button type="button" onClick={() => go('status')} className="text-sm text-muted underline min-h-[44px] cursor-pointer">{c.back}</button>
         </div>
       )}
@@ -500,11 +499,11 @@ export default function MindPage() {
       {showPay && (
         <Sheet title={c.pay_t} sub={c.pay_sub} onClose={() => !busy && setShowPay(false)}>
           <div className="space-y-3">
-            {d.name.trim().length < 2 && (<input aria-label={c.name} autoComplete="name" value={d.name} onChange={(e) => patch({ name: e.target.value })} placeholder={c.name} className={`${inp} border-cosmic-text/20`} />)}
-            <input aria-label={c.email} type="email" inputMode="email" autoComplete="email" value={d.email} onChange={(e) => patch({ email: e.target.value })} placeholder={c.email} className={`${inp} border-cosmic-text/20`} />
-            <input aria-label={c.phone} type="tel" inputMode="numeric" autoComplete="tel-national" value={d.phone} onChange={(e) => patch({ phone: e.target.value })} placeholder={c.phone} className={`${inp} border-cosmic-text/20`} />
-            <label className="flex items-start gap-3 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} className="mt-1 w-5 h-5 accent-pink-500" />{c.age}</label>
-            <label className="flex items-start gap-3 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 w-5 h-5 accent-pink-500" /><span>{c.agree} (<button type="button" className="underline" onClick={() => setPolicy('terms')}>{c.terms}</button>, <button type="button" className="underline" onClick={() => setPolicy('privacy')}>{c.privacy}</button>, <button type="button" className="underline" onClick={() => setPolicy('refund')}>{c.refund}</button>)</span></label>
+            {d.name.trim().length < 2 && (<Field name="payname" flagged={flagged}><input aria-label={c.name} autoComplete="name" value={d.name} onChange={(e) => patch({ name: e.target.value })} placeholder={c.name} className={`${inp} border-cosmic-text/20`} /></Field>)}
+            <Field name="email" flagged={flagged}><input aria-label={c.email} type="email" inputMode="email" autoComplete="email" value={d.email} onChange={(e) => patch({ email: e.target.value })} placeholder={c.email} className={`${inp} border-cosmic-text/20`} /></Field>
+            <Field name="phone" flagged={flagged}><input aria-label={c.phone} type="tel" inputMode="numeric" autoComplete="tel-national" value={d.phone} onChange={(e) => patch({ phone: e.target.value })} placeholder={c.phone} className={`${inp} border-cosmic-text/20`} /></Field>
+            <Field name="age" flagged={flagged}><label className="flex items-start gap-3 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" checked={age} onChange={(e) => { clearFlag(); setAge(e.target.checked); }} className="mt-1 w-5 h-5 shrink-0 accent-pink-500" />{c.age}</label></Field>
+            <Field name="terms" flagged={flagged}><label className="flex items-start gap-3 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" checked={terms} onChange={(e) => { clearFlag(); setTerms(e.target.checked); }} className="mt-1 w-5 h-5 shrink-0 accent-pink-500" /><span>{c.agree} (<button type="button" className="underline" onClick={() => setPolicy('terms')}>{c.terms}</button>, <button type="button" className="underline" onClick={() => setPolicy('privacy')}>{c.privacy}</button>, <button type="button" className="underline" onClick={() => setPolicy('refund')}>{c.refund}</button>)</span></label></Field>
           </div>
           {err && <div role="alert" className="rounded-xl bg-red-500/15 border border-red-400/40 p-3 text-sm text-red-200 font-medium [overflow-wrap:anywhere]">{err}</div>}
           <button type="button" disabled={busy} onClick={pay} className={primary}>{busy ? (<span className="inline-flex items-center gap-2"><Loader2 className="w-5 h-5 animate-spin" />{c.paying}</span>) : P(c.payBtn)}</button>

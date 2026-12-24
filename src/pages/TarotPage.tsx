@@ -8,6 +8,7 @@ import { openCheckout } from '../lib/razorpay';
 import { useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { TarotBack, TarotFace } from '../components/TarotCard';
+import { Field, useFlag } from '../components/Field';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 import { Sheet } from './MindPage';
 
@@ -103,7 +104,8 @@ export default function TarotPage() {
     const stage: Stage = v.stage === 'result' && v.draw ? 'result' : v.stage === 'hero' ? 'hero' : 'ask';
     return { ...blank, ...v, stage };
   });
-  const patch = (p: Partial<Saved>): void => setS((x) => ({ ...x, ...p }));
+  const { flagged, flag, clearFlag } = useFlag();
+  const patch = (p: Partial<Saved>): void => { clearFlag(); setS((x) => ({ ...x, ...p })); };
   useEffect(() => { store.set(KEY, { ...s, at: Date.now() }); }, [s]);
   useEffect(() => { track('ViewContent', { content_ids: ['tarot'], content_type: 'product', value: price, currency: 'INR' }); }, [price]);
 
@@ -119,8 +121,8 @@ export default function TarotPage() {
   const go = (stage: Stage): void => { setErr(null); patch({ stage }); window.scrollTo({ top: 0 }); };
 
   const startPick = (): void => {
-    if (!s.topic) return setErr(c.errTopic);
-    if (s.name.trim().length < 2) return setErr(c.errName);
+    if (!s.topic) return flag('topic', c.errTopic);
+    if (s.name.trim().length < 2) return flag('name', c.errName);
     setPicks([]);
     go('pick');
   };
@@ -171,9 +173,10 @@ export default function TarotPage() {
 
   const openPay = (): void => { setErr(null); setPayOpen(true); };
   const pay = async (): Promise<void> => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr(c.errEmail);
-    if (!/^[6-9]\d{9}$/.test(phone)) return setErr(c.errPhone);
-    if (!age || !terms) return setErr(c.errConsent);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return flag('email', c.errEmail);
+    if (!/^[6-9]\d{9}$/.test(phone)) return flag('phone', c.errPhone);
+    if (!age) return flag('age', c.errConsent);
+    if (!terms) return flag('terms', c.errConsent);
     if (!s.draw) return setErr(c.err);
     setErr(null); setBusy(true);
     try {
@@ -235,13 +238,13 @@ export default function TarotPage() {
       <div className="max-w-[520px] mx-auto px-5 py-7 space-y-6 min-h-[80vh]">
         {failed}
         <h1 className="font-display text-3xl font-semibold">{c.askT}</h1>
-        <div className="grid grid-cols-2 gap-2.5">
+        <Field name="topic" flagged={flagged}><div className="grid grid-cols-2 gap-2.5">
           {(Object.keys(TOPIC_ICON) as TarotTopic[]).map((k) => {
             const Icon = TOPIC_ICON[k], on = s.topic === k;
             return <button key={k} type="button" aria-pressed={on} onClick={() => { setErr(null); patch({ topic: k }); }} className={`min-h-[64px] px-3.5 rounded-2xl border text-left font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${on ? 'bg-gold text-space-900 border-gold' : 'bg-black/25 border-gold/25'}`}><Icon className={`w-5 h-5 shrink-0 ${on ? '' : 'text-gold'}`} />{c.topics[k]}</button>;
           })}
-        </div>
-        <label className="block space-y-1.5 text-sm font-medium">{c.name}<input value={s.name} maxLength={60} autoComplete="given-name" onChange={(e) => patch({ name: e.target.value })} className={input} /></label>
+        </div></Field>
+        <Field name="name" flagged={flagged}><label className="block space-y-1.5 text-sm font-medium">{c.name}<input value={s.name} maxLength={60} autoComplete="given-name" onChange={(e) => patch({ name: e.target.value })} className={input} /></label></Field>
         <label className="block space-y-1.5 text-sm font-medium">{c.q}<textarea value={s.question} rows={2} maxLength={160} onChange={(e) => patch({ question: e.target.value })} placeholder={c.qPh[s.topic ?? 'love']} className={`${input} py-3 resize-none`} /></label>
         {alert}
         <button type="button" onClick={startPick} className={cta}>{c.toDeck}</button>
@@ -327,11 +330,11 @@ export default function TarotPage() {
 
       {payOpen && (
         <Sheet title={c.payT} sub={c.payS} onClose={() => { if (!busy) setPayOpen(false); }}>
-          <input aria-label={c.email} type="email" inputMode="email" autoComplete="email" value={s.email} onChange={(e) => patch({ email: e.target.value })} placeholder={c.email} className={input} />
-          <input aria-label={c.phone} type="tel" inputMode="numeric" autoComplete="tel-national" value={s.phone} onChange={(e) => patch({ phone: e.target.value })} placeholder={c.phone} className={input} />
+          <Field name="email" flagged={flagged}><input aria-label={c.email} type="email" inputMode="email" autoComplete="email" value={s.email} onChange={(e) => patch({ email: e.target.value })} placeholder={c.email} className={input} /></Field>
+          <Field name="phone" flagged={flagged}><input aria-label={c.phone} type="tel" inputMode="numeric" autoComplete="tel-national" value={s.phone} onChange={(e) => patch({ phone: e.target.value })} placeholder={c.phone} className={input} /></Field>
           <div>
-            <label className="flex items-center gap-3 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} className="w-5 h-5 shrink-0 accent-gold" />{c.age}</label>
-            <div className="flex items-start gap-3 text-sm min-h-[44px]"><input id="trt-terms" type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 w-5 h-5 shrink-0 accent-gold" /><span><label htmlFor="trt-terms" className="cursor-pointer">{c.agree}</label>{' '}{(['terms', 'privacy', 'refund'] as const).map((p, i) => <span key={p}>{i > 0 && ', '}<button type="button" className="underline cursor-pointer" onClick={() => setPolicy(p)}>{c[p]}</button></span>)}</span></div>
+            <Field name="age" flagged={flagged}><label className="flex items-center gap-3 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" checked={age} onChange={(e) => { clearFlag(); setAge(e.target.checked); }} className="w-5 h-5 shrink-0 accent-gold" />{c.age}</label></Field>
+            <Field name="terms" flagged={flagged}><div className="flex items-start gap-3 text-sm min-h-[44px]"><input id="trt-terms" type="checkbox" checked={terms} onChange={(e) => { clearFlag(); setTerms(e.target.checked); }} className="mt-0.5 w-5 h-5 shrink-0 accent-gold" /><span><label htmlFor="trt-terms" className="cursor-pointer">{c.agree}</label>{' '}{(['terms', 'privacy', 'refund'] as const).map((p, i) => <span key={p}>{i > 0 && ', '}<button type="button" className="underline cursor-pointer" onClick={() => setPolicy(p)}>{c[p]}</button></span>)}</span></div></Field>
           </div>
           {alert}
           <button type="button" disabled={busy} onClick={pay} className={cta}>{busy ? <><Loader2 className="w-5 h-5 animate-spin" />{c.paying}</> : c.payBtn(price)}</button>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
+import { Field, useFlag } from '../components/Field';
 import { api, ApiError } from '../lib/api';
 import { store, type SavedReport } from '../lib/browser';
 import { useI18n, formatWallDate } from '../i18n';
@@ -8,6 +9,7 @@ import { useI18n, formatWallDate } from '../i18n';
 export default function FindReportPage() {
   const { lang, t } = useI18n();
   const navigate = useNavigate();
+  const { flagged, flag, clearFlag } = useFlag();
   const [email, setEmail] = useState('');
   const [paymentId, setPaymentId] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,7 +21,8 @@ export default function FindReportPage() {
     setErr(null);
     // Checked here (not only by the browser) because in-app browsers often hide the native "fill this field" bubble.
     if (!email.trim() || !email.includes('@') || !paymentId.trim()) {
-      setErr(t('find.errBoth'));
+      flag(!email.trim() || !email.includes('@') ? 'email' : 'pid', t('find.errBoth'));
+      setErr(null);
       return;
     }
     setBusy(true);
@@ -42,7 +45,7 @@ export default function FindReportPage() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div className="space-y-1.5">
+          <Field name="email" flagged={flagged}><div className="space-y-1.5">
             <label htmlFor="find-email" className="block text-sm font-medium text-night">
               {t('find.email')}
             </label>
@@ -51,13 +54,13 @@ export default function FindReportPage() {
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { clearFlag(); setEmail(e.target.value); }}
               placeholder="you@example.com"
               className="w-full min-h-[48px] px-3.5 rounded-xl bg-space-900/65 border border-cosmic-text/20 text-base text-cosmic-text placeholder:text-muted/70"
             />
-          </div>
+          </div></Field>
 
-          <div className="space-y-1.5">
+          <Field name="pid" flagged={flagged}><div className="space-y-1.5">
             <label htmlFor="find-pid" className="block text-sm font-medium text-night">
               {t('find.paymentId')}
             </label>
@@ -66,11 +69,11 @@ export default function FindReportPage() {
               type="text"
               required
               value={paymentId}
-              onChange={(e) => setPaymentId(e.target.value)}
+              onChange={(e) => { clearFlag(); setPaymentId(e.target.value); }}
               placeholder={t('find.paymentPlaceholder')}
               className="w-full min-h-[48px] px-3.5 rounded-xl bg-space-900/65 border border-cosmic-text/20 text-base font-mono text-cosmic-text placeholder:text-muted/70"
             />
-          </div>
+          </div></Field>
 
           {err && <p role="alert" className="text-sm text-red-300 font-medium">{err}</p>}
 

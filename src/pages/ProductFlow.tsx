@@ -40,6 +40,7 @@ import {
   type DateParts,
   type TimeParts,
 } from '../components/BirthInputs';
+import { Field, useFlag } from '../components/Field';
 import { PlaceAutocomplete } from '../components/PlaceAutocomplete';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 import {
@@ -184,6 +185,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
   const currentStepKey = steps[Math.min(draft.step, steps.length - 1)];
 
   const [formError, setFormError] = useState<string | null>(null);
+  const { flagged, flag } = useFlag();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Keep pay action bar above mobile soft keyboard using visualViewport
@@ -337,6 +339,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
       const errs = validateEvent();
       if (Object.keys(errs).length) {
         setFieldErrors(errs);
+        flag(Object.keys(errs)[0], Object.values(errs)[0]);
         setFormError(Object.values(errs)[0]);
         return;
       }
@@ -349,6 +352,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
       const errs = validateYou();
       if (Object.keys(errs).length) {
         setFieldErrors(errs);
+        flag(Object.keys(errs)[0], Object.values(errs)[0]);
         setFormError(Object.values(errs)[0]);
         return;
       }
@@ -365,6 +369,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
       const errs = validatePartner();
       if (Object.keys(errs).length) {
         setFieldErrors(errs);
+        flag(Object.keys(errs)[0], Object.values(errs)[0]);
         setFormError(Object.values(errs)[0]);
         return;
       }
@@ -400,6 +405,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     if (!ageOk || !termsOk) errs.consent = t('flow.errConsent');
     if (Object.keys(errs).length) {
       setFieldErrors(errs);
+      flag(Object.keys(errs)[0], Object.values(errs)[0]);
       setFormError(Object.values(errs)[0]);
       return;
     }
@@ -683,12 +689,12 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             </div>
           </div>
 
-          <PlaceAutocomplete
+          <Field name="eventPlace" flagged={flagged} showMsg={false}><PlaceAutocomplete
             label={t('flow.eventPlaceLabel')}
             value={draft.eventPlace}
             error={fieldErrors.eventPlace}
             onChange={(p) => patch({ eventPlace: p })}
-          />
+          /></Field>
 
           <div className="space-y-3 min-w-0">
             <span className="block text-sm font-medium text-night">{t('flow.dateRangeLabel')}</span>
@@ -726,7 +732,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
                 ascendingYears
                 onChange={(v) => patch({ fromDate: v, rangePreset: 'custom' })}
               />
-              <DateSelects
+              <Field name="eventRange" flagged={flagged} showMsg={false}><DateSelects
                 label={t('flow.toDate')}
                 value={draft.toDate}
                 minYear={Number(istTodayISO(0).slice(0, 4))}
@@ -734,7 +740,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
                 ascendingYears
                 error={fieldErrors.eventRange}
                 onChange={(v) => patch({ toDate: v, rangePreset: 'custom' })}
-              />
+              /></Field>
             </div>
           </div>
 
@@ -751,7 +757,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
       {/* STEP: YOUR DETAILS */}
       {currentStepKey === 'you' && (
         <div className="vp-glass-card rounded-2xl p-4 sm:p-6 space-y-5 min-w-0">
-          <div className="space-y-1.5">
+          <Field name="name" flagged={flagged} showMsg={false}><div className="space-y-1.5">
             <label htmlFor="vp-name" className="block text-sm font-medium text-night">
               {t('flow.fullName')}
             </label>
@@ -767,7 +773,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             {fieldErrors.name && (
               <p className="text-sm text-red-300 font-medium [overflow-wrap:anywhere]">{fieldErrors.name}</p>
             )}
-          </div>
+          </div></Field>
 
           <div className="space-y-1.5">
             <span className="block text-sm font-medium text-night">{t('flow.gender')}</span>
@@ -791,14 +797,14 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             </div>
           </div>
 
-          <DateSelects
+          <Field name="dob" flagged={flagged} showMsg={false}><DateSelects
             label={t('flow.dob')}
             value={draft.dob}
             error={fieldErrors.dob}
             onChange={(v) => patch({ dob: v })}
-          />
+          /></Field>
 
-          <TimeSelects
+          <Field name="tob" flagged={flagged} showMsg={false}><TimeSelects
             label={t('flow.tob')}
             value={draft.tob}
             error={fieldErrors.tob}
@@ -807,15 +813,15 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             onUnknownChange={(u) => patch({ timeUnknown: u })}
             dateValue={draft.dob}
             hint={product === 'muhurat' ? t('flow.muhuratTimeHint') : undefined}
-          />
+          /></Field>
 
-          <PlaceAutocomplete
+          <Field name="place" flagged={flagged} showMsg={false}><PlaceAutocomplete
             label={t('flow.birthPlace')}
             hint={t('flow.placeHint')}
             value={draft.place}
             error={fieldErrors.place}
             onChange={(p) => patch({ place: p })}
-          />
+          /></Field>
 
           <div className="flex gap-3 pt-1">
             {draft.step > 0 && (
@@ -842,7 +848,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
       {/* STEP: PARTNER DETAILS (Love) */}
       {currentStepKey === 'partner' && (
         <div className="vp-glass-card rounded-2xl p-4 sm:p-6 space-y-5 min-w-0">
-          <div className="space-y-1.5">
+          <Field name="pName" flagged={flagged} showMsg={false}><div className="space-y-1.5">
             <label htmlFor="vp-pname" className="block text-sm font-medium text-night">
               {t('flow.partnerName')}
             </label>
@@ -858,7 +864,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             {fieldErrors.pName && (
               <p className="text-sm text-red-300 font-medium [overflow-wrap:anywhere]">{fieldErrors.pName}</p>
             )}
-          </div>
+          </div></Field>
 
           <div className="space-y-1.5">
             <span className="block text-sm font-medium text-night">{t('flow.gender')}</span>
@@ -882,12 +888,12 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             </div>
           </div>
 
-          <DateSelects
+          <Field name="pDob" flagged={flagged} showMsg={false}><DateSelects
             label={t('flow.partnerDob')}
             value={draft.pDob}
             error={fieldErrors.pDob}
             onChange={(v) => patch({ pDob: v })}
-          />
+          /></Field>
 
           <div className="space-y-2">
             <span className="block text-sm font-medium text-night">{t('flow.partnerTimeMode')}</span>
@@ -914,7 +920,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
 
             {draft.pTimeMode === 'exact' && (
               <div className="pt-2 space-y-4">
-                <TimeSelects
+                <Field name="pTob" flagged={flagged} showMsg={false}><TimeSelects
                   label={t('flow.tob')}
                   value={draft.pTob}
                   error={fieldErrors.pTob}
@@ -922,14 +928,14 @@ export default function ProductFlow({ product }: { product: ProductId }) {
                   unknown={false}
                   showUnknownToggle={false}
                   dateValue={draft.pDob}
-                />
-                <PlaceAutocomplete
+                /></Field>
+                <Field name="pPlace" flagged={flagged} showMsg={false}><PlaceAutocomplete
                   label={t('flow.birthPlace')}
                   hint={t('flow.placeHint')}
                   value={draft.pPlace}
                   error={fieldErrors.pPlace}
                   onChange={(p) => patch({ pPlace: p })}
-                />
+                /></Field>
               </div>
             )}
 
@@ -975,12 +981,12 @@ export default function ProductFlow({ product }: { product: ProductId }) {
                   <span className="text-sm text-ink">{t('flow.bornOutsideIndia')}</span>
                 </label>
                 {draft.pOutsideIndia && (
-                  <PlaceAutocomplete
+                  <Field name="pPlace" flagged={flagged} showMsg={false}><PlaceAutocomplete
                     label={t('flow.partnerPlaceOptional')}
                     value={draft.pPlace}
                     error={fieldErrors.pPlace}
                     onChange={(p) => patch({ pPlace: p })}
-                  />
+                  /></Field>
                 )}
               </div>
             )}
@@ -1034,7 +1040,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-night">{t('flow.contactHeading')}</h2>
 
           {draft.name.trim().length < 2 && (
-          <div className="space-y-1.5">
+          <Field name="name" flagged={flagged} showMsg={false}><div className="space-y-1.5">
             <label htmlFor="vp-cname" className="block text-sm font-medium text-night">
               {t('flow.fullName')}
             </label>
@@ -1050,10 +1056,10 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             {fieldErrors.name && (
               <p className="text-sm text-red-300 font-medium [overflow-wrap:anywhere]">{fieldErrors.name}</p>
             )}
-          </div>
+          </div></Field>
           )}
 
-          <div className="space-y-1.5">
+          <Field name="email" flagged={flagged} showMsg={false}><div className="space-y-1.5">
             <label htmlFor="vp-email" className="block text-sm font-medium text-night">
               {t('flow.emailLabel')}
             </label>
@@ -1071,9 +1077,9 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             {fieldErrors.email && (
               <p className="text-sm text-red-300 font-medium [overflow-wrap:anywhere]">{fieldErrors.email}</p>
             )}
-          </div>
+          </div></Field>
 
-          <div className="space-y-1.5">
+          <Field name="phone" flagged={flagged} showMsg={false}><div className="space-y-1.5">
             <label htmlFor="vp-phone" className="block text-sm font-medium text-night">
               {t('flow.phoneLabel')}
             </label>
@@ -1098,7 +1104,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
               <p className="text-sm text-red-300 font-medium [overflow-wrap:anywhere]">{fieldErrors.phone}</p>
             )}
             <p className="text-sm text-muted">{t('flow.phoneHint')}</p>
-          </div>
+          </div></Field>
 
           <div className="space-y-1.5">
             <span className="block text-sm font-medium text-night">{t('flow.reportLangLabel')}</span>
@@ -1130,7 +1136,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
           </div>
 
           {/* Required unticked checkboxes */}
-          <div className="space-y-2 pt-1">
+          <Field name="consent" flagged={flagged} showMsg={false}><div className="space-y-2 pt-1">
             <label className="flex items-start gap-2.5 min-h-[48px] cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -1185,7 +1191,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
                 .
               </span>
             </label>
-          </div>
+          </div></Field>
 
           {fieldErrors.consent && (
             <p className="text-sm text-red-300 font-medium [overflow-wrap:anywhere]">{fieldErrors.consent}</p>
