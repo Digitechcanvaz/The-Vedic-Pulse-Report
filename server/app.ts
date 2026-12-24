@@ -6,7 +6,7 @@ import { getStore, type OrderDoc } from './db.js';
 import { createRazorpayOrder, fetchOrderPayments, fetchPayment, newAccessKey, newOrderId, refundPayment, safeEqualHex, sha256, verifyCheckoutSignature, verifyWebhookSignature } from './payments.js';
 import { reportEmailHtml, sendEmail, sendMetaPurchase } from './integrations.js';
 import { InputError, buildReportData, writeMindTeaser, writeReport, type ReportInput } from './report/generate.js';
-import { SECTION_PLAN } from './report/prompts.js';
+import { SECTION_PLAN, mindTitle } from './report/prompts.js';
 import { searchPlaces } from './astro/places.js';
 import { TIME_BUCKETS } from './astro/core.js';
 
@@ -171,7 +171,7 @@ export function createApp(): express.Express {
     res.json({
       sections,
       facts: { moonSign: c.moon.signVedic, nakshatra: c.moon.nakshatra, lagna: c.timeKnown ? c.lagna.signVedic : null },
-      locked: SECTION_PLAN.mind.slice(2).map((s) => ({ id: s.id, title: s.title })),
+      locked: SECTION_PLAN.mind.slice(2).map((s) => ({ id: s.id, title: mindTitle(parsed.data.language, s.id) })),
     });
   }));
 

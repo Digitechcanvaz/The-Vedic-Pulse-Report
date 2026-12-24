@@ -54,8 +54,8 @@ const COPY = {
     reveal: 'Meri reading dikhaiye',
     load: ['Aapka KP chart ban raha hai…', 'Venus aur Chandra ki sthiti dekh rahe hain…', '5th, 7th aur 11th house ke sub lord padh rahe hain…', 'Aapki reading likh rahe hain…'],
     t_ready: 'aapki reading ready hai', t_free: 'Free hissa', t_pct: '30% khula hai — baaki 70% locked',
-    t_locked: 'Aapke liye likha gaya — locked', unlock: 'Poori reading kholein — ₹{p}', unlockSub: 'Ek baar ka payment · turant access · PDF + email link',
-    lockHead: 'Yahin ruk gaye?', lockText: 'Neeche ka hissa aapke hi chart se likha gaya hai. Ise kholne ke liye ek baar ₹{p} ka payment karein.',
+    t_locked: 'Poori reading mein — locked', unlock: 'Poori reading kholein — ₹{p}', unlockSub: 'Ek baar ka payment · turant access · PDF + email link',
+    lockHead: 'Yahin ruk gaye?', lockText: 'Ek baar ₹{p} ka payment karein, aur baaki reading aapke hi chart se turant likhi jayegi.',
     chart: 'Aapka chart', moon: 'Chandra rashi', nak: 'Nakshatra', lagna: 'Lagna',
     pay_t: 'Poori reading kholein', pay_sub: 'Email par link bhi milega, taaki reading kabhi kho na jaye.',
     email: 'Email', phone: 'Mobile number (10 digit)', age: 'Main 18+ hoon', agree: 'Main Terms, Privacy aur Refund policy se sehmat hoon', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
@@ -91,8 +91,8 @@ const COPY = {
     reveal: 'Show my reading',
     load: ['Building your KP chart…', 'Checking Venus and Moon…', 'Reading the 5th, 7th and 11th house sub lords…', 'Writing your reading…'],
     t_ready: 'your reading is ready', t_free: 'Free part', t_pct: '30% unlocked — 70% locked',
-    t_locked: 'Written for you — locked', unlock: 'Unlock full reading — ₹{p}', unlockSub: 'One-time payment · instant access · PDF + email link',
-    lockHead: 'Stopped here?', lockText: 'The part below is written from your own chart. Pay ₹{p} once to open it.',
+    t_locked: 'In the full reading — locked', unlock: 'Unlock full reading — ₹{p}', unlockSub: 'One-time payment · instant access · PDF + email link',
+    lockHead: 'Stopped here?', lockText: 'Pay ₹{p} once and the rest of your reading is written from your own chart right away.',
     chart: 'Your chart', moon: 'Moon sign', nak: 'Nakshatra', lagna: 'Lagna',
     pay_t: 'Unlock your full reading', pay_sub: 'We also email you the link so you never lose your reading.',
     email: 'Email', phone: 'Mobile number (10 digits)', age: 'I am 18 or older', agree: 'I agree to the Terms, Privacy and Refund policy', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
@@ -104,6 +104,7 @@ const COPY = {
 } as const;
 type Copy = (typeof COPY)['hn'];
 const QUESTIONS: MindQuestion[] = ['thinking_of_me', 'loves_me', 'will_marry', 'will_unite', 'why_distant'];
+const FILLER_EN = 'The rest of your reading opens here after the unlock. It looks at your love houses, Venus and Moon, and the period you are in now, and then turns to the question you asked. The dates of your favourable periods and the next steps are also part of this section.';
 const FILLER = 'Aapke chart ke saatve ghar ka sub lord is baat ka saaf ishara deta hai ki woh aapke baare mein tab kya mehsoos karte hain jab aap saath nahi hote. Dasha ki yeh avadhi unke vichaaron mein ek khaas badlaav dikhati hai aur isi se aapke sawaal ka jawab judta hai. Is hisse mein exact tareekhein aur aage ke kadam bhi likhe hain.';
 
 const sel = 'w-full min-h-[48px] px-3 rounded-xl bg-space-900/65 border border-cosmic-text/20 text-base text-cosmic-text';
@@ -150,12 +151,12 @@ export default function MindPage() {
   const reportLang: Lang = lang;
 
   const [d, setD] = useState<Draft>(() => {
-    const saved = store.get<(Draft & { savedAt?: number }) | null>('vp_mind', null);
+    const saved = store.get<(Draft & { savedAt?: number }) | null>('vp_mind2', null);
     if (saved && saved.savedAt && Date.now() - saved.savedAt < 6 * 3600 * 1000 && (saved.stage === 'teaser' ? saved.teaser : true)) return { ...blank(), ...saved, stage: saved.stage === 'loading' ? 'question' : saved.stage };
     return blank();
   });
   const patch = (p: Partial<Draft>): void => setD((x) => ({ ...x, ...p }));
-  useEffect(() => { store.set('vp_mind', { ...d, savedAt: Date.now() }); }, [d]);
+  useEffect(() => { store.set('vp_mind2', { ...d, savedAt: Date.now() }); }, [d]);
 
   const [err, setErr] = useState<string | null>(null);
   const [showDur, setShowDur] = useState(false);
@@ -410,7 +411,7 @@ export default function MindPage() {
               {d.teaser.locked.slice(0, 4).map((s) => (
                 <div key={s.id} className="space-y-2">
                   <div className="flex items-center gap-2"><Lock className="w-4 h-4 text-gold" /><h3 className="font-display text-xl font-semibold">{s.title}</h3></div>
-                  <p className="vp-blur-lock text-cosmic-text/90 leading-relaxed">{FILLER}</p>
+                  <p className="vp-blur-lock text-cosmic-text/90 leading-relaxed">{lang === 'en' ? FILLER_EN : FILLER}</p>
                 </div>
               ))}
             </div>

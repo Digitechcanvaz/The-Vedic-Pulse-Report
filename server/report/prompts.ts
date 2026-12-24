@@ -44,6 +44,31 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
   ],
 };
 
+/** Fixed titles for the 'mind' reading, so the free part, the locked list and the paid report always match the reader's language. */
+const MIND_TITLES: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
+  hn: {
+    first_glimpse: 'Aapka chart unke baare mein kya kehta hai', hidden_signal: 'Aapke love houses ka chhupa signal',
+    what_they_think: 'Jab aap saath nahi hote, woh kya sochte hain', what_they_dream: 'Aapko lekar unka sapna',
+    what_holds_back: 'Aap dono ko kya rok raha hai', your_question: 'Aapke sawaal ka jawab',
+    timing: 'Kab milega saaf signal', what_to_do: 'Ab aap kya kar sakte hain',
+  },
+  hi: {
+    first_glimpse: 'आपकी कुंडली उनके बारे में क्या कहती है', hidden_signal: 'आपके प्रेम भावों का छुपा संकेत',
+    what_they_think: 'जब आप साथ नहीं होते, वे क्या सोचते हैं', what_they_dream: 'आपको लेकर उनका सपना',
+    what_holds_back: 'आप दोनों को क्या रोक रहा है', your_question: 'आपके सवाल का जवाब',
+    timing: 'कब मिलेगा साफ़ संकेत', what_to_do: 'अब आप क्या कर सकते हैं',
+  },
+  bn: {
+    first_glimpse: 'আপনার কুণ্ডলী তাঁর সম্পর্কে কী বলে', hidden_signal: 'আপনার প্রেমের ভাবের লুকোনো সংকেত',
+    what_they_think: 'আপনি পাশে না থাকলে তিনি কী ভাবেন', what_they_dream: 'আপনাকে নিয়ে তাঁর স্বপ্ন',
+    what_holds_back: 'আপনাদের দুজনকে কী আটকে রাখছে', your_question: 'আপনার প্রশ্নের উত্তর',
+    timing: 'কবে মিলবে স্পষ্ট সংকেত', what_to_do: 'এখন আপনি কী করতে পারেন',
+  },
+};
+export function mindTitle(lang: Lang, id: string): string {
+  return (lang === 'en' ? undefined : MIND_TITLES[lang][id]) ?? SECTION_PLAN.mind.find((s) => s.id === id)?.title ?? id;
+}
+
 export function systemInstruction(lang: Lang, product?: ProductId): string {
   return `You are the senior astrologer-writer of "The Vedic Pulse", an Indian astrology service using the Krishnamurti Paddhati (KP) system.
 You write personal reports from PRE-CALCULATED chart data that you receive as JSON. You never calculate anything yourself.

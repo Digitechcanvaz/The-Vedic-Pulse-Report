@@ -6,7 +6,7 @@ import { ashtakoot, ashtakootNeutral, manglik, type AshtakootResult } from '../a
 import { yearAhead } from '../astro/year.js';
 import { findMuhurats, type MuhuratEvent } from '../astro/muhurat.js';
 import { placeById } from '../astro/places.js';
-import { REPORT_SCHEMA, SECTION_PLAN, systemInstruction, userPrompt, type AiReport } from './prompts.js';
+import { REPORT_SCHEMA, SECTION_PLAN, mindTitle, systemInstruction, userPrompt, type AiReport } from './prompts.js';
 
 export type Gender = 'male' | 'female' | 'other';
 export interface PersonIn { name: string; gender: Gender; date: string; time: string | null; placeId: string }
@@ -189,7 +189,9 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
       if (Date.now() - started > 150000) throw new Error(`Report writing timed out: ${(last as Error)?.message ?? 'no response'}`);
       try {
         const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(70000), systemInstruction: sys, responseMimeType: 'application/json', responseJsonSchema: REPORT_SCHEMA, temperature: 0.7, maxOutputTokens: 24000 } });
-        return { ai: normalise(product, JSON.parse(res.text ?? '')), model };
+        const out = normalise(product, JSON.parse(res.text ?? ''));
+        if (product === 'mind') out.sections = out.sections.map((s) => ({ ...s, title: mindTitle(lang, s.id) }));
+        return { ai: out, model };
       } catch (e) {
         last = e;
         console.warn(`[gemini] ${model} attempt ${attempt + 1} failed:`, (e as Error).message);
@@ -201,14 +203,23 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
 }
 
 /** Free first ~30% of the Partner Mind Reading. Only two short sections are written here; the rest stays on the server until payment. */
+/** Shortens text only at the end of a sentence, never in the middle of a word. */
+function trimToSentence(text: string, max: number): string {
+  const t = text.trim();
+  if (t.length <= max && /[.!?।…]["'”’)]*$/.test(t)) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(...['.', '!', '?', '।', '…'].map((c) => cut.lastIndexOf(c)));
+  return end > 40 ? cut.slice(0, end + 1) : `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 40))}…`;
+}
+
 export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<string, unknown>): Promise<{ title: string; body: string }[]> {
   const plan = SECTION_PLAN.mind.slice(0, 2);
-  const mk = (): { title: string; body: string }[] => plan.map((s) => ({ title: s.title, body: `${firstName(name)}, set GEMINI_API_KEY to see the real personalised preview text.` }));
+  const mk = (): { title: string; body: string }[] => plan.map((s) => ({ title: mindTitle(lang, s.id), body: `${firstName(name)}, set GEMINI_API_KEY to see the real personalised preview text.` }));
   const key = env('GEMINI_API_KEY');
   if (!key) { if (IS_PROD) throw new Error('GEMINI_API_KEY missing'); return mk(); }
   const { GoogleGenAI } = await import('@google/genai');
   const ai = new GoogleGenAI({ apiKey: key });
-  const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(aiData)}`;
+  const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols. Keep each body under 900 characters and always finish the last sentence.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(aiData)}`;
   const models = [env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash')];
   let last: unknown = null;
   for (const model of models) {
@@ -216,7 +227,7 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
       const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(25000), systemInstruction: systemInstruction(lang, 'mind'), responseMimeType: 'application/json',
         responseSchema: { type: 'object', properties: { sections: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' } }, required: ['id', 'title', 'body'] } } }, required: ['sections'] } } });
       const j = JSON.parse(res.text ?? '') as { sections?: { id: string; title: string; body: string }[] };
-      const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x) => ({ title: String(x.title).replace(/[*#]/g, ''), body: String(x.body).replace(/[*#]{1,3}/g, '').slice(0, 1200) }));
+      const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id), body: trimToSentence(String(x.body).replace(/[*#]{1,3}/g, ''), 1200) }));
       if (out.length === 2) return out;
       last = new Error('teaser incomplete');
     } catch (e) { last = e; console.warn(`[gemini-teaser] ${model} failed:`, (e as Error).message); }
