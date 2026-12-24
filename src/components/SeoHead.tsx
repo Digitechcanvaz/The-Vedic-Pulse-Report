@@ -71,12 +71,14 @@ export function SeoHead() {
       seoData.defaultSiteUrl ||
       DEFAULT_SITE_URL
     ).replace(/\/$/, '');
-    const page = (seoData.pages as SeoPage[]).find((p) => p.path === cleanPath);
+    const page = (seoData.pages as SeoPage[]).find((p) => p.path === (cleanPath === '/mind' ? '/' : cleanPath));
     const noindex = isNoindexPath(cleanPath) || !page;
 
     if (noindex) {
       upsertMeta('name', 'robots', 'noindex,nofollow');
-      if (cleanPath.startsWith('/report')) {
+      if (cleanPath === '/reports') {
+        document.title = 'All Reports | The Vedic Pulse';
+      } else if (cleanPath.startsWith('/report')) {
         document.title = 'Your Report | The Vedic Pulse';
       } else if (cleanPath === '/find-report') {
         document.title = 'Find My Report | The Vedic Pulse';

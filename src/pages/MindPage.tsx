@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Heart, Lock, Sparkles, ShieldCheck, Clock, Star, X, Loader2, ChevronRight, FileText } from 'lucide-react';
 import { api, ApiError, type Gender, type Lang, type MindQuestion, type MindTeaser, type Place, type ReportInput } from '../lib/api';
 import { store, trackingForOrder } from '../lib/browser';
@@ -143,7 +143,9 @@ function Sheet({ title, sub, onClose, children }: { title: string; sub?: string;
 }
 
 export default function MindPage() {
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
+  const [params] = useSearchParams();
+  const payFailed = params.get('failed') === '1';
   const { config } = useConfig();
   const c: Copy = (lang === 'en' ? COPY.en : COPY.hn) as Copy;
   const price = config.products?.mind?.price || 21;
@@ -330,6 +332,8 @@ export default function MindPage() {
   const stepNo = d.stage === 'details' ? 1 : d.stage === 'status' ? 2 : d.stage === 'question' ? 3 : 3;
   return (
     <div className="max-w-[560px] mx-auto px-4 py-6 text-cosmic-text space-y-5">
+      {payFailed && <div role="alert" className="rounded-2xl bg-gold/15 border border-gold/40 p-4 text-sm text-gold-light">{t('flow.failedBanner')}</div>}
+
       {d.stage !== 'teaser' && d.stage !== 'loading' && (
         <div className="flex items-center gap-2" aria-label={`Step ${stepNo} of 3`}>
           {[1, 2, 3].map((n) => (<span key={n} className={`h-1.5 flex-1 rounded-full ${n <= stepNo ? 'bg-gradient-to-r from-pink-400 to-violet' : 'bg-cosmic-text/15'}`} />))}
