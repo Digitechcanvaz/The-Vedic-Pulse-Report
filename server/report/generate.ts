@@ -220,11 +220,12 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
   const { GoogleGenAI } = await import('@google/genai');
   const ai = new GoogleGenAI({ apiKey: key });
   const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols. Keep each body under 900 characters and always finish the last sentence.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(aiData)}`;
-  const models = [env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash')];
+  // The visitor is waiting on this one, so the fast model always goes first, whatever the paid-report models are set to.
+  const models = [...new Set([env('GEMINI_TEASER_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash'), env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite')])];
   let last: unknown = null;
   for (const model of models) {
     try {
-      const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(25000), systemInstruction: systemInstruction(lang, 'mind'), responseMimeType: 'application/json',
+      const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(model.includes('lite') ? 12000 : 25000), systemInstruction: systemInstruction(lang, 'mind'), responseMimeType: 'application/json',
         responseSchema: { type: 'object', properties: { sections: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' } }, required: ['id', 'title', 'body'] } } }, required: ['sections'] } } });
       const j = JSON.parse(res.text ?? '') as { sections?: { id: string; title: string; body: string }[] };
       const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id), body: trimToSentence(String(x.body).replace(/[*#]{1,3}/g, ''), 1200) }));
