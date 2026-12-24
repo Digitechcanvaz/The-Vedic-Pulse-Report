@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Briefcase, ChevronRight, Compass, Gem, Heart, HeartCrack, Loader2, Lock, MoveHorizontal, ShieldCheck, Smile, type LucideIcon } from 'lucide-react';
+import { Briefcase, ChevronRight, Compass, Gem, Heart, HeartCrack, Loader2, Lock, ShieldCheck, Smile, type LucideIcon } from 'lucide-react';
 import { api, ApiError, type TarotCardInfo, type TarotDraw, type TarotTopic } from '../lib/api';
 import { store, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
@@ -15,7 +15,8 @@ type Stage = 'hero' | 'ask' | 'pick' | 'reading' | 'result';
 interface Saved { stage: Stage; name: string; topic: TarotTopic | null; question: string; draw: TarotDraw | null; flipped: number; email: string; phone: string }
 const KEY = 'vp_tarot';
 const blank: Saved = { stage: 'hero', name: '', topic: null, question: '', draw: null, flipped: 0, email: '', phone: '' };
-const DECK_SIZE = 78;
+/** Cards dealt face down on the table: few enough to see all of them on one phone screen. The server deals them from the full shuffled deck of 78. */
+const TABLE_SIZE = 24;
 
 const COPY = {
   hn: {
@@ -23,12 +24,12 @@ const COPY = {
     sub: 'Woh aapke baare mein kya feel karte hain? Aage kya hoga? Deck se apne haath se cards chuniye aur dekhiye tarot kya kehta hai.',
     cta: 'Apne cards chuniye', note: 'Pehle 3 cards aur unki reading free',
     trust: ['Poori 78-card deck', 'Har baar asli random shuffle', 'Aapka sawaal private'],
-    stepsT: 'Aise hota hai', steps: [['Sawaal sochiye', 'Pyaar, crush, shaadi, career. Jo dil mein hai.'], ['6 cards chuniye', 'Deck ko swipe karein, jo card kheenche usse touch karein.'], ['3 cards turant kholiye', 'Har card ko tap karke palatiye aur apni reading padhiye.'], ['Baaki 3 band rahenge', 'Ek baar ka payment karke unhe bhi khol sakte hain. Price pehle dikhega.']],
+    stepsT: 'Aise hota hai', steps: [['Sawaal sochiye', 'Pyaar, crush, shaadi, career. Jo dil mein hai.'], ['6 cards chuniye', '24 cards aapke saamne honge. Jo kheenche, usse touch karein.'], ['3 cards turant kholiye', 'Har card ko tap karke palatiye aur apni reading padhiye.'], ['Baaki 3 band rahenge', 'Ek baar ka payment karke unhe bhi khol sakte hain. Price pehle dikhega.']],
     askT: 'Aapka sawaal kis baare mein hai?', topics: { love: 'Mera rishta', crush: 'Mera crush', ex: 'Ex ya doori', marriage: 'Shaadi', career: 'Career aur paisa', life: 'Meri zindagi' },
     name: 'Aapka naam', namePh: 'Jaise: Ananya', q: 'Apna sawaal likhiye (optional)',
     qPh: { love: 'Kya woh mujhe sach mein chahte hain?', crush: 'Kya use bhi main pasand hoon?', ex: 'Kya hum phir se baat karenge?', marriage: 'Kya main is rishte ke liye taiyaar hoon?', career: 'Kya mujhe job badalni chahiye?', life: 'Mujhe abhi kis baat par dhyaan dena chahiye?' },
     toDeck: 'Deck shuffle karein', errName: 'Naam daalein (kam se kam 2 letters).', errTopic: 'Pehle topic chuniye.',
-    pickT: 'Ab apne cards chuniye', pickS: 'Sawaal mann mein rakhiye. Swipe karein aur jo card kheenche, usse touch karein.', left: (n: number) => (n === 1 ? 'Bas 1 card aur' : `${n} cards aur chuniye`), auto: 'Meri taraf se chun lijiye',
+    pickT: 'Ab apne cards chuniye', pickS: 'Sawaal mann mein rakhiye aur jo card kheenche, usse touch karein.', left: (n: number) => (n === 1 ? 'Bas 1 card aur' : `${n} cards aur chuniye`), auto: 'Meri taraf se chun lijiye',
     loading: ['Deck shuffle ho rahi hai…', 'Aapke 6 cards nikal rahe hain…', 'Pehle 3 cards padhe ja rahe hain…'],
     resT: (n: string) => `${n}, aapke cards aa gaye`, tap: 'Card ko tap karke palatiye', nextTap: 'Ab is card ko palatiye',
     sealedT: '3 cards abhi band hain', sealedS: 'Yeh wahi cards hain jo aapne abhi chune. Payment ke baad yahi khulenge, badlenge nahi.',
@@ -48,12 +49,12 @@ const COPY = {
     sub: 'What do they feel for you? What comes next? Choose the cards with your own hand and see what the tarot says.',
     cta: 'Pick your cards', note: 'First 3 cards and their readings are free',
     trust: ['Full 78-card deck', 'A true random shuffle every time', 'Your question stays private'],
-    stepsT: 'How it goes', steps: [['Think of your question', 'Love, a crush, marriage, career. Whatever is on your mind.'], ['Pick 6 cards', 'Swipe through the deck and touch the ones that pull you.'], ['Open 3 right away', 'Tap each card to turn it over and read what it says.'], ['3 stay closed', 'A one-time payment opens them too. You see the price first.']],
+    stepsT: 'How it goes', steps: [['Think of your question', 'Love, a crush, marriage, career. Whatever is on your mind.'], ['Pick 6 cards', '24 cards lie in front of you. Touch the ones that pull you.'], ['Open 3 right away', 'Tap each card to turn it over and read what it says.'], ['3 stay closed', 'A one-time payment opens them too. You see the price first.']],
     askT: 'What is your question about?', topics: { love: 'My relationship', crush: 'My crush', ex: 'An ex, or distance', marriage: 'Marriage', career: 'Career and money', life: 'My life' },
     name: 'Your name', namePh: 'e.g. Ananya', q: 'Write your question (optional)',
     qPh: { love: 'Do they truly want to be with me?', crush: 'Do they like me too?', ex: 'Will we talk again?', marriage: 'Am I ready for this commitment?', career: 'Should I change my job?', life: 'What should I focus on right now?' },
     toDeck: 'Shuffle the deck', errName: 'Enter your name (at least 2 letters).', errTopic: 'Choose a topic first.',
-    pickT: 'Now pick your cards', pickS: 'Keep your question in mind. Swipe, and touch the cards that pull you.', left: (n: number) => (n === 1 ? 'Just 1 more card' : `${n} more cards to pick`), auto: 'Pick for me',
+    pickT: 'Now pick your cards', pickS: 'Keep your question in mind and touch the cards that pull you.', left: (n: number) => (n === 1 ? 'Just 1 more card' : `${n} more cards to pick`), auto: 'Pick for me',
     loading: ['Shuffling the deck…', 'Drawing your 6 cards…', 'Reading your first 3 cards…'],
     resT: (n: string) => `${n}, your cards are here`, tap: 'Tap the card to turn it over', nextTap: 'Now turn this one over',
     sealedT: '3 cards are still closed', sealedS: 'These are the same cards you just picked. After payment these exact cards open. They never change.',
@@ -113,12 +114,9 @@ export default function TarotPage() {
   const [age, setAge] = useState(false);
   const [terms, setTerms] = useState(false);
   const [policy, setPolicy] = useState<PolicyType | null>(null);
-  const deckRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const tilt = useMemo(() => Array.from({ length: DECK_SIZE }, (_, i) => Math.sin(i * 1.7) * 3), []);
 
   const go = (stage: Stage): void => { setErr(null); patch({ stage }); window.scrollTo({ top: 0 }); };
-  useEffect(() => { if (s.stage === 'pick' && deckRef.current) deckRef.current.scrollLeft = (deckRef.current.scrollWidth - deckRef.current.clientWidth) / 2; }, [s.stage]);
 
   const startPick = (): void => {
     if (!s.topic) return setErr(c.errTopic);
@@ -143,13 +141,14 @@ export default function TarotPage() {
     }
   };
   const pick = (i: number): void => {
-    if (picks.includes(i) || picks.length >= 6) return;
-    const next = [...picks, i];
+    if (picks.length >= 6) return;
+    // Touching a chosen card again puts it back.
+    const next = picks.includes(i) ? picks.filter((x) => x !== i) : [...picks, i];
     setPicks(next);
     if (next.length === 6) window.setTimeout(() => void draw(next), 750);
   };
   const autoPick = (): void => {
-    const pool = Array.from({ length: DECK_SIZE }, (_, i) => i).filter((i) => !picks.includes(i));
+    const pool = Array.from({ length: TABLE_SIZE }, (_, i) => i).filter((i) => !picks.includes(i));
     const next = [...picks];
     while (next.length < 6) next.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     setPicks(next);
@@ -252,22 +251,25 @@ export default function TarotPage() {
 
   /* ---------- pick from the deck ---------- */
   if (s.stage === 'pick') return (
-    <div className="trt-stage text-cosmic-text overflow-hidden">
-      <div className="py-6 min-h-[80vh] flex flex-col">
-        <div className="max-w-[520px] w-full mx-auto px-5 text-center">
-          <h1 className="font-display text-3xl font-semibold">{c.pickT}</h1>
-          <p className="text-sm text-cosmic-text/80 mt-1.5">{c.pickS}</p>
-          <div className="grid grid-cols-6 gap-2 mt-6">
-            {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="rounded-lg border border-dashed border-gold/40" style={{ aspectRatio: '200 / 330' }}>{i < picks.length && <div className="trt-rise" style={{ animationDelay: '0s' }}><TarotBack className="w-full" /></div>}</div>)}
-          </div>
-          <p className="mt-4 font-display text-xl text-gold-light" aria-live="polite">{picks.length < 6 ? c.left(6 - picks.length) : c.loading[1]}</p>
+    <div className="trt-stage text-cosmic-text">
+      <div className="px-4 pt-4 pb-3 text-center min-h-[80vh]">
+        <h1 className="font-display text-[1.75rem] leading-tight font-semibold">{c.pickT}</h1>
+        <p className="text-sm text-cosmic-text/80 mt-1">{c.pickS}</p>
+        <div className="mt-3 flex items-center justify-center gap-3">
+          <span className="flex gap-1.5" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={`w-2.5 h-2.5 rounded-full border border-gold transition-colors ${i < picks.length ? 'bg-gold' : ''}`} />)}</span>
+          <p className="font-semibold text-gold-light" aria-live="polite">{picks.length < 6 ? c.left(6 - picks.length) : c.loading[1]}</p>
         </div>
-        <div ref={deckRef} className="trt-deck mt-2">
-          {tilt.map((r, i) => <button key={i} type="button" data-gone={picks.includes(i) ? '1' : '0'} aria-label={`Card ${i + 1}`} disabled={picks.length >= 6} onClick={() => pick(i)}><div style={{ transform: `rotate(${r}deg)` }}><TarotBack className="w-[84px]" /></div></button>)}
-          <span className="shrink-0 w-14" />
+        <div className="trt-table mt-4">
+          {Array.from({ length: TABLE_SIZE }, (_, i) => {
+            const n = picks.indexOf(i) + 1;
+            return (
+              <button key={i} type="button" aria-pressed={n > 0} aria-label={`Card ${i + 1}`} disabled={picks.length >= 6} data-on={n > 0 ? '1' : '0'} onClick={() => pick(i)} style={{ animationDelay: `${i * 0.03}s` }}>
+                <TarotBack className="w-full" />{n > 0 && <span className="trt-num">{n}</span>}
+              </button>
+            );
+          })}
         </div>
-        <div className="text-center px-5"><MoveHorizontal className="w-6 h-6 text-gold mx-auto" aria-hidden />
-          <button type="button" onClick={autoPick} disabled={picks.length >= 6} className="mt-1 min-h-[48px] px-4 text-sm font-semibold underline underline-offset-4 cursor-pointer">{c.auto}</button></div>
+        <button type="button" onClick={autoPick} disabled={picks.length >= 6} className="mt-2 min-h-[48px] px-4 text-sm font-semibold underline underline-offset-4 cursor-pointer">{c.auto}</button>
       </div>
     </div>
   );
