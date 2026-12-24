@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, Lock, Sparkles, ShieldCheck, Clock, Star, X, Loader2, ChevronRight, FileText } from 'lucide-react';
 import { api, ApiError, type Gender, type Lang, type MindQuestion, type MindTeaser, type Place, type ReportInput } from '../lib/api';
 import { store, trackingForOrder } from '../lib/browser';
-import { track } from '../lib/pixel';
+import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
@@ -62,7 +62,7 @@ const COPY = {
     payBtn: 'Secure payment — ₹{p}', paying: 'Payment khul raha hai…', secure: 'Razorpay se secure · UPI, card, netbanking',
     errName: 'Naam daalein (kam se kam 2 letters).', errDob: 'Sahi janm tithi chunein.', errTime: 'Janm ka samay chunein (ghanta, minute, AM/PM), ya "exact birth time nahi pata" tick karein.', errPlace: 'Janm sthan list se chunein.', errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please 18+ aur policies ki sehmati dein.',
     errGeneric: 'Kuch gadbad hui. Please dobara koshish karein.', retry: 'Dobara koshish karein',
-    sample: 'Sample reading dekhein', other: 'Aur reports dekhein', tapOpen: 'Chrome mein kholein',
+    editD: 'Details badlein', fresh: 'Nayi reading', sample: 'Sample reading dekhein', other: 'Aur reports dekhein', tapOpen: 'Chrome mein kholein',
   },
   en: {
     badge: 'KP Astrology · From your birth chart',
@@ -99,7 +99,7 @@ const COPY = {
     payBtn: 'Pay securely — ₹{p}', paying: 'Opening payment…', secure: 'Secured by Razorpay · UPI, card, netbanking',
     errName: 'Enter your name (at least 2 letters).', errDob: 'Choose a valid date of birth.', errTime: 'Choose your birth time (hour, minute, AM/PM), or tick the box if you don’t know it.', errPlace: 'Pick your birth place from the list.', errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please confirm you are 18+ and agree to the policies.',
     errGeneric: 'Something went wrong. Please try again.', retry: 'Try again',
-    sample: 'See a sample reading', other: 'See more reports', tapOpen: 'Open in Chrome',
+    editD: 'Edit details', fresh: 'New reading', sample: 'See a sample reading', other: 'See more reports', tapOpen: 'Open in Chrome',
   },
 } as const;
 type Copy = (typeof COPY)['hn'];
@@ -178,7 +178,6 @@ export default function MindPage() {
   const go = (stage: Stage): void => { setErr(null); patch({ stage }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   useEffect(() => { track('ViewContent', { content_ids: ['mind'], content_type: 'product', value: price, currency: 'INR' }); }, [price]);
-  useEffect(() => { if (d.stage === 'teaser' && d.teaser) track('Lead', { content_ids: ['mind'] }); }, [d.stage, d.teaser]);
   useEffect(() => {
     if (d.stage !== 'loading') return;
     const t = window.setInterval(() => setLoadIdx((i) => Math.min(i + 1, c.load.length - 1)), 2200);
@@ -204,7 +203,6 @@ export default function MindPage() {
     if (!dobISO) return setErr(c.errDob);
     if (!d.timeUnknown && !timeComplete(d.tob)) return setErr(c.errTime);
     if (!d.place) return setErr(c.errPlace);
-    track('Lead', { content_ids: ['mind'], content_name: 'details' });
     go('status');
   };
   const chooseStatus = (yes: boolean): void => { patch({ inRelationship: yes }); setErr(null); if (yes) setShowDur(true); else setShowCrush(true); };
@@ -219,6 +217,7 @@ export default function MindPage() {
       const wait = Math.max(0, 5200 - (Date.now() - started)); // let the build-up play so the reveal feels earned
       await new Promise((r) => setTimeout(r, wait));
       patch({ teaser, stage: 'teaser' });
+      trackLeadOnce('mind');
     } catch (e) {
       patch({ stage: 'question' });
       setErr(e instanceof ApiError ? e.message : c.errGeneric);
@@ -281,7 +280,7 @@ export default function MindPage() {
               {c.h1a} <span className="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">{c.h1b}</span>
             </h1>
             <p className="text-base sm:text-lg text-cosmic-text/85">{P(c.sub)}</p>
-            <button type="button" onClick={() => { track('Lead', { content_ids: ['mind'], content_name: 'cta_click' }); go('details'); }} className={`${primary} max-w-sm mx-auto flex items-center justify-center gap-2`}>
+            <button type="button" onClick={() => go('details')} className={`${primary} max-w-sm mx-auto flex items-center justify-center gap-2`}>
               <Heart className="w-5 h-5 fill-current" /> {c.cta} <ChevronRight className="w-5 h-5" />
             </button>
             <p className="text-sm text-muted">{c.ctaNote}</p>
@@ -434,6 +433,10 @@ export default function MindPage() {
           <ul className="space-y-1 text-sm text-muted" aria-label={c.t_locked}>
             {d.teaser.locked.slice(4).map((s) => (<li key={s.id} className="flex items-center gap-2"><Lock className="w-3.5 h-3.5 text-gold shrink-0" />{s.title}</li>))}
           </ul>
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => { patch({ teaser: null }); go('details'); }} className="min-h-[48px] rounded-xl border border-cosmic-text/25 text-sm font-semibold cursor-pointer">{c.editD}</button>
+            <button type="button" onClick={() => { setD(blank()); setAge(false); setTerms(false); go('details'); }} className="min-h-[48px] rounded-xl border border-cosmic-text/25 text-sm font-semibold cursor-pointer">{c.fresh}</button>
+          </div>
           <p className="text-xs text-muted text-center">{c.disc}</p>
 
           <div className="fixed bottom-0 inset-x-0 z-40 p-3 bg-space-900/92 backdrop-blur border-t border-pink-300/20">

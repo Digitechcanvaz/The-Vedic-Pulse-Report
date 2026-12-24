@@ -272,6 +272,7 @@
     "demoCancel": "Cancel",
     "errName": "Please naam daalein (kam se kam 2 letters).",
     "errDob": "Please sahi date of birth chunein.",
+    "errTime": "Please janm ka samay chunein (HH, MM, AM/PM).",
     "errPlace": "Please list se koi jagah chunein.",
     "errPartnerPlace": "Please list se partner ki birth place chunein.",
     "errEventRange": "Aaj ya uske baad ki start date chunein, zyada se zyada 120 din tak.",

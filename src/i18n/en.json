@@ -272,6 +272,7 @@
     "demoCancel": "Cancel",
     "errName": "Please enter a name (at least 2 letters).",
     "errDob": "Please choose a valid date of birth.",
+    "errTime": "Please choose the birth time (HH, MM, AM/PM).",
     "errPlace": "Please pick a place from the list.",
     "errPartnerPlace": "Please pick your partner's birth place from the list.",
     "errEventRange": "Choose a start date today or later, up to 120 days long.",

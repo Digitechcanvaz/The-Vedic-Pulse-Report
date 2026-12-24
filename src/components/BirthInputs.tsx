@@ -130,6 +130,7 @@ export function TimeSelects({
   showUnknownToggle = true,
   dateValue,
   hint,
+  error,
 }: {
   label: string;
   value: TimeParts;
@@ -139,6 +140,7 @@ export function TimeSelects({
   showUnknownToggle?: boolean;
   dateValue?: DateParts;
   hint?: string;
+  error?: string;
 }) {
   const { lang, t } = useI18n();
   const hours = Array.from({ length: 12 }, (_, i) => String(i + 1));
@@ -240,6 +242,8 @@ export function TimeSelects({
           })}
         </div>
       </div>
+
+      {error && <p role="alert" className="text-sm text-red-300 font-medium">{error}</p>}
 
       {readBack && (
         <p className="text-sm text-indigo font-medium bg-sky/35 rounded-lg px-3 py-1.5 [overflow-wrap:anywhere]">

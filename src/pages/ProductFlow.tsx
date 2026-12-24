@@ -25,7 +25,7 @@ import {
   type TimeBucket,
 } from '../lib/api';
 import { isAndroid, isInAppBrowser, openInExternalBrowser, store, trackingForOrder } from '../lib/browser';
-import { track } from '../lib/pixel';
+import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { term, phrase } from '../i18n/astroTerms';
 import { formatWallDate, formatWallTime, useI18n } from '../i18n';
@@ -35,6 +35,7 @@ import {
   DateSelects,
   TimeSelects,
   datePartsToISO,
+  timeComplete,
   timePartsTo24,
   type DateParts,
   type TimeParts,
@@ -95,14 +96,14 @@ function initialDraft(uiLang: Lang): DraftState {
     name: '',
     gender: 'female',
     dob: { day: '', month: '', year: '' },
-    tob: { hour: '12', minute: '00', ampm: 'PM' },
+    tob: { hour: '', minute: '', ampm: '' },
     timeUnknown: false,
     place: null,
     pName: '',
     pGender: 'male',
     pDob: { day: '', month: '', year: '' },
     pTimeMode: 'unknown',
-    pTob: { hour: '12', minute: '00', ampm: 'PM' },
+    pTob: { hour: '', minute: '', ampm: '' },
     pBucket: 'morning',
     pOutsideIndia: false,
     pPlace: null,
@@ -145,7 +146,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
   const price = isAddon ? config.addonPrice : productPricing.price;
   const year = config.forecastYear;
 
-  const draftKey = `vp_draft_${product}`;
+  const draftKey = `vp_draft2_${product}`;
   const [draft, setDraft] = useState<DraftState>(() => {
     try {
       const raw = sessionStorage.getItem(draftKey);
@@ -220,6 +221,8 @@ export default function ProductFlow({ product }: { product: ProductId }) {
       const next = { ...prev };
       if ('name' in p) delete next.name;
       if ('dob' in p) delete next.dob;
+      if ('tob' in p || 'timeUnknown' in p) delete next.tob;
+      if ('pTob' in p || 'pTimeMode' in p) delete next.pTob;
       if ('place' in p) delete next.place;
       if ('pName' in p) delete next.pName;
       if ('pDob' in p) delete next.pDob;
@@ -284,6 +287,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     if (draft.name.trim().length < 2) errs.name = t('flow.errName');
     const dobISO = datePartsToISO(draft.dob);
     if (!dobISO || dobISO < '1900-01-01' || dobISO > istTodayISO(0)) errs.dob = t('flow.errDob');
+    if (!draft.timeUnknown && !timeComplete(draft.tob)) errs.tob = t('flow.errTime');
     if (!draft.place) errs.place = t('flow.errPlace');
     return errs;
   };
@@ -293,6 +297,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     if (draft.pName.trim().length < 2) errs.pName = t('flow.errName');
     const pDobISO = datePartsToISO(draft.pDob);
     if (!pDobISO || pDobISO < '1900-01-01' || pDobISO > istTodayISO(0)) errs.pDob = t('flow.errDob');
+    if (draft.pTimeMode === 'exact' && !timeComplete(draft.pTob)) errs.pTob = t('flow.errTime');
     if (draft.pTimeMode === 'exact' && !draft.pPlace) errs.pPlace = t('flow.errPartnerPlace');
     if (draft.pOutsideIndia && !draft.pPlace) errs.pPlace = t('flow.errPartnerPlace');
     return errs;
@@ -322,7 +327,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
     }
     setFormError(null);
     patch({ step: steps.indexOf('pay') });
-    track('Lead', { content_ids: [product] });
+    trackLeadOnce(product);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -797,6 +802,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
           <TimeSelects
             label={t('flow.tob')}
             value={draft.tob}
+            error={fieldErrors.tob}
             onChange={(v) => patch({ tob: v })}
             unknown={draft.timeUnknown}
             onUnknownChange={(u) => patch({ timeUnknown: u })}
@@ -913,6 +919,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
                 <TimeSelects
                   label={t('flow.tob')}
                   value={draft.pTob}
+                  error={fieldErrors.pTob}
                   onChange={(v) => patch({ pTob: v })}
                   unknown={false}
                   showUnknownToggle={false}

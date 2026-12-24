@@ -32,3 +32,10 @@ export function track(event: 'PageView' | 'ViewContent' | 'Lead' | 'InitiateChec
   if (!ready) { if (pending.length < 30) pending.push([event, params, eventId]); return; }
   window.fbq?.('track', event, params ?? {}, eventId ? { eventID: eventId } : undefined);
 }
+
+/** One Lead per visitor per product, so Meta optimises on people and not on repeat taps or page refreshes. */
+export function trackLeadOnce(product: string): void {
+  const key = `vp_lead_${product}`;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { /* storage blocked: still count it */ }
+  track('Lead', { content_ids: [product] });
+}
