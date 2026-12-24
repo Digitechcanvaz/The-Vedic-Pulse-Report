@@ -100,6 +100,19 @@ async function loveData(input: Extract<ReportInput, { product: 'love' }>): Promi
   return { display, ai };
 }
 
+/** Just the facts a person can compare with their own kundli. */
+function kundliFacts(c: Chart): Record<string, unknown> {
+  const w = (k: string): boolean => c.warnings.some((x) => x.startsWith(k)), known = c.meta.timeKnown;
+  return {
+    timeKnown: known, birthLocal: c.meta.localISO, place: c.meta.place.label ?? '',
+    lagna: known ? { sign: c.lagna.signVedic, signIndex: c.lagna.signIndex, dms: c.lagna.dms } : null,
+    moon: { sign: c.moon.signVedic, signIndex: c.moon.signIndex, dms: c.moon.dms, nakshatra: c.moon.nakshatra, pada: c.moon.pada },
+    moonUncertain: known ? null : w('MOON_SIGN_CHANGES') ? 'sign' : w('MOON_NAKSHATRA_CHANGES') ? 'nakshatra' : null,
+    dasha: known ? { md: c.dasha.current.md, ad: c.dasha.current.ad } : null,
+    planets: c.planets.map((p) => ({ name: p.name, signIndex: p.signIndex })),
+  };
+}
+
 async function mindData(input: Extract<ReportInput, { product: 'mind' }>): Promise<{ display: Record<string, unknown>; ai: Record<string, unknown> }> {
   const me = await chartFor(input.person);
   const swe = await getSwe();
@@ -114,7 +127,7 @@ async function mindData(input: Extract<ReportInput, { product: 'mind' }>): Promi
     ? `in a relationship for ${input.duration?.years ?? 0} years, ${input.duration?.months ?? 0} months, ${input.duration?.days ?? 0} days`
     : input.crush ? 'single, with a crush on someone' : 'single, not currently attached to anyone';
   const ai = { name: firstName(input.person.name), gender: input.person.gender, situation, question: QUESTION_TEXT[input.question], chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
-  return { display: { chart: chartSummary(me), favourablePeriods: fav }, ai };
+  return { display: { chart: chartSummary(me), kundli: kundliFacts(me), favourablePeriods: fav }, ai };
 }
 
 async function varshphalData(input: Extract<ReportInput, { product: 'varshphal' }>): Promise<{ display: Record<string, unknown>; ai: Record<string, unknown> }> {

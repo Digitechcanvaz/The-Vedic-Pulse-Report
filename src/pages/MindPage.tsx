@@ -8,6 +8,7 @@ import { openCheckout } from '../lib/razorpay';
 import { useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { DateSelects, TimeSelects, datePartsToISO, timeComplete, timePartsTo24, type DateParts, type TimeParts } from '../components/BirthInputs';
+import { KundliCard } from '../components/KundliCard';
 import { PlaceAutocomplete } from '../components/PlaceAutocomplete';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 
@@ -421,13 +422,17 @@ export default function MindPage() {
         <div className="space-y-5 pb-28">
           <div className="text-center space-y-2">
             <div className="inline-flex items-center gap-1.5 text-pink-200 text-sm font-semibold"><Heart className="w-4 h-4 fill-current" />{first && `${first}, `}{c.t_ready}</div>
+            {!d.teaser.kundli && (
             <div className="flex flex-wrap justify-center gap-2 text-xs">
               <span className="px-2.5 py-1 rounded-full bg-violet/20 border border-violet/40">{c.moon}: {d.teaser.facts.moonSign}</span>
               <span className="px-2.5 py-1 rounded-full bg-violet/20 border border-violet/40">{c.nak}: {d.teaser.facts.nakshatra}</span>
               {d.teaser.facts.lagna && <span className="px-2.5 py-1 rounded-full bg-violet/20 border border-violet/40">{c.lagna}: {d.teaser.facts.lagna}</span>}
             </div>
+            )}
             <div className="mx-auto max-w-xs"><div className="h-2 rounded-full bg-cosmic-text/15 overflow-hidden"><div className="h-full w-[30%] bg-gradient-to-r from-pink-400 to-gold" /></div><p className="text-xs text-muted mt-1">{c.t_pct}</p></div>
           </div>
+
+          {d.teaser.kundli && <KundliCard facts={d.teaser.kundli} name={first} lang={lang} />}
 
           {d.teaser.sections.map((s, i) => (
             <article key={i} className="rounded-3xl border border-pink-300/25 bg-gradient-to-b from-pink-500/10 to-space-800/70 p-5 space-y-2">

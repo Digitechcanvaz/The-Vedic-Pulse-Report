@@ -5,10 +5,12 @@ import type {
   PublicConfig,
   PublicOrder,
   ReportDoc,
+  MindData,
   TarotData,
   VarshphalData,
   Lang,
 } from '../lib/api';
+import { KundliCard } from './KundliCard';
 import { TarotFace } from './TarotCard';
 import { phrase, term } from '../i18n/astroTerms';
 import { formatMonthYear, formatWallDate, formatWallDateTime, formatWallTime, translateIn } from '../i18n';
@@ -837,6 +839,8 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
           </>
         );
       })()}
+
+      {order.product === 'mind' && (data as MindData).kundli && <KundliCard facts={(data as MindData).kundli!} name={order.customerName.trim().split(/\s+/)[0]} lang={rLang} isPdf={isPdf} />}
 
       {order.product === 'tarot' && (
         <section className="avoid-break grid grid-cols-3 gap-2.5 sm:gap-4">

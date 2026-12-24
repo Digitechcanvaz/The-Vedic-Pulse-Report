@@ -175,6 +175,7 @@ export function createApp(): express.Express {
     res.json({
       sections,
       facts: { moonSign: c.moon.signVedic, nakshatra: c.moon.nakshatra, lagna: c.timeKnown ? c.lagna.signVedic : null },
+      kundli: data.display.kundli,
       locked: SECTION_PLAN.mind.slice(2).map((s) => ({ id: s.id, title: mindTitle(parsed.data.language, s.id) })),
     });
   }));

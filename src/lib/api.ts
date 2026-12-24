@@ -20,7 +20,13 @@ export type TarotTopic = 'love' | 'crush' | 'ex' | 'marriage' | 'career' | 'life
 export interface TarotCardInfo { id: number; name: string; arcana: 'major' | 'minor'; suit: 'cups' | 'swords' | 'wands' | 'pentacles' | null; number: number }
 export interface TarotDraw { open: { title: string; card: TarotCardInfo; reading: string }[]; closed: { title: string; major: boolean; suit: TarotCardInfo['suit'] }[]; bridge: string; seal: string }
 export interface TarotData { topic: TarotTopic; question: string; cards: TarotCardInfo[] }
-export interface MindTeaser { sections: { title: string; body: string }[]; facts: { moonSign: string; nakshatra: string; lagna: string | null }; locked: { id: string; title: string }[] }
+export interface KundliFacts {
+  timeKnown: boolean; birthLocal: string; place: string;
+  lagna: { sign: string; signIndex: number; dms: string } | null; moon: { sign: string; signIndex: number; dms: string; nakshatra: string; pada: number };
+  moonUncertain: 'sign' | 'nakshatra' | null; dasha: { md: string; ad: string } | null; planets: { name: string; signIndex: number }[];
+}
+export interface MindData { kundli?: KundliFacts }
+export interface MindTeaser { kundli?: KundliFacts; sections: { title: string; body: string }[]; facts: { moonSign: string; nakshatra: string; lagna: string | null }; locked: { id: string; title: string }[] }
 
 export interface PublicConfig {
   brand: string; siteUrl: string; forecastYear: number; paymentMode: 'live' | 'test' | 'demo' | 'misconfigured';
@@ -69,7 +75,7 @@ export interface MuhuratData {
     windows: { date: string; weekday: string; fromISO: string; toISO: string; minutes: number; nakshatra: string; tithi: string; paksha: string; yoga: string; taraBalaOk: boolean | null; chandraBalaOk: boolean | null; score: number }[] };
 }
 export interface AiReport { headline: string; summary: string; sections: { id: string; title: string; body: string; keyPoints: string[] }[]; closing: string }
-export interface ReportDoc { version: number; product: ProductId; language: Lang; generatedAt: string; model: string; data: VarshphalData | LoveData | MuhuratData | TarotData; ai: AiReport }
+export interface ReportDoc { version: number; product: ProductId; language: Lang; generatedAt: string; model: string; data: VarshphalData | LoveData | MuhuratData | TarotData | MindData; ai: AiReport }
 export interface PublicOrder { id: string; product: ProductId; productName: string; status: string; amount: number; language: Lang; customerName: string; email: string; createdAt: string; paidAt?: string; paymentId?: string; attempts: number }
 export interface ReportResponse { status: 'unpaid' | 'generating' | 'ready' | 'failed' | 'refunded'; order: PublicOrder; report?: ReportDoc }
 export type Teaser =
