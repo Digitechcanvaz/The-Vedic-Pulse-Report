@@ -1,6 +1,6 @@
 // server/tarot/reading.ts — Gemini text for the three open cards. The closed cards are never sent to the model here.
 import { IS_PROD, env, type Lang } from '../config.js';
-import { rightScript, scriptRule } from '../script.js';
+import { rightScript, scriptRule, tidyScript } from '../script.js';
 import { LANG_NAME } from '../report/prompts.js';
 import { POSITIONS, TAROT_TOPICS, type TarotCard, type TarotTopic } from './deck.js';
 
@@ -66,7 +66,7 @@ ${scriptRule(lang)}`;
     try {
       const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(model.includes('lite') ? 12000 : 25000), systemInstruction: tarotSystem(lang), responseMimeType: 'application/json',
         responseSchema: { type: 'object', properties: { care: { type: 'boolean' }, readings: { type: 'array', items: { type: 'string' } }, bridge: { type: 'string' } }, required: ['care', 'readings', 'bridge'] } } });
-      const j = JSON.parse(res.text ?? '') as { care?: boolean; readings?: unknown[]; bridge?: unknown };
+      const j = JSON.parse(tidyScript(lang, res.text ?? '')) as { care?: boolean; readings?: unknown[]; bridge?: unknown };
       if (j.care === true && question) return { readings: [], bridge: '', care: true };
       const readings = (j.readings ?? []).map((r) => trim(String(r), 900)).filter((r) => r.length > 40);
       if (!rightScript(lang, readings.join(' '))) throw new Error('wrong script');

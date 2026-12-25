@@ -4,7 +4,7 @@ import { IS_PROD, env, type Lang } from '../config.js';
 import { SIGNS_VEDIC } from '../astro/core.js';
 import { dailyPanchang } from '../astro/muhurat.js';
 import { LANG_NAME, type AiReport } from '../report/prompts.js';
-import { rightScript, scriptRule } from '../script.js';
+import { rightScript, scriptRule, tidyScript } from '../script.js';
 import { soundsUnsafe } from '../tarot/reading.js';
 import { DAY_TITLES } from './titles.js';
 
@@ -102,7 +102,7 @@ async function ask<T>(lang: Lang, user: string, schema: Record<string, unknown>,
   for (const model of models) {
     try {
       const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(ms), systemInstruction: system(lang), responseMimeType: 'application/json', responseJsonSchema: schema, temperature: 0.8, maxOutputTokens: 16000 } });
-      return { out: check(JSON.parse(res.text ?? '') as Record<string, unknown>), model };
+      return { out: check(JSON.parse(tidyScript(lang, res.text ?? '')) as Record<string, unknown>), model };
     } catch (e) { last = e; console.warn(`[gemini-manifest] ${model} failed:`, (e as Error).message); }
   }
   throw new Error(`Manifestation plan failed: ${(last as Error)?.message ?? 'unknown'}`);

@@ -1,5 +1,5 @@
 // server/report/generate.ts — builds deterministic report data with the engine, then asks Gemini to write the text.
-import { rightScript, scriptRule } from '../script.js';
+import { rightScript, scriptRule, tidyScript } from '../script.js';
 import { DateTime } from 'luxon';
 import { IS_PROD, env, forecastYear, type Lang, type ProductId } from '../config.js';
 import { computeChart, dashaPeriodsBetween, getSwe, jdFromUtc, jdToLocalISO, moonRange, planetLon, localToUtc, TIME_BUCKETS, type Chart, type Place } from '../astro/core.js';
@@ -235,7 +235,7 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
       if (Date.now() - started > 150000) throw new Error(`Report writing timed out: ${(last as Error)?.message ?? 'no response'}`);
       try {
         const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(70000), systemInstruction: sys, responseMimeType: 'application/json', responseJsonSchema: REPORT_SCHEMA, temperature: 0.7, maxOutputTokens: 24000 } });
-        const out = normalise(product, JSON.parse(res.text ?? ''));
+        const out = normalise(product, JSON.parse(tidyScript(lang, res.text ?? '')));
         if (product === 'mind') out.sections = out.sections.map((s) => { const shown = (aiData.alreadyShownToUser as { body: string }[] | undefined)?.[['first_glimpse', 'hidden_signal'].indexOf(s.id)]; return { ...s, body: shown ? shown.body : withChartLine(s.body, mindLines?.[s.id]), title: mindTitle(lang, s.id, aiData.partnerPronoun) }; });
         if (product === 'tarot' && SECTION_PLAN.tarot.slice(3).some((p) => !out.sections.some((s) => s.id === p.id && s.body.length > 5))) throw new Error('tarot report incomplete');
         if (!rightScript(lang, out.sections.map((x) => x.body).join(' '))) throw new Error('wrong script');
@@ -277,7 +277,7 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
     try {
       const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(model.includes('lite') ? 12000 : 25000), systemInstruction: systemInstruction(lang, 'mind'), responseMimeType: 'application/json',
         responseSchema: { type: 'object', properties: { sections: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' } }, required: ['id', 'title', 'body'] } } }, required: ['sections'] } } });
-      const j = JSON.parse(res.text ?? '') as { sections?: { id: string; title: string; body: string }[] };
+      const j = JSON.parse(tidyScript(lang, res.text ?? '')) as { sections?: { id: string; title: string; body: string }[] };
       const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id, aiData.partnerPronoun), body: withChartLine(trimToSentence(String(x.body).split('✦')[0].replace(/[*#]{1,3}/g, ''), 1150), lines[plan[i].id]) }));
       if (out.length === 2 && !rightScript(lang, out.map((x) => x.body).join(' '))) throw new Error('wrong script');
       if (out.length === 2) return out;
