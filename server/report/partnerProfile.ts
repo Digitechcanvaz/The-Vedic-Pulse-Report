@@ -1,5 +1,6 @@
 // Turns the chart's partner indicators into plain, everyday traits, so the free part and the paid report describe the same person.
 import type { Chart } from '../astro/core.js';
+import type { Lang } from '../config.js';
 
 /** By sign on the 7th cusp: [nature, how love is shown, when upset]. */
 const SIGN: [string, string, string][] = [
@@ -25,7 +26,7 @@ const PLANET: Record<string, string> = {
 const NEEDS = ['excitement and honesty', 'security and steady affection', 'conversation and laughter', 'care, reassurance and emotional safety', 'to feel chosen and appreciated', 'reliability and small thoughtful acts', 'fairness, gentleness and togetherness', 'depth, loyalty and complete honesty', 'freedom and shared dreams', 'commitment she can count on', 'friendship and space to be herself', 'tenderness and to be understood without explaining'];
 const THEME: Record<string, string> = { Sun: 'being seen and respected', Moon: 'emotions, closeness and changing moods', Mars: 'passion, quick reactions and bold steps', Mercury: 'talking, messages and clearing misunderstandings', Jupiter: 'growth, trust and family-level seriousness', Venus: 'love, attraction and making up', Saturn: 'patience, testing and slow commitment', Rahu: 'strong pull, confusion and sudden turns', Ketu: 'distance, silence and looking inward' };
 
-export function partnerProfile(c: Chart): Record<string, unknown> {
+export function partnerProfile(c: Chart, noOne = false): Record<string, unknown> {
   const known = c.meta.timeKnown, seventh = known ? c.cusps[6] : null;
   const sign = seventh ? seventh.signIndex : (c.moon.signIndex + 6) % 12;
   const [nature, love, upset] = SIGN[sign], cur = c.dasha.current as unknown as { md: string; ad: string };
@@ -33,6 +34,23 @@ export function partnerProfile(c: Chart): Record<string, unknown> {
     basedOn: seventh ? `7th house (partnership) in ${seventh.signVedic}, decided by ${seventh.subLord}` : 'the sign opposite her Moon (birth time unknown, so this is a softer indication)',
     partnerNature: nature, howPartnerShowsLove: love, whenPartnerIsUpset: upset, ...(seventh ? { deeperLayer: PLANET[seventh.subLord] } : {}),
     whatSheNeedsInLove: NEEDS[c.moon.signIndex], herMoon: c.moon.signVedic,
-    currentPhaseBetweenThem: cur.md === cur.ad ? THEME[cur.md] : `${THEME[cur.md]}; and right now, ${THEME[cur.ad]}`, currentPhaseFrom: `${cur.md} period, ${cur.ad} sub-period`,
+    [noOne ? 'currentPhaseInHerHeart' : 'currentPhaseBetweenThem']: cur.md === cur.ad ? THEME[cur.md] : `${THEME[cur.md]}; and right now, ${THEME[cur.ad]}`, currentPhaseFrom: `${cur.md} period, ${cur.ad} sub-period`,
   };
+}
+
+/** The one technical line under a section: calculated here, never written by the model. */
+export function chartLine(c: Chart, lang: Lang, id: string): string | null {
+  const known = c.meta.timeKnown, cur = c.dasha.current as unknown as { md: string; ad: string };
+  if (id === 'first_glimpse') {
+    if (known) { const s = c.cusps[6]; return { en: `✦ From your chart: 7th house (partnership) in ${s.signVedic}, sub lord ${s.subLord}.`, hn: `✦ Aapki kundli se: 7th house (partner ka ghar) ${s.signVedic} mein, sub lord ${s.subLord}.`, hi: `✦ आपकी कुंडली से: सप्तम भाव (साथी का घर) ${s.signVedic} में, उप-स्वामी ${s.subLord}।`, bn: `✦ আপনার কুণ্ডলী থেকে: সপ্তম ভাব (সঙ্গীর ঘর) ${s.signVedic}, সাব লর্ড ${s.subLord}।` }[lang]; }
+    return { en: `✦ From your chart: Moon in ${c.moon.signVedic}. Add your birth time for a sharper picture.`, hn: `✦ Aapki kundli se: Chandra ${c.moon.signVedic} mein. Birth time daalne par tasveer aur saaf hogi.`, hi: `✦ आपकी कुंडली से: चंद्र ${c.moon.signVedic} में। जन्म समय डालने पर तस्वीर और साफ़ होगी।`, bn: `✦ আপনার কুণ্ডলী থেকে: চন্দ্র ${c.moon.signVedic}। জন্ম সময় দিলে ছবি আরও স্পষ্ট হবে।` }[lang];
+  }
+  if (id === 'hidden_signal' && known) return { en: `✦ From your chart: you are in your ${cur.md} period, ${cur.ad} phase.`, hn: `✦ Aapki kundli se: abhi ${cur.md} mahadasha mein ${cur.ad} ka samay chal raha hai.`, hi: `✦ आपकी कुंडली से: अभी ${cur.md} महादशा में ${cur.ad} का समय चल रहा है।`, bn: `✦ আপনার কুণ্ডলী থেকে: এখন ${cur.md} মহাদশায় ${cur.ad}-এর সময় চলছে।` }[lang];
+  return null;
+}
+export const chartLines = (c: Chart): Record<Lang, Record<string, string>> => Object.fromEntries((['en', 'hn', 'hi', 'bn'] as Lang[]).map((l) => [l, Object.fromEntries(['first_glimpse', 'hidden_signal'].flatMap((id) => { const x = chartLine(c, l, id); return x ? [[id, x]] : []; }))])) as Record<Lang, Record<string, string>>;
+/** Removes any chart line the model wrote and adds ours. */
+export function withChartLine(body: string, line: string | undefined): string {
+  const clean = body.split('✦')[0].trim();
+  return line ? `${clean}\n\n${line}` : clean;
 }

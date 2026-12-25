@@ -6,7 +6,7 @@ import { ashtakoot, ashtakootNeutral, manglik, type AshtakootResult } from '../a
 import { yearAhead } from '../astro/year.js';
 import { findMuhurats, type MuhuratEvent } from '../astro/muhurat.js';
 import { placeById } from '../astro/places.js';
-import { partnerProfile } from './partnerProfile.js';
+import { chartLines, partnerProfile, withChartLine } from './partnerProfile.js';
 import { DECK, TAROT_TOPICS, positionTitle, publicCard, type TarotTopic } from '../tarot/deck.js';
 import { REPORT_SCHEMA, SECTION_PLAN, mindTitle, systemInstruction, userPrompt, type AiReport } from './prompts.js';
 
@@ -128,7 +128,7 @@ async function mindData(input: Extract<ReportInput, { product: 'mind' }>): Promi
     ? `in a relationship for ${input.duration?.years ?? 0} years, ${input.duration?.months ?? 0} months, ${input.duration?.days ?? 0} days`
     : input.crush ? 'single, with a crush on someone' : 'single, not currently attached to anyone';
   const noOne = input.status === 'single' && !input.crush && input.question !== 'will_unite';
-  const ai = { name: firstName(input.person.name), gender: input.person.gender, partnerPronoun: noOne ? 'none' : input.about ?? 'they', situation, question: QUESTION_TEXT[input.question], partnerProfile: partnerProfile(me), chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
+  const ai = { name: firstName(input.person.name), gender: input.person.gender, partnerPronoun: noOne ? 'none' : input.about ?? 'they', situation, question: QUESTION_TEXT[input.question], partnerProfile: partnerProfile(me, noOne), chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, chartLines: chartLines(me), ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
   return { display: { chart: chartSummary(me), kundli: kundliFacts(me), favourablePeriods: fav }, ai };
 }
 
@@ -213,6 +213,8 @@ function mockReport(product: ProductId, name: string): AiReport {
 }
 
 export async function writeReport(product: ProductId, lang: Lang, name: string, aiData: Record<string, unknown>): Promise<{ ai: AiReport; model: string }> {
+  const mindLines = (aiData.chartLines as Record<Lang, Record<string, string>> | undefined)?.[lang];
+  if (mindLines) aiData = Object.fromEntries(Object.entries(aiData).filter(([k]) => k !== 'chartLines'));
   const key = env('GEMINI_API_KEY');
   if (!key) {
     if (IS_PROD) throw new Error('GEMINI_API_KEY missing');
@@ -230,7 +232,7 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
       try {
         const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(70000), systemInstruction: sys, responseMimeType: 'application/json', responseJsonSchema: REPORT_SCHEMA, temperature: 0.7, maxOutputTokens: 24000 } });
         const out = normalise(product, JSON.parse(res.text ?? ''));
-        if (product === 'mind') out.sections = out.sections.map((s) => ({ ...s, title: mindTitle(lang, s.id, aiData.partnerPronoun) }));
+        if (product === 'mind') out.sections = out.sections.map((s) => { const shown = (aiData.alreadyShownToUser as { body: string }[] | undefined)?.[['first_glimpse', 'hidden_signal'].indexOf(s.id)]; return { ...s, body: shown ? shown.body : withChartLine(s.body, mindLines?.[s.id]), title: mindTitle(lang, s.id, aiData.partnerPronoun) }; });
         if (product === 'tarot' && SECTION_PLAN.tarot.slice(3).some((p) => !out.sections.some((s) => s.id === p.id && s.body.length > 5))) throw new Error('tarot report incomplete');
         return { ai: out, model };
       } catch (e) {
@@ -254,13 +256,14 @@ function trimToSentence(text: string, max: number): string {
 }
 
 export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<string, unknown>): Promise<{ title: string; body: string }[]> {
+  const { chartLines: allLines, ...data } = aiData, lines = (allLines as Record<Lang, Record<string, string>>)[lang];
   const plan = SECTION_PLAN.mind.slice(0, 2);
   const mk = (): { title: string; body: string }[] => plan.map((s) => ({ title: mindTitle(lang, s.id, aiData.partnerPronoun), body: `${firstName(name)}, set GEMINI_API_KEY to see the real personalised preview text.` }));
   const key = env('GEMINI_API_KEY');
   if (!key) { if (IS_PROD) throw new Error('GEMINI_API_KEY missing'); return mk(); }
   const { GoogleGenAI } = await import('@google/genai');
   const ai = new GoogleGenAI({ apiKey: key });
-  const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols. Keep each body under 900 characters and always finish the last sentence.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(aiData)}`;
+  const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols. Keep each body under 900 characters, split it into 2 short paragraphs with a blank line between them, and always finish the last sentence.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(data)}`;
   // The visitor is waiting on this one, so the fast model always goes first, whatever the paid-report models are set to.
   const models = [...new Set([env('GEMINI_TEASER_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash'), env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite')])];
   let last: unknown = null;
@@ -269,7 +272,7 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
       const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(model.includes('lite') ? 12000 : 25000), systemInstruction: systemInstruction(lang, 'mind'), responseMimeType: 'application/json',
         responseSchema: { type: 'object', properties: { sections: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' } }, required: ['id', 'title', 'body'] } } }, required: ['sections'] } } });
       const j = JSON.parse(res.text ?? '') as { sections?: { id: string; title: string; body: string }[] };
-      const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id, aiData.partnerPronoun), body: trimToSentence(String(x.body).replace(/[*#]{1,3}/g, ''), 1200) }));
+      const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id, aiData.partnerPronoun), body: withChartLine(trimToSentence(String(x.body).split('✦')[0].replace(/[*#]{1,3}/g, ''), 1150), lines[plan[i].id]) }));
       if (out.length === 2) return out;
       last = new Error('teaser incomplete');
     } catch (e) { last = e; console.warn(`[gemini-teaser] ${model} failed:`, (e as Error).message); }
