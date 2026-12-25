@@ -10,6 +10,8 @@ import { useConfig } from '../context/ConfigContext';
 import { TarotBack, TarotFace } from '../components/TarotCard';
 import { Field, useFlag } from '../components/Field';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
+import { Reviews } from '../components/Reviews';
+import { TAROT_EXTRA } from '../i18n/tarotExtra';
 import { Sheet } from './MindPage';
 
 type Stage = 'hero' | 'ask' | 'pick' | 'reading' | 'result' | 'care';
@@ -40,7 +42,7 @@ const COPY = {
     unlock: (p: number) => `3 cards kholein · ₹${p}`, once: 'Ek baar ka payment. Koi subscription nahi.', again: 'Naye cards chuniye',
     payT: 'Apne 3 cards kholiye', payS: 'Reading ka link email par bhi aayega.', email: 'Aapka email', phone: 'Aapka mobile number (10 digit)', age: 'Main 18+ hoon', agree: 'Main in policies se sehmat hoon:', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: (p: number) => `₹${p} pay karein aur cards kholein`, paying: 'Payment khul raha hai…', secure: 'Razorpay se secure · UPI, card, netbanking',
-    errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please dono boxes tick karein.', err: 'Kuch gadbad hui. Please dobara koshish karein.', retry: 'Dobara koshish karein',
+    errEmail: 'Sahi email daalein.', errPhone: 'Sahi 10-digit mobile number daalein.', errConsent: 'Please box tick karein.', err: 'Kuch gadbad hui. Please dobara koshish karein.', retry: 'Dobara koshish karein',
     failed: 'Payment poora nahi hua. Aapke cards waise hi rakhe hain, aap dobara koshish kar sakte hain. Agar paisa kat gaya hai to humse contact karein.',
     faqT: 'Aksar poochhe jaane wale sawaal', faq: [['Kya cards sach mein random hain?', 'Haan. Aapke chunne par poori 78-card deck shuffle hoti hai aur aapki chuni hui jagah ke cards nikalte hain. Koi card pehle se tay nahi hota.'], ['Free mein kya milta hai?', 'Pehle 3 cards aur har ek ki poori reading. Baaki 3 cards ek baar ke payment ke baad khulte hain, aur price aapko pehle saaf dikhta hai.'], ['Kya tarot kisi ke mann ki baat bata sakta hai?', 'Koi bhi kisi ka mann pakka nahi padh sakta. Tarot aapko apne rishte aur faisle ko naye nazariye se dekhne mein madad karta hai.'], ['Payment safe hai?', 'Haan, payment Razorpay se hota hai: UPI, card ya netbanking.']],
     disc: 'Tarot reading guidance aur manoranjan ke liye hai. Yeh kisi ghatna ya kisi ki feelings ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.', resume: 'Meri reading phir se dekhein',
@@ -66,7 +68,7 @@ const COPY = {
     unlock: (p: number) => `Open the 3 cards · ₹${p}`, once: 'One-time payment. No subscription.', again: 'Pick new cards',
     payT: 'Open your 3 cards', payS: 'We also email you the link to your reading.', email: 'Your email', phone: 'Your mobile number (10 digits)', age: 'I am 18 or older', agree: 'I agree to these policies:', terms: 'Terms', privacy: 'Privacy', refund: 'Refund',
     payBtn: (p: number) => `Pay ₹${p} and open the cards`, paying: 'Opening payment…', secure: 'Secured by Razorpay · UPI, card, netbanking',
-    errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please tick both boxes.', err: 'Something went wrong. Please try again.', retry: 'Try again',
+    errEmail: 'Enter a valid email.', errPhone: 'Enter a valid 10-digit mobile number.', errConsent: 'Please tick the box.', err: 'Something went wrong. Please try again.', retry: 'Try again',
     failed: 'The payment did not go through. Your cards are kept as they were, so you can try again. If money was deducted, please contact us.',
     faqT: 'Common questions', faq: [['Are the cards really random?', 'Yes. When you pick, the full 78-card deck is shuffled and the cards at the places you chose are drawn. Nothing is decided in advance.'], ['What is free?', 'The first 3 cards and a full reading of each. The other 3 open after a one-time payment, and you see the price first.'], ['Can tarot tell what someone is thinking?', 'Nobody can read another person’s mind for certain. Tarot helps you look at your relationship and choices in a new way.'], ['Is payment safe?', 'Yes. Payment is handled by Razorpay: UPI, card or netbanking.']],
     disc: 'Tarot readings are for guidance and entertainment. They do not guarantee any event or anyone’s feelings, and are not medical, legal or financial advice.', resume: 'See my reading again',
@@ -108,7 +110,7 @@ export default function TarotPage() {
   const { lang } = useI18n();
   const { config } = useConfig();
   const [params] = useSearchParams();
-  const c = copyFor(lang);
+  const c = copyFor(lang), x6 = TAROT_EXTRA[lang];
   const price = config.products?.tarot?.price || 99;
 
   const [s, setS] = useState<Saved>(() => {
@@ -191,8 +193,7 @@ export default function TarotPage() {
   const pay = async (): Promise<void> => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return flag('email', c.errEmail);
     if (!/^[6-9]\d{9}$/.test(phone)) return flag('phone', c.errPhone);
-    if (!age) return flag('age', c.errConsent);
-    if (!terms) return flag('terms', c.errConsent);
+    if (!age || !terms) return flag('terms', c.errConsent);
     if (!s.draw) return setErr(c.err);
     setErr(null); setBusy(true);
     try {
@@ -226,7 +227,25 @@ export default function TarotPage() {
         <p className="mt-3 text-sm text-gold-light">{c.note}</p>
         {s.draw && <button type="button" onClick={() => go('result')} className="mt-3 min-h-[48px] px-5 rounded-full border border-gold/50 text-sm font-semibold cursor-pointer">{c.resume}</button>}
       </section>
+      <div className="max-w-[560px] mx-auto -mt-4 pb-10"><Reviews product="tarot" /></div>
       <div className="max-w-[560px] mx-auto px-5 pb-12 space-y-12">
+        <section>
+          <h2 className="font-display text-3xl font-semibold">{x6.ask}</h2>
+          <div className="mt-4 space-y-2.5">
+            {(Object.keys(TOPIC_ICON) as TarotTopic[]).map((k) => {
+              const Icon = TOPIC_ICON[k];
+              return <button key={k} type="button" onClick={() => { patch({ topic: k, question: c.qPh[k] }); go('ask'); }} className="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-black/30 border border-gold/30 text-left font-semibold flex items-center gap-3 cursor-pointer"><Icon className="w-5 h-5 shrink-0 text-gold" /><span className="flex-1">{c.qPh[k]}</span><ChevronRight className="w-5 h-5 shrink-0 text-gold" /></button>;
+            })}
+          </div>
+        </section>
+        <section>
+          <h2 className="font-display text-3xl font-semibold">{x6.posT}</h2>
+          <ol className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 text-center">
+            {x6.pos.map((p, i) => (
+              <li key={p}><span className="block relative mx-auto max-w-[84px]">{i < 3 ? <TarotFace card={HERO_CARDS[i + 3]!} className="w-full h-auto block" /> : <><TarotBack className="w-full" /><Lock className="absolute bottom-1.5 right-1.5 w-5 h-5 p-1 rounded-full bg-gold text-space-900" /></>}</span><span className="block mt-2 text-sm font-semibold leading-tight">{i + 1}. {p}</span><span className="block mt-1 text-xs text-gold-light">{i < 3 ? x6.free : x6.after}</span></li>
+            ))}
+          </ol>
+        </section>
         <section>
           <h2 className="font-display text-3xl font-semibold">{c.stepsT}</h2>
           <ol className="mt-4 divide-y divide-gold/15 border-y border-gold/15">
@@ -319,6 +338,9 @@ export default function TarotPage() {
         <header className="text-center">
           <h1 className="font-display text-3xl font-semibold">{c.resT(first)}</h1>
           {s.question.trim() && <p className="mt-2 text-cosmic-text/85 [overflow-wrap:anywhere]">“{s.question.trim()}”</p>}
+          <ol className="mt-5 flex justify-center gap-2" aria-hidden>
+            {[0, 1, 2, 3, 4, 5].map((i) => <li key={i} className={`relative w-11 transition-opacity ${i < 3 ? '' : 'opacity-70'}`}>{i < s.flipped && i < 3 ? <TarotFace card={d.open[i].card} className="w-full h-auto block" /> : <TarotBack className="w-full" />}{i > 2 && <Lock className="absolute bottom-1 right-1 w-4 h-4 p-[3px] rounded-full bg-gold text-space-900" />}</li>)}
+          </ol>
         </header>
 
         {d.open.map((o, i) => i <= s.flipped && (
@@ -338,6 +360,7 @@ export default function TarotPage() {
             {d.bridge && <p className="font-display text-2xl leading-snug text-center text-gold-light">{d.bridge}</p>}
             <div className="rounded-[28px] border border-gold/40 bg-black/35 p-5 text-center space-y-5">
               <div><h2 className="font-display text-3xl font-semibold">{c.sealedT}</h2><p className="text-sm text-cosmic-text/80 mt-1.5">{c.sealedS}</p></div>
+              <div className="rounded-2xl bg-gold/10 border border-gold/40 px-4 py-3">{s.question.trim() && <p className="text-sm text-cosmic-text/85 [overflow-wrap:anywhere]">{x6.answerQ} “{s.question.trim()}”</p>}<p className="mt-1 font-semibold text-gold-light">{x6.answer}</p></div>
               <div className="grid grid-cols-3 gap-3">
                 {d.closed.map((x, i) => (
                   <button key={i} type="button" onClick={openPay} className="text-center cursor-pointer">
@@ -349,8 +372,10 @@ export default function TarotPage() {
               </div>
               {majors > 0 && <p className="text-sm font-medium text-gold-light">{c.majorsLine(majors)}</p>}
               <div className="text-left border-t border-gold/20 pt-4"><h3 className="font-semibold">{c.getT}</h3><ul className="mt-2 space-y-1.5 text-sm text-cosmic-text/90">{c.get.map((g) => <li key={g} className="flex gap-2"><span className="text-gold">✦</span>{g}</li>)}</ul></div>
-              <div><button type="button" onClick={openPay} className={cta}>{c.unlock(price)}</button><p className="mt-2 text-xs text-cosmic-text/75">{c.once}</p></div>
+              <div><button type="button" onClick={openPay} className={cta}>{c.unlock(price)}</button><p className="mt-2 text-xs text-cosmic-text/75">{c.once}</p><p className="mt-1 text-xs text-cosmic-text/75 flex items-center justify-center gap-1.5"><ShieldCheck className="w-4 h-4 text-gold shrink-0" />{x6.safe}</p></div>
             </div>
+            <Reviews product="tarot" />
+            <div className="border-y border-gold/20 py-5"><h3 className="font-display text-2xl font-semibold">{x6.exT}</h3><div className="mt-3 flex gap-4 items-start"><TarotFace card={HERO_CARDS[4]!} className="w-20 h-auto shrink-0 block" /><div className="min-w-0"><p className="font-semibold text-gold-light">6. {x6.pos[5]}</p><p className="mt-1 text-sm leading-relaxed text-cosmic-text/90">{x6.ex}</p></div></div><p className="mt-3 text-xs text-cosmic-text/75">{x6.exNote}</p></div>
             <button type="button" onClick={() => { patch({ draw: null, flipped: 0, question: '' }); go('ask'); }} className="w-full min-h-[48px] rounded-full border border-gold/30 text-sm font-semibold cursor-pointer">{c.again}</button>
             <p className="text-xs text-cosmic-text/65 text-center">{c.disc}</p>
           </section>
@@ -364,12 +389,12 @@ export default function TarotPage() {
           <Field name="email" flagged={flagged}><input aria-label={c.email} type="email" inputMode="email" autoComplete="email" value={s.email} onChange={(e) => patch({ email: e.target.value })} placeholder={c.email} className={input} /></Field>
           <Field name="phone" flagged={flagged}><input aria-label={c.phone} type="tel" inputMode="numeric" autoComplete="tel-national" value={s.phone} onChange={(e) => patch({ phone: e.target.value })} placeholder={c.phone} className={input} /></Field>
           <div>
-            <Field name="age" flagged={flagged}><label className="flex items-center gap-3 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" checked={age} onChange={(e) => { clearFlag(); setAge(e.target.checked); }} className="w-5 h-5 shrink-0 accent-gold" />{c.age}</label></Field>
-            <Field name="terms" flagged={flagged}><div className="flex items-start gap-3 text-sm min-h-[44px]"><input id="trt-terms" type="checkbox" checked={terms} onChange={(e) => { clearFlag(); setTerms(e.target.checked); }} className="mt-0.5 w-5 h-5 shrink-0 accent-gold" /><span><label htmlFor="trt-terms" className="cursor-pointer">{c.agree}</label>{' '}{(['terms', 'privacy', 'refund'] as const).map((p, i) => <span key={p}>{i > 0 && ', '}<button type="button" className="underline cursor-pointer" onClick={() => setPolicy(p)}>{c[p]}</button></span>)}</span></div></Field>
+            <Field name="terms" flagged={flagged}><div className="flex items-start gap-3 text-sm min-h-[44px]"><input id="trt-terms" type="checkbox" checked={terms} onChange={(e) => { clearFlag(); setAge(e.target.checked); setTerms(e.target.checked); }} className="mt-0.5 w-5 h-5 shrink-0 accent-gold" /><span><label htmlFor="trt-terms" className="cursor-pointer">{x6.agree}</label>{' '}{(['terms', 'privacy', 'refund'] as const).map((p, i) => <span key={p}>{i > 0 && ', '}<button type="button" className="underline cursor-pointer" onClick={() => setPolicy(p)}>{c[p]}</button></span>)}</span></div></Field>
           </div>
           {alert}
           <button type="button" disabled={busy} onClick={pay} className={cta}>{busy ? <><Loader2 className="w-5 h-5 animate-spin" />{c.paying}</> : c.payBtn(price)}</button>
           <p className="text-xs text-cosmic-text/75 text-center">{c.secure}</p>
+          <p className="text-xs text-cosmic-text/75 text-center">{x6.safe}</p>
         </Sheet>
       )}
       <PolicyModal policy={policy} onClose={() => setPolicy(null)} />

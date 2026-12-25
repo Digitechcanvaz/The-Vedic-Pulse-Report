@@ -6,6 +6,7 @@ import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/brow
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { pack, useI18n } from '../i18n';
+import { Reviews } from '../components/Reviews';
 import { phrase } from '../i18n/astroTerms';
 import { useConfig } from '../context/ConfigContext';
 import { DateSelects, TimeSelects, datePartsToISO, timeComplete, timePartsTo24, type DateParts, type TimeParts } from '../components/BirthInputs';
@@ -330,6 +331,7 @@ export default function MindPage() {
           </div>
         </section>
 
+        <Reviews product="mind" />
         <div className="max-w-[640px] mx-auto px-5 py-8 space-y-10">
           <section className="space-y-4">
             <h2 className="font-display text-2xl font-semibold text-center">{c.howT}</h2>

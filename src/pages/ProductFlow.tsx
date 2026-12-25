@@ -27,6 +27,7 @@ import {
 import { isAndroid, isInAppBrowser, openInExternalBrowser, store, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
+import { Reviews } from '../components/Reviews';
 import { term, phrase } from '../i18n/astroTerms';
 import { formatWallDate, formatWallTime, LANGS, useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
@@ -1340,6 +1341,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
           </div>
         </div>
       )}
+      <Reviews product={product} />
     </div>
   );
 }

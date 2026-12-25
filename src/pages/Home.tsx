@@ -15,6 +15,7 @@ import {
 import { api, type ProductId } from '../lib/api';
 import { store, type SavedReport } from '../lib/browser';
 import { useConfig } from '../context/ConfigContext';
+import { Reviews } from '../components/Reviews';
 import { useI18n } from '../i18n';
 import { HeroZodiacLayer } from '../components/CosmicBackground';
 import {
@@ -289,6 +290,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <Reviews />
 
       <div
         className="max-w-[1100px] mx-auto px-4 sm:px-6 flex flex-col pt-3 sm:pt-4"
@@ -494,35 +496,7 @@ export default function Home() {
                 {t('home.deliveredCount', { count: delivered })}
               </p>
             )}
-            {reviews.length >= 3 ? (
-              <>
-                <div className="space-y-2.5">
-                  <h2
-                    className="font-display font-semibold text-cosmic-text leading-tight"
-                    style={{ fontSize: 'clamp(26px, 5.5vw, 34px)' }}
-                  >
-                    {t('home.reviewsTitle')}
-                  </h2>
-                  <GoldDivider />
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-w-0">
-                  {reviews.slice(0, 6).map((r, i) => (
-                    <div key={i} className="vp-glass-card rounded-2xl p-5 space-y-2 min-w-0">
-                      <div className="flex items-center gap-1 text-gold" aria-label={`${r.rating} out of 5 stars`}>
-                        {Array.from({ length: r.rating }).map((_, idx) => (
-                          <Star key={idx} className="w-4 h-4 fill-gold text-gold" />
-                        ))}
-                      </div>
-                      <p className="text-sm text-cosmic-text/90">{r.text}</p>
-                      <p className="text-sm text-muted font-medium">
-                        — {r.displayName}
-                        {r.city ? `, ${r.city}` : ''} · {r.product}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : (
+            {reviews.length > 0 ? null : (
               <div className="vp-glass-card rounded-2xl p-5 text-sm text-muted flex items-center gap-3 min-w-0">
                 <span className="vp-trust-circle w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5 text-teal" />
