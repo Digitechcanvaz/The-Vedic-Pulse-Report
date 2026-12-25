@@ -25,8 +25,8 @@ export type ManifestBlock = 'doubt' | 'fear' | 'past' | 'time';
 export type StepIcon = 'sit' | 'breathe' | 'write' | 'speak' | 'imagine' | 'tear' | 'read' | 'walk' | 'listen' | 'tidy' | 'thank' | 'feel' | 'call';
 export interface PlanStep { icon: StepIcon; min: number; text: string }
 export interface PlanDayInfo { n: number; date: string; weekday: string; tithi: string; moonSign: string }
-export interface ManifestPlan { language: Lang; wish: string; seal: string; days: (PlanDayInfo & { title: string; affirmation?: string; practice?: string; steps?: PlanStep[]; step?: string; write?: string })[] }
-export interface ManifestData { goal: ManifestGoal; wish: string; startDate: string; minutes: number; moment: 'morning' | 'night'; days: PlanDayInfo[] }
+export interface ManifestPlan { language: Lang; wish: string; note?: string; seal: string; days: (PlanDayInfo & { title: string; affirmation?: string; practice?: string; steps?: PlanStep[]; step?: string; write?: string })[] }
+export interface ManifestData { goal: ManifestGoal; wish: string; startDate: string; minutes: number; moment: 'morning' | 'night'; block?: ManifestBlock; note?: string; days: PlanDayInfo[] }
 export interface TarotData { topic: TarotTopic; question: string; cards: TarotCardInfo[] }
 export interface KundliFacts {
   timeKnown: boolean; birthLocal: string; place: string;

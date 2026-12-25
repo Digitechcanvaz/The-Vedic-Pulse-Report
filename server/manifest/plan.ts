@@ -17,7 +17,7 @@ const ICONS = ['sit', 'breathe', 'write', 'speak', 'imagine', 'tear', 'read', 'w
 export interface PlanStep { icon: string; min: number; text: string }
 export interface PlanAsk { name: string; goal: Goal; wish: string; block: Block; minutes: 5 | 10 | 20; moment: 'morning' | 'night'; startDate: string }
 /** Days 1–3 complete and the affirmations of days 4–9: exactly what the person saw for free. */
-export interface SealedPlan extends PlanAsk { language: Lang; free: PlanDay[]; half: { n: number; affirmation: string }[] }
+export interface SealedPlan extends PlanAsk { language: Lang; note?: string; free: PlanDay[]; half: { n: number; affirmation: string }[] }
 export type ManifestInput = { product: 'manifest'; person: { name: string }; plan: SealedPlan };
 
 const DAYS: string[] = [
@@ -114,16 +114,17 @@ const fast = (): string[] => { const m = env('GEMINI_TEASER_MODEL', 'gemini-3.5-
 
 const mockDay = (n: number): PlanDay => ({ n, affirmation: `Affirmation ${n}`, practice: 'Sample', steps: [{ icon: 'sit', min: 1, text: 'Sit somewhere quiet and put your phone on silent.' }, { icon: 'write', min: 6, text: 'Write this 3 times: "I give myself peace every day."' }, { icon: 'speak', min: 3, text: 'Read it aloud slowly, 3 times, with a hand on your heart.' }], step: `Small step ${n}`, write: `Question ${n}?` });
 
-export async function freeDays(lang: Lang, a: PlanAsk): Promise<{ care: true } | { free: PlanDay[]; half: { n: number; affirmation: string }[] }> {
+export async function freeDays(lang: Lang, a: PlanAsk): Promise<{ care: true } | { note: string; free: PlanDay[]; half: { n: number; affirmation: string }[] }> {
   if (soundsUnsafe(a.wish)) return { care: true };
   if (!env('GEMINI_API_KEY')) {
     if (IS_PROD) throw new Error('GEMINI_API_KEY missing');
-    return { free: [1, 2, 3].map(mockDay), half: [4, 5, 6, 7, 8, 9].map((n) => ({ n, affirmation: `Affirmation ${n}` })) };
+    return { note: `${a.name.split(/\s+/)[0]}, sample note about your wish.`, free: [1, 2, 3].map(mockDay), half: [4, 5, 6, 7, 8, 9].map((n) => ({ n, affirmation: `Affirmation ${n}` })) };
   }
   const user = `PERSON (JSON): ${JSON.stringify(about(a))}
 
-Return JSON {"care":boolean,"days":[...],"affirmations":[...]}.
+Return JSON {"care":boolean,"note":string,"days":[...],"affirmations":[...]}.
 - care: true ONLY if the wish suggests the person may be unsafe with someone (fear, violence, threats) or may be thinking of harming themselves or someone else. Ordinary heartbreak, sadness or stress is false. If true, return empty lists.
+- note: a short personal letter that opens the plan, 45-65 words, starting with the first name. Reflect the wish back in your own words so the person feels understood, name kindly what holds them back, and say in one sentence how these 21 days, with their minutes and time of day, will help with exactly that. No promise that the wish comes true, no flattery, nothing about days or sections being locked.
 - days: days 1, 2 and 3 with n, affirmation, steps, step, write.
 - affirmations: for days 4 to 9, only {"n","affirmation"}.
 
@@ -131,7 +132,7 @@ DAYS
 ${list(1, 9)}
 
 ${scriptRule(lang)}`;
-  const schema = { type: 'object', properties: { care: { type: 'boolean' }, days: { type: 'array', items: DAY_SCHEMA }, affirmations: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, affirmation: str }, required: ['n', 'affirmation'] } } }, required: ['care', 'days', 'affirmations'] };
+  const schema = { type: 'object', properties: { care: { type: 'boolean' }, note: str, days: { type: 'array', items: DAY_SCHEMA }, affirmations: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, affirmation: str }, required: ['n', 'affirmation'] } } }, required: ['care', 'note', 'days', 'affirmations'] };
   return (await ask(lang, user, schema, fast(), 20000, (j) => {
     if (j.care === true) return { care: true as const };
     const days = (j.days as PlanDay[] ?? []), aff = (j.affirmations as { n: number; affirmation: string }[] ?? []);
@@ -140,7 +141,9 @@ ${scriptRule(lang)}`;
     if (!free.every(ok) || half.some((h) => h.affirmation.length < 5)) throw new Error('incomplete');
     const f = (free as PlanDay[]).map((d) => dayOf(d, a.minutes));
     if (!rightScript(lang, [...f.map((d) => `${d.affirmation} ${d.practice} ${d.step}`), ...half.map((h) => h.affirmation)].join(' '))) throw new Error('wrong script');
-    return { free: f, half };
+    const note = clean(j.note);
+    if (note.length < 40 || !rightScript(lang, note.replace(a.name, ''))) throw new Error('note missing');
+    return { note, free: f, half };
   })).out;
 }
 

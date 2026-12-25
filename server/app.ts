@@ -221,7 +221,7 @@ export function createApp(): express.Express {
     res.set('Cache-Control', 'no-store');
     if ('care' in r) return res.json({ care: true });
     const plan: SealedPlan = { ...ask, language, ...r };
-    res.json({ language, wish: ask.wish, days: days.map((d) => ({ ...d, title: DAY_TITLES[language][d.n - 1], ...(r.free.find((f) => f.n === d.n) ?? r.half.find((h) => h.n === d.n) ?? {}) })), seal: sealJson(plan) });
+    res.json({ language, wish: ask.wish, note: r.note, startDate: ask.startDate, days: days.map((d) => ({ ...d, title: DAY_TITLES[language][d.n - 1], ...(r.free.find((f) => f.n === d.n) ?? r.half.find((h) => h.n === d.n) ?? {}) })), seal: sealJson(plan) });
   }));
 
   app.post('/api/orders', wrap(async (req, res) => {

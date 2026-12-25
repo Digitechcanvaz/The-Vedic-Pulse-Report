@@ -26,6 +26,8 @@ interface Props {
   /** 21-day plan only: ticked days, and the key that lets her tick more. */
   ticks?: number[];
   k?: string;
+  onPdf?: () => void;
+  pdfBusy?: boolean;
 }
 
 function MobileDataCards({
@@ -274,7 +276,7 @@ function PlanetAndCuspTables({
   );
 }
 
-export function ReportView({ order, report, config, isPdf = false, ticks, k }: Props) {
+export function ReportView({ order, report, config, isPdf = false, ticks, k, onPdf, pdfBusy }: Props) {
   const rLang = report.language || order.language || 'en';
   const t = (k: string, v?: Record<string, string | number>) => translateIn(rLang, k, v);
   const { ai, data } = report;
@@ -282,6 +284,7 @@ export function ReportView({ order, report, config, isPdf = false, ticks, k }: P
 
   return (
     <div className={isPdf ? 'vp-pdf-sheet space-y-6 text-[12pt] leading-relaxed p-2' : 'vp-report-screen space-y-6'}>
+      {order.product !== 'manifest' && (<>
       {/* 1. Cover */}
       <section
         className={`avoid-break rounded-2xl p-6 sm:p-8 space-y-4 ${
@@ -292,7 +295,7 @@ export function ReportView({ order, report, config, isPdf = false, ticks, k }: P
       >
         <div className="text-xs uppercase tracking-[0.2em] text-gold font-semibold">{config.brand}</div>
         <h1 className={`font-display text-3xl sm:text-4xl font-semibold leading-tight ${isPdf ? 'text-[#F4F1FF]' : 'text-cosmic-text'}`}>
-          {order.product === 'mind' && rLang !== 'en' ? pack(rLang)?.mindName ?? 'Partner Reading' : order.product === 'manifest' ? manifestCopy(rLang).title : order.productName}
+          {order.product === 'mind' && rLang !== 'en' ? pack(rLang)?.mindName ?? 'Partner Reading' : order.productName}
         </h1>
         <div className={`pt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm ${isPdf ? 'border-white/20' : 'border-cosmic-text/15'}`}>
           <div>
@@ -316,6 +319,7 @@ export function ReportView({ order, report, config, isPdf = false, ticks, k }: P
         <p className="text-ink leading-relaxed">{ai.summary}</p>
       </section>
 
+      </>)}
       {/* 3 & 4. Key facts + Product tables */}
       {order.product === 'varshphal' && (() => {
         const d = data as VarshphalData;
@@ -860,7 +864,7 @@ export function ReportView({ order, report, config, isPdf = false, ticks, k }: P
       )}
 
       {/* 5. AI Sections */}
-      {order.product === 'manifest' && <ManifestReport ai={ai} data={data as ManifestData} rLang={rLang} isPdf={isPdf} ticks={ticks} orderId={order.id} k={k} />}
+      {order.product === 'manifest' && <ManifestReport ai={ai} data={data as ManifestData} rLang={rLang} isPdf={isPdf} ticks={ticks} orderId={order.id} k={k} name={order.customerName.trim().split(/\s+/)[0]} onPdf={onPdf} pdfBusy={pdfBusy} />}
       {order.product !== 'manifest' && ai.sections.map((sec) => (
         <section key={sec.id} className="avoid-break rounded-2xl border border-night/10 bg-card p-5 sm:p-6 space-y-3">
           {order.product === 'tarot' && /^card[1-6]$/.test(sec.id) && (

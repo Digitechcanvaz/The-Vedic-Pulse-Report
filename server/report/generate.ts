@@ -187,7 +187,7 @@ export async function buildReportData(input: ReportInput): Promise<{ display: Re
     if (input.product === 'love') return await loveData(input);
     if (input.product === 'mind') return await mindData(input);
     if (input.product === 'tarot') return tarotData(input);
-    if (input.product === 'manifest') { const p = input.plan; return { display: { goal: p.goal, wish: p.wish, startDate: p.startDate, minutes: p.minutes, moment: p.moment, days: await calendar(p.startDate) }, ai: {} }; }
+    if (input.product === 'manifest') { const p = input.plan; return { display: { goal: p.goal, wish: p.wish, startDate: p.startDate, minutes: p.minutes, moment: p.moment, block: p.block, note: p.note ?? '', days: await calendar(p.startDate) }, ai: {} }; }
     return await muhuratData(input);
   } catch (e) {
     if (e instanceof InputError) throw e;

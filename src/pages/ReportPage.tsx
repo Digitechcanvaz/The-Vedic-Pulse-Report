@@ -24,8 +24,9 @@ import {
 import { downloadReportPdf } from '../lib/pdf';
 import { track } from '../lib/pixel';
 import { useConfig } from '../context/ConfigContext';
-import { pack, useI18n } from '../i18n';
-import { manifestCopy } from '../i18n/manifestCopy';
+import { pack, translateIn, useI18n } from '../i18n';
+import { fill as fillCopy, manifestCopy } from '../i18n/manifestCopy';
+import { PetalRing } from '../components/PetalRing';
 import type { Lang } from '../lib/api';
 import { ReportView } from '../components/ReportView';
 
@@ -204,13 +205,21 @@ export default function ReportPage() {
     const progressSteps = resp?.order.product === 'manifest' ? [mc.gen1, mc.gen2, mc.gen3] : resp?.order.product === 'tarot'
       ? pack(resp.order.language as Lang)?.tarotSteps ?? (resp.order.language === 'en' ? ['Opening your three closed cards', 'Reading all six cards together', 'Writing your answer (30–90 seconds)'] : ['Aapke 3 band cards khul rahe hain', 'Chhe cards ko ek saath padha ja raha hai', 'Aapka jawab likha ja raha hai (30–90 seconds)'])
       : [t('report.step1'), t('report.step2'), t('report.step3')];
+    if (resp?.order.product === 'manifest') return (
+      <div className="mnf-stage"><div className="mnf-dawn min-h-[80vh] flex flex-col items-center justify-center gap-7 px-5 text-center" role="status" aria-live="polite">
+        <PetalRing lit={21} rise className="w-52 h-auto mnf-breathe" />
+        <h1 className="font-display text-3xl font-semibold">{fillCopy(mc.forT, { n: resp.order.customerName.trim().split(/\s+/)[0] })}</h1>
+        <ol className="p-0 list-none space-y-2.5 text-left">{progressSteps.map((x, i) => <li key={x} className={`flex items-center gap-3 ${i <= animStep ? '' : 'opacity-50'}`}>{i < animStep ? <CheckCircle2 className="w-5 h-5 shrink-0 text-[#f7c391]" /> : i === animStep ? <Loader2 className="w-5 h-5 shrink-0 animate-spin text-[#f7c391]" /> : <span className="w-5 h-5 shrink-0 rounded-full border border-current" />}{x}</li>)}</ol>
+        <p className="text-sm mnf-soft max-w-[380px]">{translateIn(resp.order.language, 'report.generatingNote')}</p>
+      </div></div>
+    );
     return (
       <div className="max-w-lg mx-auto px-4 py-12">
         <div className="vp-glass-card rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-3">
             <Loader2 className="w-7 h-7 text-indigo animate-spin shrink-0" />
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-night">
-              {resp?.order.product === 'manifest' ? mc.title : resp?.order.productName ?? 'Preparing your report'}
+              {resp?.order.productName ?? 'Preparing your report'}
             </h1>
           </div>
 
@@ -367,10 +376,10 @@ export default function ReportPage() {
 
       {/* Main report content */}
       <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-6 space-y-8">
-        <ReportView order={resp.order} report={resp.report} config={config} ticks={resp.ticks} k={k} />
+        <ReportView order={resp.order} report={resp.report} config={config} ticks={resp.ticks} k={k} onPdf={() => void handleDownloadPdf()} pdfBusy={pdfBusy} />
 
         {/* Add-on card */}
-        <section className="vp-glass-card rounded-2xl border-gold/25 p-5 sm:p-6 space-y-3">
+        {resp.order.product !== 'manifest' && <section className="vp-glass-card rounded-2xl border-gold/25 p-5 sm:p-6 space-y-3">
           <div className="flex items-center gap-2 text-indigo font-semibold">
             <Sparkles className="w-4 h-4 text-gold" />
             <span>{t('report.addonTitle', { price: config.addonPrice })}</span>
@@ -390,7 +399,7 @@ export default function ReportPage() {
               </Link>
             ))}
           </div>
-        </section>
+        </section>}
 
         {/* Review form */}
         <section className="vp-glass-card rounded-2xl p-5 sm:p-6 space-y-4">

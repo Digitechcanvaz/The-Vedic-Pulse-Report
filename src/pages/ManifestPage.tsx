@@ -1,30 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { ChevronRight, Download, Loader2, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Briefcase, ChevronRight, Coins, Download, Gem, Heart, Leaf, Loader2, Lock, Moon, ShieldCheck, Sparkles, Sun, Sunrise, type LucideIcon } from 'lucide-react';
 import { api, ApiError, type ManifestBlock, type ManifestGoal, type ManifestPlan } from '../lib/api';
 import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { formatWallDate, useI18n } from '../i18n';
-import { fill, manifestCopy } from '../i18n/manifestCopy';
+import { fill, manifestCopy, type ManifestCopy } from '../i18n/manifestCopy';
 import { phrase } from '../i18n/astroTerms';
 import { TAROT_EXTRA } from '../i18n/tarotExtra';
 import { useConfig } from '../context/ConfigContext';
 import { Field, useFlag } from '../components/Field';
 import { DailyRoutine, DaySteps, JourneyPath } from '../components/PlanGraphics';
+import { PlanCover } from '../components/PlanCover';
 import { PetalRing } from '../components/PetalRing';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 import { Reviews } from '../components/Reviews';
 import { Sheet } from './MindPage';
 import { copyFor } from './TarotPage';
 
-type Stage = 'hero' | 'wish' | 'fit' | 'making' | 'plan' | 'care';
-interface Saved { stage: Stage; goal: ManifestGoal | null; wish: string; block: ManifestBlock; minutes: 5 | 10 | 20; moment: 'morning' | 'night'; start: 'today' | 'tomorrow'; name: string; plan: ManifestPlan | null; email: string; phone: string }
-const KEY = 'vp_manifest';
-const blank: Saved = { stage: 'hero', goal: null, wish: '', block: 'doubt', minutes: 10, moment: 'morning', start: 'today', name: '', plan: null, email: '', phone: '' };
-const GOALS: ManifestGoal[] = ['love', 'someone', 'marriage', 'career', 'money', 'confidence', 'peace'];
+type Stage = 'hero' | 'ask' | 'making' | 'plan' | 'care';
+interface Saved { stage: Stage; goal: ManifestGoal | null; wish: string; q: number; block: ManifestBlock | null; minutes: 5 | 10 | 20 | null; moment: 'morning' | 'night' | null; start: 'today' | 'tomorrow'; name: string; plan: ManifestPlan | null; email: string; phone: string }
+const KEY = 'vp_manifest3';
+const blank: Saved = { stage: 'hero', goal: null, wish: '', q: 0, block: null, minutes: null, moment: null, start: 'today', name: '', plan: null, email: '', phone: '' };
+const GOALS: [ManifestGoal, LucideIcon][] = [['love', Heart], ['someone', Sparkles], ['marriage', Gem], ['career', Briefcase], ['money', Coins], ['confidence', Sun], ['peace', Leaf]];
+const LAST = 5;
 const BLOCKS: ManifestBlock[] = ['doubt', 'fear', 'past', 'time'];
 const BOOT_KEY: string = (window.history.state as { key?: string } | null)?.key ?? 'default';
+
+/** Said plainly wherever she can pay: first the payment, then the journey on screen, then the PDF. */
+function PayOrder({ m, price }: { m: ManifestCopy; price: number }) {
+  return <ol className="mt-2 p-0 list-none space-y-2.5 text-left text-sm">{[fill(m.go1, { p: price }), m.go2, m.go3].map((t, i) => <li key={t} className="flex gap-3 items-center"><span className="w-7 h-7 shrink-0 rounded-full bg-[#f7c391] text-[#2a1230] font-bold inline-flex items-center justify-center">{i + 1}</span>{t}</li>)}</ol>;
+}
 
 export default function ManifestPage() {
   const { lang } = useI18n();
@@ -36,10 +43,10 @@ export default function ManifestPage() {
 
   const [s, setS] = useState<Saved>(() => {
     const v = store.get<(Saved & { at?: number }) | null>(KEY, null), early = tappedEarly();
-    if (!v?.at || Date.now() - v.at > 24 * 3600 * 1000) return early ? { ...blank, stage: 'wish' } : blank;
-    if (early) return { ...blank, ...v, stage: 'wish' };
+    if (!v?.at || Date.now() - v.at > 24 * 3600 * 1000) return early ? { ...blank, stage: 'ask' } : blank;
+    if (early) return { ...blank, ...v, stage: 'ask' };
     if (navKey !== BOOT_KEY && params.get('failed') !== '1') return { ...blank, ...v, stage: 'hero' };
-    return { ...blank, ...v, stage: v.plan && (v.stage === 'plan' || params.get('failed') === '1') ? 'plan' : v.stage === 'hero' || v.stage === 'plan' ? 'hero' : v.stage === 'fit' ? 'fit' : 'wish' };
+    return { ...blank, ...v, stage: v.plan && (v.stage === 'plan' || params.get('failed') === '1') ? 'plan' : v.stage === 'hero' || v.stage === 'plan' ? 'hero' : 'ask' };
   });
   const { flagged, flag, clearFlag } = useFlag();
   const patch = (p: Partial<Saved>): void => { clearFlag(); setS((o) => ({ ...o, ...p })); };
@@ -63,13 +70,20 @@ export default function ManifestPage() {
     return () => window.clearInterval(t);
   }, [s.stage]);
 
-  const toFit = (): void => {
-    if (!s.goal) return flag('goal', m.errGoal);
-    if (s.wish.trim().length < 8) return flag('wish', m.errWish);
-    go('fit');
+  const toQ = (q: number, p: Partial<Saved> = {}): void => { setErr(null); patch({ ...p, stage: 'ask', q }); window.scrollTo({ top: 0 }); };
+  // A tap is an answer: show it as chosen for a moment, then move on.
+  const choose = (p: Partial<Saved>): void => { patch(p); window.setTimeout(() => toQ(s.q + 1), 260); };
+  const next = (): void => {
+    if (s.q === 1 && s.wish.trim().length < 8) return flag('wish', m.errWish);
+    if (s.q === LAST) return void make();
+    toQ(s.q + 1);
   };
   const make = async (): Promise<void> => {
-    if (!s.goal) return go('wish');
+    if (!s.goal) return toQ(0);
+    if (s.wish.trim().length < 8) return toQ(1);
+    if (!s.block) return toQ(2);
+    if (!s.minutes) return toQ(3);
+    if (!s.moment) return toQ(4);
     if (s.name.trim().length < 2) return flag('name', c.errName);
     go('making');
     const t0 = Date.now();
@@ -81,7 +95,7 @@ export default function ManifestPage() {
       window.scrollTo({ top: 0 });
       trackLeadOnce('manifest');
     } catch (e) {
-      setS((o) => ({ ...o, stage: 'fit' }));
+      setS((o) => ({ ...o, stage: 'ask', q: LAST }));
       setErr(e instanceof ApiError ? e.message : c.err);
     }
   };
@@ -112,7 +126,6 @@ export default function ManifestPage() {
 
   const cta = 'mnf-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60';
   const input = 'mnf-input w-full min-h-[52px] px-4 rounded-2xl text-base focus:outline-none';
-  const chip = (on: boolean): string => `mnf-chip min-h-[50px] px-4 rounded-full text-base font-semibold cursor-pointer ${on ? 'is-on' : ''}`;
   const alert = err && <p role="alert" className="rounded-2xl bg-red-500/20 border border-red-300/40 p-3.5 text-sm text-red-50 font-medium">{err}</p>;
   const failed = params.get('failed') === '1' && <p role="alert" className="rounded-2xl mnf-panel p-4 text-sm">{m.failed}</p>;
 
@@ -123,7 +136,7 @@ export default function ManifestPage() {
           <PetalRing lit={21} rise label={lang === 'bn' ? '২১' : '21'} className="mx-auto w-[min(62vw,250px)] h-auto" />
           <h1 className="font-display font-semibold text-[2.3rem] leading-[1.08] sm:text-5xl mt-6 text-balance">{m.h1}</h1>
           <p className="mt-4 text-base sm:text-lg mnf-soft">{m.sub}</p>
-          <button type="button" onClick={() => go('wish')} className={`${cta} mt-6 max-w-sm`}>{m.cta}<ChevronRight className="w-5 h-5" /></button>
+          <button type="button" onClick={() => toQ(0)} className={`${cta} mt-6 max-w-sm`}>{m.cta}<ChevronRight className="w-5 h-5" /></button>
           <p className="mt-3 text-sm font-semibold">{m.note}</p>
           {s.plan && <button type="button" onClick={() => go('plan')} className="mt-3 min-h-[48px] px-5 rounded-full border border-current text-sm font-semibold cursor-pointer">{m.resume}</button>}
         </div>
@@ -147,7 +160,7 @@ export default function ManifestPage() {
           <ol className="mt-3 mnf-lines">
             {([[m.how1t, m.how1d], [m.how2t, m.how2d], [m.how3t, m.how3d]] as const).map(([t, d], i) => <li key={t} className="flex gap-4 py-4"><span className="font-display text-3xl mnf-accent leading-none w-6 shrink-0">{i + 1}</span><div><h3 className="font-bold">{t}</h3><p className="text-sm mnf-soft mt-0.5">{d}</p></div></li>)}
           </ol>
-          <button type="button" onClick={() => go('wish')} className={`${cta} mt-5`}>{m.cta}<ChevronRight className="w-5 h-5" /></button>
+          <button type="button" onClick={() => toQ(0)} className={`${cta} mt-5`}>{m.cta}<ChevronRight className="w-5 h-5" /></button>
         </section>
         <section>
           <h2 className="font-display text-3xl font-semibold">{m.faqT}</h2>
@@ -160,30 +173,40 @@ export default function ManifestPage() {
     </div>
   );
 
-  if (s.stage === 'wish') return (
-    <div className="mnf-stage"><div className="max-w-[520px] mx-auto px-5 py-7 space-y-6 min-h-[80vh]">
-      <h1 className="font-display text-3xl font-semibold">{m.wishT}</h1>
-      <Field name="goal" flagged={flagged}><div className="flex flex-wrap gap-2.5">
-        {GOALS.map((g) => <button key={g} type="button" aria-pressed={s.goal === g} onClick={() => patch({ goal: g })} className={chip(s.goal === g)}>{m[`g_${g}`]}</button>)}
-      </div></Field>
-      <Field name="wish" flagged={flagged}><label className="block space-y-1.5 font-semibold">{m.wishL}<textarea value={s.wish} rows={3} maxLength={200} onChange={(e) => patch({ wish: e.target.value })} placeholder={m.wishPh} className={`${input} py-3 resize-none font-normal`} /></label></Field>
-      <button type="button" onClick={toFit} className={cta}>{m.next}</button>
-    </div></div>
-  );
-
-  if (s.stage === 'fit') return (
-    <div className="mnf-stage"><div className="max-w-[520px] mx-auto px-5 py-7 space-y-6 min-h-[80vh]">
-      <h1 className="font-display text-3xl font-semibold">{m.fitT}</h1>
-      <Field name="name" flagged={flagged}><label className="block space-y-1.5 font-semibold">{c.name}<input value={s.name} maxLength={60} autoComplete="given-name" onChange={(e) => patch({ name: e.target.value })} className={`${input} font-normal`} /></label></Field>
-      <fieldset className="border-0 p-0"><legend className="font-semibold mb-2 p-0">{m.blockL}</legend><div className="flex flex-wrap gap-2.5">{BLOCKS.map((b) => <button key={b} type="button" aria-pressed={s.block === b} onClick={() => patch({ block: b })} className={chip(s.block === b)}>{m[`b_${b}`]}</button>)}</div></fieldset>
-      <fieldset className="border-0 p-0"><legend className="font-semibold mb-2 p-0">{m.minL}</legend><div className="flex flex-wrap gap-2.5">{([5, 10, 20] as const).map((n) => <button key={n} type="button" aria-pressed={s.minutes === n} onClick={() => patch({ minutes: n })} className={chip(s.minutes === n)}>{fill(m.min, { n })}</button>)}</div></fieldset>
-      <fieldset className="border-0 p-0"><legend className="font-semibold mb-2 p-0">{m.momentL}</legend><div className="flex flex-wrap gap-2.5">{(['morning', 'night'] as const).map((n) => <button key={n} type="button" aria-pressed={s.moment === n} onClick={() => patch({ moment: n })} className={chip(s.moment === n)}>{m[`m_${n}`]}</button>)}</div></fieldset>
-      <fieldset className="border-0 p-0"><legend className="font-semibold mb-2 p-0">{m.startL}</legend><div className="flex flex-wrap gap-2.5">{(['today', 'tomorrow'] as const).map((n) => <button key={n} type="button" aria-pressed={s.start === n} onClick={() => patch({ start: n })} className={chip(s.start === n)}>{m[n]}</button>)}</div></fieldset>
-      {alert}
-      <button type="button" onClick={() => void make()} className={cta}>{m.make}</button>
-      <button type="button" onClick={() => go('wish')} className="min-h-[44px] text-sm underline underline-offset-4 cursor-pointer">{m.back}</button>
-    </div></div>
-  );
+  if (s.stage === 'ask') {
+    const tile = (on: boolean): string => `mnf-tile min-h-[64px] w-full px-4 py-3 rounded-2xl text-left font-semibold flex items-center gap-3 cursor-pointer ${on ? 'is-on' : ''}`;
+    const titles = [m.wishT, m.wishL, m.blockL, m.minL, m.momentL, c.name];
+    return (
+      <div className="mnf-stage"><div className="max-w-[520px] mx-auto px-5 pt-4 pb-10 min-h-[86vh] flex flex-col">
+        <div className="flex items-center gap-3">
+          <button type="button" aria-label={m.back} onClick={() => (s.q === 0 ? go('hero') : toQ(s.q - 1))} className="w-11 h-11 -ml-2 inline-flex items-center justify-center cursor-pointer"><ArrowLeft className="w-5 h-5" /></button>
+          <div className="flex-1 flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={LAST + 1} aria-valuenow={s.q + 1}>{titles.map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= s.q ? 'bg-[#f7c391]' : 'bg-white/15'}`} />)}</div>
+          <span className="text-sm font-semibold mnf-soft w-9 text-right">{s.q + 1}/{LAST + 1}</span>
+        </div>
+        <div key={s.q} className="mnf-in pt-8 flex-1 flex flex-col gap-6">
+          <h1 className="font-display text-[2rem] leading-tight font-semibold text-balance">{titles[s.q]}</h1>
+          {s.q === 0 && <div className="grid grid-cols-2 gap-3">{GOALS.map(([g, Icon]) => <button key={g} type="button" aria-pressed={s.goal === g} onClick={() => choose({ goal: g })} className={tile(s.goal === g)}><Icon className="w-6 h-6 shrink-0" />{m[`g_${g}`]}</button>)}</div>}
+          {s.q === 1 && <>
+            <Field name="wish" flagged={flagged}><textarea aria-label={m.wishL} value={s.wish} rows={4} maxLength={200} onChange={(e) => patch({ wish: e.target.value })} placeholder={m.wishPh} className={`${input} py-3.5 text-lg resize-none`} /></Field>
+            {s.goal && !s.wish.trim() && <div><p className="text-sm mnf-soft mb-2">{m.useEx}</p><button type="button" onClick={() => patch({ wish: m[`ex_${s.goal as ManifestGoal}`] })} className="mnf-tile w-full px-4 py-3 rounded-2xl text-left cursor-pointer">“{m[`ex_${s.goal}`]}”</button></div>}
+          </>}
+          {s.q === 2 && <div className="space-y-3">{BLOCKS.map((b) => <button key={b} type="button" aria-pressed={s.block === b} onClick={() => choose({ block: b })} className={tile(s.block === b)}>{m[`b_${b}`]}</button>)}</div>}
+          {s.q === 3 && <div className="space-y-3">{([5, 10, 20] as const).map((n) => <button key={n} type="button" aria-pressed={s.minutes === n} onClick={() => choose({ minutes: n })} className={tile(s.minutes === n)}><span className="font-display text-3xl w-10 leading-none">{n}</span>{fill(m.min, { n })}</button>)}</div>}
+          {s.q === 4 && <>
+            <div className="grid grid-cols-2 gap-3">{([['morning', Sunrise], ['night', Moon]] as const).map(([n, Icon]) => <button key={n} type="button" aria-pressed={s.moment === n} onClick={() => patch({ moment: n })} className={tile(s.moment === n)}><Icon className="w-6 h-6 shrink-0" />{m[`m_${n}`]}</button>)}</div>
+            <h2 className="font-display text-2xl font-semibold -mb-2">{m.startL}</h2>
+            <div className="grid grid-cols-2 gap-3">{(['today', 'tomorrow'] as const).map((n) => <button key={n} type="button" aria-pressed={s.start === n} onClick={() => patch({ start: n })} className={tile(s.start === n)}>{m[n]}</button>)}</div>
+          </>}
+          {s.q === LAST && <>
+            <Field name="name" flagged={flagged}><input aria-label={c.name} value={s.name} maxLength={60} autoComplete="given-name" onChange={(e) => patch({ name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') next(); }} className={`${input} text-lg`} /></Field>
+            <div className="mnf-panel rounded-2xl p-4"><p className="text-sm font-bold mnf-accent">{m.yourWish}</p><p className="mt-1 [overflow-wrap:anywhere]">“{s.wish.trim()}”</p></div>
+          </>}
+          {alert}
+          {(s.q === 1 || s.q >= 4) && <button type="button" disabled={s.q === 4 && !s.moment} onClick={next} className={`${cta} mt-auto`}>{s.q === LAST ? m.make : m.next}</button>}
+        </div>
+      </div></div>
+    );
+  }
 
   if (s.stage === 'care') return (
     <div className="mnf-stage"><div className="max-w-[520px] mx-auto px-5 py-10 space-y-5 min-h-[80vh]">
@@ -191,13 +214,14 @@ export default function ManifestPage() {
       <p className="text-lg leading-relaxed">{c.careP}</p>
       <div className="space-y-3">{c.careLines.map(([num, label]) => <a key={num} href={`tel:${num}`} className="mnf-panel flex items-center justify-between gap-4 min-h-[60px] rounded-2xl px-4 py-3"><span>{label}</span><span className="text-2xl font-bold shrink-0">{num}</span></a>)}</div>
       <p className="text-sm mnf-soft">{c.careEnd}</p>
-      <button type="button" onClick={() => go('wish')} className="min-h-[48px] text-sm underline underline-offset-4 cursor-pointer">{m.back}</button>
+      <button type="button" onClick={() => toQ(1)} className="min-h-[48px] text-sm underline underline-offset-4 cursor-pointer">{m.back}</button>
     </div></div>
   );
 
   if (s.stage === 'making' || !s.plan) return (
     <div className="mnf-stage"><div className="min-h-[76vh] flex flex-col items-center justify-center gap-8 px-5 text-center" role="status" aria-live="polite">
       <PetalRing lit={21} rise className="w-52 h-auto mnf-breathe" />
+      {s.wish && <p className="mnf-aff max-w-[420px] [overflow-wrap:anywhere]">“{s.wish.trim()}”</p>}
       <p className="text-lg font-semibold">{[m.load1, m.load2, m.load3][line]}</p>
     </div></div>
   );
@@ -208,28 +232,24 @@ export default function ManifestPage() {
   const openPay = (): void => { setErr(null); setPayOpen(true); };
   return (
     <div className="mnf-stage">
-      <header className="mnf-dawn px-5 pt-7 pb-8 text-center">
-        <PetalRing lit={3} label="3/21" className="mx-auto w-40 h-auto" />
-        <h1 className="font-display text-3xl font-semibold mt-3">{fill(m.planT, { n: first })}</h1>
-        <p className="mt-2 mnf-soft [overflow-wrap:anywhere] max-w-[460px] mx-auto">“{p.wish}”</p>
-      </header>
+      <header className="mnf-dawn px-5 pt-7 pb-8"><div className="max-w-[480px] mx-auto mnf-in">
+        <PlanCover m={m} lang={pl} name={first} wish={p.wish} note={p.note} from={p.days[0].date} to={p.days[20].date} minutes={s.minutes ?? 10} moment={s.moment ?? 'morning'} lit={3} label="3/21" />
+      </div></header>
       <div className="max-w-[520px] mx-auto px-5 pt-6 pb-32 space-y-6">
         {failed}
         <section className="mnf-panel rounded-3xl p-5">
           <h2 className="font-display text-2xl font-semibold">{m.pathT}</h2>
           <p className="text-sm mnf-soft mb-2">{m.pathS}</p>
-          <JourneyPath m={m} state={(n) => (n <= 3 ? 'open' : n <= 9 ? 'half' : 'locked')} onDay={(n) => (n <= 9 ? document.getElementById(`day${n}`)?.scrollIntoView({ behavior: 'smooth' }) : openPay())} />
+          <JourneyPath m={m} state={(n) => (n <= 3 ? 'open' : n <= 9 ? 'half' : 'locked')} onDay={(n) => { if (n > 9) return openPay(); const el = document.getElementById(`day${n}`); if (el instanceof HTMLDetailsElement) el.open = true; el?.scrollIntoView({ behavior: 'smooth' }); }} />
           <button type="button" onClick={openPay} className="mnf-ghost mt-5 w-full min-h-[54px] px-4 py-2 rounded-full font-bold inline-flex items-center justify-center gap-2 cursor-pointer"><Download className="w-5 h-5 shrink-0" />{fill(m.pdfBtn, { p: price })}</button>
           <p className="mt-2 text-xs mnf-soft text-center">{m.pdfS}</p>
         </section>
         <section className="mnf-panel rounded-3xl p-5"><DailyRoutine m={m} /></section>
         {p.days.slice(0, 3).map((d) => (
-          <article key={d.n} id={`day${d.n}`} className="mnf-panel rounded-3xl p-5 scroll-mt-20">
-            <p className="text-sm mnf-accent font-semibold">{fill(m.dayN, { n: d.n })} · {m.openBadge}</p>
-            <h2 className="font-display text-2xl font-semibold mt-0.5">{d.title}</h2>
-            <p className="text-xs mnf-soft mt-1">{when(d)}</p>
-            <div className="mt-4"><DaySteps d={{ affirmation: d.affirmation ?? '', practice: d.practice ?? '', steps: d.steps, step: d.step ?? '', write: d.write ?? '' }} m={m} /></div>
-          </article>
+          <details key={d.n} id={`day${d.n}`} open={d.n === 1 || undefined} className="mnf-panel rounded-3xl scroll-mt-20 group">
+            <summary className="p-5 flex items-center gap-3 cursor-pointer list-none"><span className="flex-1 min-w-0"><span className="block text-sm mnf-accent font-semibold">{fill(m.dayN, { n: d.n })} · {m.openBadge}</span><span className="block font-display text-2xl font-semibold leading-tight mt-0.5">{d.title}</span><span className="block text-xs mnf-soft mt-1">{when(d)}</span></span><ChevronRight className="w-5 h-5 shrink-0 mnf-accent transition-transform group-open:rotate-90" /></summary>
+            <div className="px-5 pb-5"><DaySteps d={{ affirmation: d.affirmation ?? '', practice: d.practice ?? '', steps: d.steps, step: d.step ?? '', write: d.write ?? '' }} m={m} /></div>
+          </details>
         ))}
 
         <section className="mnf-offer rounded-3xl p-5 text-center">
@@ -237,8 +257,9 @@ export default function ManifestPage() {
           <p className="mt-1.5 text-sm">{m.lockS}</p>
           <h3 className="mt-5 font-bold text-left">{fill(m.getT, { p: price })}</h3>
           <ul className="mt-2 space-y-1.5 text-left text-sm">{[m.get1, m.get2, m.get3, m.get4, m.get5].map((g) => <li key={g} className="flex gap-2"><span aria-hidden className="mnf-accent">✦</span>{g}</li>)}</ul>
+          <h3 className="mt-5 font-bold text-left">{m.howGoT}</h3>
+          <PayOrder m={m} price={price} />
           <button type="button" onClick={openPay} className={`${cta} mt-5`}>{fill(m.unlock, { p: price })}</button>
-          <button type="button" onClick={openPay} className="mnf-ghost mt-3 w-full min-h-[54px] px-4 py-2 rounded-full font-bold inline-flex items-center justify-center gap-2 cursor-pointer"><Download className="w-5 h-5 shrink-0" />{fill(m.pdfBtn, { p: price })}</button>
           <p className="mt-2 text-xs mnf-soft">{c.once}</p>
           <p className="mt-1 text-xs mnf-soft flex items-center justify-center gap-1.5"><ShieldCheck className="w-4 h-4 shrink-0" />{m.safe}</p>
         </section>
@@ -259,7 +280,7 @@ export default function ManifestPage() {
           ))}
         </ol>
         <Reviews product="manifest" />
-        <button type="button" onClick={() => { patch({ plan: null, wish: '', goal: null }); go('wish'); }} className="w-full min-h-[48px] rounded-full border border-current text-sm font-semibold cursor-pointer">{m.again}</button>
+        <button type="button" onClick={() => { toQ(0, { plan: null, wish: '', goal: null }); }} className="w-full min-h-[48px] rounded-full border border-current text-sm font-semibold cursor-pointer">{m.again}</button>
         <p className="text-sm text-center"><Link to="/tarot" className="underline underline-offset-4 min-h-[44px] inline-flex items-center">{m.nextTarot}</Link></p>
         <p className="text-xs mnf-soft text-center">{m.disc}</p>
       </div>
@@ -267,7 +288,8 @@ export default function ManifestPage() {
       {!payOpen && <div className="mnf-bar fixed bottom-0 inset-x-0 z-40 px-4 pt-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}><button type="button" onClick={openPay} className={`${cta} max-w-[520px] mx-auto flex`}><Lock className="w-5 h-5 shrink-0" />{fill(m.unlock, { p: price })}</button></div>}
 
       {payOpen && (
-        <Sheet title={m.payT} sub={m.get5} onClose={() => { if (!busy) setPayOpen(false); }}>
+        <Sheet title={m.payT} onClose={() => { if (!busy) setPayOpen(false); }}>
+          <PayOrder m={m} price={price} />
           <Field name="email" flagged={flagged}><input aria-label={c.email} type="email" inputMode="email" autoComplete="email" value={s.email} onChange={(e) => patch({ email: e.target.value })} placeholder={c.email} className={input} /></Field>
           <Field name="phone" flagged={flagged}><input aria-label={c.phone} type="tel" inputMode="numeric" autoComplete="tel-national" value={s.phone} onChange={(e) => patch({ phone: e.target.value })} placeholder={c.phone} className={input} /></Field>
           <div>

@@ -1,15 +1,15 @@
 // The paid 21-day plan: today's day is open, every day can be ticked off, and the ticks are kept with the order so any phone shows them.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Download, Loader2 } from 'lucide-react';
 import { api, type AiReport, type Lang, type ManifestData } from '../lib/api';
 import { formatWallDate, useI18n } from '../i18n';
 import { fill, manifestCopy } from '../i18n/manifestCopy';
 import { phrase } from '../i18n/astroTerms';
-import { PetalRing } from './PetalRing';
+import { PlanCover } from './PlanCover';
 import { DailyRoutine, DaySteps, JourneyPath } from './PlanGraphics';
 
-export function ManifestReport({ ai, data, rLang, isPdf, ticks: saved = [], orderId, k }: { ai: AiReport; data: ManifestData; rLang: Lang; isPdf: boolean; ticks?: number[]; orderId: string; k?: string }) {
+export function ManifestReport({ ai, data, rLang, isPdf, ticks: saved = [], orderId, k, name, onPdf, pdfBusy = false }: { ai: AiReport; data: ManifestData; rLang: Lang; isPdf: boolean; ticks?: number[]; orderId: string; k?: string; name: string; onPdf?: () => void; pdfBusy?: boolean }) {
   useI18n(); // re-draw when the report language finishes loading
   const m = manifestCopy(rLang);
   const [ticks, setTicks] = useState<number[]>(saved);
@@ -29,19 +29,19 @@ export function ManifestReport({ ai, data, rLang, isPdf, ticks: saved = [], orde
 
   return (
     <>
-      {!isPdf && (
-        <section className={`${box} p-5 text-center`}>
-          <PetalRing lit={ticks} label={String(ticks.length)} className="mx-auto w-44 h-auto" />
-          <p className="font-semibold text-night" aria-live="polite">{ticks.length >= 21 ? m.doneT : fill(m.progress, { n: ticks.length })}</p>
-          {ticks.length >= 21 && <p className="text-sm text-muted mt-1">{m.doneS}</p>}
-        </section>
-      )}
+      <section className={isPdf ? 'avoid-break page-break-after p-6 text-night' : 'mnf-dawn mnf-in rounded-3xl px-5 py-8'}>
+        <PlanCover m={m} lang={rLang} name={name} wish={data.wish} note={data.note || ai.summary} from={data.days[0].date} to={data.days[20].date} minutes={data.minutes} moment={data.moment} lit={isPdf || !ticks.length ? 21 : ticks} label={isPdf || !ticks.length ? '21' : `${ticks.length}/21`} title={isPdf ? undefined : ticks.length >= 21 ? m.doneT : fill(m.openT, { n: name })} />
+        {!isPdf && onPdf && <button type="button" disabled={pdfBusy} onClick={onPdf} className="mnf-cta mt-6 w-full min-h-[56px] rounded-full px-6 text-lg font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60">{pdfBusy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}{pdfBusy ? m.pdfWait : m.pdfGet}</button>}
+        {!isPdf && <p className="mt-3 text-center font-semibold" aria-live="polite">{ticks.length >= 21 ? m.doneS : ticks.length ? fill(m.progress, { n: ticks.length }) : nowN ? fill(m.todayN, { n: nowN }) : ''}</p>}
+      </section>
+      {data.note && ai.summary && <p className={`avoid-break ${box} p-5 leading-relaxed text-ink`}>{ai.summary}</p>}
       <section className={`avoid-break ${box} p-5 text-night`}>
         <h2 className="font-display text-2xl font-semibold">{m.pathT}</h2>
         {!isPdf && <p className="text-sm text-muted mb-2">{m.pathS}</p>}
         <JourneyPath m={m} today={isPdf ? undefined : nowN || undefined} state={(n) => (!isPdf && ticks.includes(n) ? 'done' : 'open')} onDay={isPdf ? undefined : (n) => { const el = document.getElementById(`day${n}`) as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth' }); } }} />
       </section>
       <section className={`avoid-break ${box} p-5 text-night`}><DailyRoutine m={m} /></section>
+      {!isPdf && <h2 className="font-display text-3xl font-semibold">{m.allT}</h2>}
       {ai.sections.map((sec) => {
         const n = Number(sec.id.slice(3)), d = data.days[n - 1], done = ticks.includes(n), [aff, step, write] = sec.keyPoints;
         const head = (

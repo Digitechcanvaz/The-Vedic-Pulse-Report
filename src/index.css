@@ -1038,3 +1038,15 @@ main textarea:focus {
 .pl-steps li:not(:last-child)::before { content: ''; position: absolute; left: 22px; top: 46px; bottom: 0; width: 2px; background: var(--pl-line); }
 .pl-rule { border-bottom: 1px solid var(--pl-line); }
 .mnf-ghost { border: 1.5px solid #f7c391; color: #fdf3e7; background: rgba(247,195,145,.08); }
+.mnf-tile { background: #271c48; border: 1.5px solid rgba(247,195,145,.28); color: #fdf3e7; transition: background .18s, border-color .18s, transform .12s; }
+.mnf-tile:active { transform: scale(.98); }
+.mnf-tile.is-on { background: #f7c391; border-color: #f7c391; color: #2a1230; }
+.mnf-in { animation: mnf-in .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes mnf-in { from { opacity: 0; transform: translateY(14px); } }
+.vp-report-screen .mnf-dawn { color: #fdf3e7; }
+.pl-tag { border: 1px solid var(--pl-line); border-radius: 999px; padding: 6px 13px; }
+.pl-note { background: var(--pl-soft); border-radius: 22px; padding: 18px; }
+.vp-pdf-sheet .mnf-petal.is-lit { fill: #d98a4e; }
+.vp-pdf-sheet .mnf-petal { fill: #f0e2d2; }
+.vp-pdf-sheet .mnf-num { fill: #6b2f10; }
+@media (prefers-reduced-motion: reduce) { .mnf-in { animation: none; } }
