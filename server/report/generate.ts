@@ -6,6 +6,7 @@ import { ashtakoot, ashtakootNeutral, manglik, type AshtakootResult } from '../a
 import { yearAhead } from '../astro/year.js';
 import { findMuhurats, type MuhuratEvent } from '../astro/muhurat.js';
 import { placeById } from '../astro/places.js';
+import { partnerProfile } from './partnerProfile.js';
 import { DECK, TAROT_TOPICS, positionTitle, publicCard, type TarotTopic } from '../tarot/deck.js';
 import { REPORT_SCHEMA, SECTION_PLAN, mindTitle, systemInstruction, userPrompt, type AiReport } from './prompts.js';
 
@@ -127,7 +128,7 @@ async function mindData(input: Extract<ReportInput, { product: 'mind' }>): Promi
     ? `in a relationship for ${input.duration?.years ?? 0} years, ${input.duration?.months ?? 0} months, ${input.duration?.days ?? 0} days`
     : input.crush ? 'single, with a crush on someone' : 'single, not currently attached to anyone';
   const noOne = input.status === 'single' && !input.crush && input.question !== 'will_unite';
-  const ai = { name: firstName(input.person.name), gender: input.person.gender, partnerPronoun: noOne ? 'none' : input.about ?? 'they', situation, question: QUESTION_TEXT[input.question], chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
+  const ai = { name: firstName(input.person.name), gender: input.person.gender, partnerPronoun: noOne ? 'none' : input.about ?? 'they', situation, question: QUESTION_TEXT[input.question], partnerProfile: partnerProfile(me), chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
   return { display: { chart: chartSummary(me), kundli: kundliFacts(me), favourablePeriods: fav }, ai };
 }
 

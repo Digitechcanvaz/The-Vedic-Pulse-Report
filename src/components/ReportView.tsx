@@ -866,7 +866,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
               .map((p) => p.trim())
               .filter(Boolean)
               .map((para, i) => (
-                <p key={i}>{para}</p>
+                <p key={i} className={para.startsWith('✦') ? 'text-sm text-gold-light' : undefined}>{para}</p>
               ))}
           </div>
           {sec.keyPoints && sec.keyPoints.length > 0 && (

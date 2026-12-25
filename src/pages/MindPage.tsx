@@ -36,7 +36,7 @@ const COPY = {
     cta: 'Abhi jaaniye', ctaNote: '2 minute · bilkul private · turant result',
     trust: ['Use kabhi pata nahi chalega. Hum kisi se contact nahi karte', 'Sirf aapki janm details chahiye', 'Na dar, na mehenge upay'],
     howT: 'Kaise kaam karta hai', how: [['Apni janm details daalein', 'Sirf aapki date, time aur jagah. Uski koi detail nahi chahiye.'], ['2 chhote sawaal', 'Rishte ki sthiti aur aapka sabse bada sawaal.'], ['Apna reading dekhein', 'Pehla hissa turant free. Poori reading ek chhote payment ke baad.']],
-    seeT: 'Reading mein kya milta hai', see: ['Aapke chart mein rishte ke chhupe signal', 'Jab aap saath nahi hoti, woh kya sochta hai', 'Uske dil ka sapna, aur beech ki rukawat', 'Aapke sawaal ka seedha jawab', 'Kab milega saaf signal — exact dates', 'Aap abhi kya kar sakte hain — 5 steps'],
+    seeT: 'Reading mein kya milta hai', see: ['Woh kaisa insaan hai, aapki kundli ke hisaab se', 'Aap dono ke beech abhi kya chal raha hai', 'Jab aap saath nahi hoti, woh kya sochta hai', 'Uske dil ka sapna, aur beech ki rukawat', 'Aapke sawaal ka jawab', 'Aap dono ke beech aage kya ho sakta hai, tareekhon ke saath', 'Aap abhi kya kar sakte hain — 5 steps'],
     faqT: 'Aksar poochhe jaane wale sawaal', faq: [
       ['Kya yeh sach mein uska dimaag padh leta hai?', 'Nahi — koi bhi nahi padh sakta. Yeh aapki birth details ke KP chart ka reading hai: aapke chart ke love houses aur dasha batate hain ki rishta kaisa mehsoos hota hai aur kis taraf ja sakta hai. Yeh guidance aur reflection ke liye hai, guarantee nahi.'],
       ['Free mein kya milta hai?', 'Aapke chart ke hisaab se personalised pehla hissa (~30%) free hai. Baaki hissa ek baar ke payment ke baad khulta hai. Price aapko payment se pehle saaf dikhega.'],
@@ -77,7 +77,7 @@ const COPY = {
     cta: 'Reveal it now', ctaNote: '2 minutes · completely private · instant result',
     trust: ['He will never know. We contact no one', 'Only your birth details are needed', 'No fear, no expensive remedies'],
     howT: 'How it works', how: [['Enter your birth details', 'Only your date, time and place. Nothing about him.'], ['Two quick questions', 'Your relationship status and your biggest question.'], ['See your reading', 'The first part is free. The full reading opens after a small payment.']],
-    seeT: 'What your reading includes', see: ['Hidden signals about love in your chart', 'What he may think about you when you are apart', 'The dream he may carry, and what holds you back', 'A direct answer to your question', 'When the signal gets clearer — exact dates', 'What you can do now — 5 steps'],
+    seeT: 'What your reading includes', see: ['What he is like, from your chart', 'What is going on between you two', 'What he may think about you when you are apart', 'The dream he may carry, and what holds you back', 'An answer to your question', 'What may happen between you two next, with dates', 'What you can do now — 5 steps'],
     faqT: 'Frequently asked questions', faq: [
       ['Can this really read his mind?', 'No — nobody can. This is an astrological reading of your own birth chart: its love houses and running periods describe how the connection tends to feel and where it may head. It is guidance for reflection, not a guarantee.'],
       ['What do I get for free?', 'A personalised first part (about 30%) is free. The rest unlocks after a one-time payment. You see the price before you pay.'],
@@ -452,7 +452,7 @@ export default function MindPage() {
             <article key={i} className="rounded-3xl border border-pink-300/25 bg-gradient-to-b from-pink-500/10 to-space-800/70 p-5 space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wide text-pink-200">{c.t_free}</div>
               <h2 className="font-display text-2xl font-semibold">{s.title}</h2>
-              {s.body.split(/\n\s*\n/).map((p, j) => (<p key={j} className="text-cosmic-text/90 leading-relaxed">{p}</p>))}
+              {s.body.split(/\n\s*\n/).map((p, j) => (<p key={j} className={p.startsWith('✦') ? 'text-sm text-gold-light/90 pt-1' : 'text-[1.05rem] text-cosmic-text/95 leading-relaxed'}>{p}</p>))}
             </article>
           ))}
 

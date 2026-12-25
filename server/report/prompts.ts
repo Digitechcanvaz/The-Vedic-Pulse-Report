@@ -28,14 +28,14 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
     { id: 'growing_together', title: 'Growing together', guide: 'keyPoints: 6 practical tips tailored to their Moon signs and koota results.' },
   ],
   mind: [
-    { id: 'first_glimpse', title: 'What your chart whispers about them', guide: 'VISIBLE FREE PART. 110-140 words. Open with the most striking real fact from the data (e.g. the 7th/5th cusp sub lord and what it signifies, or Venus/Moon placement), then explain in warm plain words what it indicates about how love and attachment work in this person\'s life. End with a complete sentence, in the report language, that leaves the reader curious about what the next sections cover. Use only facts from the data.' },
-    { id: 'hidden_signal', title: 'A hidden signal in your love houses', guide: 'VISIBLE FREE PART. 90-120 words. Pick a DIFFERENT real chart fact (current Mahadasha/Antardasha lord and the houses it signifies, or the 11th cusp sub lord) and explain what it suggests about the emotional exchange between the person and the one in their heart. End with one genuine open question, in the report language, that the later sections answer.' },
-    { id: 'what_they_think', title: 'What they think about you when you are apart', guide: 'Using the 5th, 7th and 11th cusp sub lords and Venus/Moon, describe in warm, specific language the kind of feelings and thoughts the chart indicates the other person may carry toward the person: attraction, comfort, hesitation, admiration. Always as indications and tendencies, never as certainty. 2-3 paragraphs.' },
-    { id: 'what_they_dream', title: 'The dream they may carry about you', guide: 'What the chart indicates the other person may hope for with this person (closeness, security, commitment, freedom) based on 7th cusp sub lord significations, Venus and Moon. Hopeful, romantic, tasteful. 2 paragraphs.' },
-    { id: 'what_holds_back', title: 'What is holding the two of you back', guide: 'Calm and factual: which houses in the period lords or cusp sub lords show delay, shyness, timing or independence (1, 6, 10, 12) and how it may feel from the outside. No doom, no blame. End with how it can ease.' },
-    { id: 'your_question', title: 'Your question, answered', guide: 'Answer the specific question the person asked (given in the data as "question") honestly from the chart indications. Be clear about what the chart supports and where it only indicates a possibility. Never promise marriage, never state a fixed outcome. 2 paragraphs.' },
-    { id: 'timing', title: 'When your connection gets a clearer signal', guide: 'Use ONLY the listed favourable periods with their exact dates and what each is good for (honest conversation, meeting, commitment talk). If none are listed, say the chart suggests patience and describe the current period gently.' },
-    { id: 'what_to_do', title: 'What you can do now', guide: 'keyPoints: exactly 5 specific, kind, practical steps tailored to the situation (relationship / single with a crush / single) and the chart: communication, timing, self-care, clarity. No paid remedies.' },
+    { id: 'first_glimpse', title: 'What your chart says they are like', guide: 'VISIBLE FREE PART. 90-120 words, 2 short paragraphs plus the chart line. Describe the partner as a person, from partnerProfile: nature, how love is shown, what happens when upset. Give 2 small everyday scenes she can recognise (a late reply, a call, a small act of care). Start with "Your chart describes ..." and then describe him in simple direct sentences.' },
+    { id: 'hidden_signal', title: 'What is going on between you two', guide: 'VISIBLE FREE PART. 80-110 words, 2 short paragraphs plus the chart line. The mood between the two of them NOW: use currentPhaseBetweenThem, what she needs (whatSheNeedsInLove) against how the partner shows love, and how long they have been together if given. Name the one place where they misread each other. End with one open question about the partner that the later sections answer.' },
+    { id: 'what_they_think', title: 'What they may think about you when you are apart', guide: '130-170 words. What about HER the partner is likely to notice, miss and admire, and what the partner finds hard to say out loud. Build it from partnerProfile. Include one line in the form of what the partner might want to say but does not, introduced as "If he could say it, it might sound like..." (with the right pronoun).' },
+    { id: 'what_they_dream', title: 'The dream they may carry about you', guide: '100-140 words. The kind of life or closeness this partner type hopes for, painted as one or two concrete scenes with her in them. Romantic and tasteful.' },
+    { id: 'what_holds_back', title: 'Where it gets stuck between you two', guide: '120-160 words. The repeating pattern: when she does X, the partner tends to do Y, and how each feels inside. No blame on either side. End with what breaks the pattern.' },
+    { id: 'your_question', title: 'Your question, answered', guide: '120-160 words. Begin with one clear sentence that answers which way the chart leans on her exact question. Then the reasons in everyday words, and what would make it stronger or weaker. Never a guarantee.' },
+    { id: 'timing', title: 'What may happen between you two next', guide: '140-190 words. A short story of the coming months in order, using ONLY the exact dates in favourablePeriods (take the next 2 or 3). For each: the dates, what may open up between them (a real talk, meeting more, a decision, coming closer) and how she may notice it. If none are listed, describe the current phase and say the chart shows no special window.' },
+    { id: 'what_to_do', title: 'What you can do now', guide: 'body: 1-2 sentences. keyPoints: exactly 5 specific things for her with THIS kind of partner, including one sentence she could actually text or say (in quotes), one thing to stop doing, and one thing that is only for herself.' },
   ],
   tarot: [
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `card${n}`, title: `Card ${n}`, guide: n <= 3 ? `Card ${n} of the data. The person has already read this one: write one short sentence only.` : `Card ${n} of the data. 110-150 words, 2 paragraphs. Interpret this card in its position for this topic and question, building on the earlier cards. ${n === 6 ? 'This position answers the question: be direct about which way the card leans and what that depends on, without promising an outcome.' : 'Be concrete and personal.'}` })),
@@ -54,34 +54,34 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
 /** Fixed titles for the 'mind' reading, so the free part, the locked list and the paid report always match the reader's language. */
 const MIND_TITLES: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
   hn: {
-    first_glimpse: 'Aapka chart unke baare mein kya kehta hai', hidden_signal: 'Aapke love houses ka chhupa signal',
+    first_glimpse: 'Woh kaisa insaan hai, aapki kundli ke hisaab se', hidden_signal: 'Aap dono ke beech abhi kya chal raha hai',
     what_they_think: 'Jab aap saath nahi hote, woh kya sochte hain', what_they_dream: 'Aapko lekar unka sapna',
-    what_holds_back: 'Aap dono ko kya rok raha hai', your_question: 'Aapke sawaal ka jawab',
-    timing: 'Kab milega saaf signal', what_to_do: 'Ab aap kya kar sakte hain',
+    what_holds_back: 'Aap dono ke beech baat kahan atakti hai', your_question: 'Aapke sawaal ka jawab',
+    timing: 'Aap dono ke beech aage kya ho sakta hai', what_to_do: 'Ab aap kya kar sakte hain',
   },
   hi: {
-    first_glimpse: 'आपकी कुंडली उनके बारे में क्या कहती है', hidden_signal: 'आपके प्रेम भावों का छुपा संकेत',
+    first_glimpse: 'वह कैसा इंसान है, आपकी कुंडली के हिसाब से', hidden_signal: 'आप दोनों के बीच अभी क्या चल रहा है',
     what_they_think: 'जब आप साथ नहीं होते, वे क्या सोचते हैं', what_they_dream: 'आपको लेकर उनका सपना',
-    what_holds_back: 'आप दोनों को क्या रोक रहा है', your_question: 'आपके सवाल का जवाब',
-    timing: 'कब मिलेगा साफ़ संकेत', what_to_do: 'अब आप क्या कर सकते हैं',
+    what_holds_back: 'आप दोनों के बीच बात कहाँ अटकती है', your_question: 'आपके सवाल का जवाब',
+    timing: 'आप दोनों के बीच आगे क्या हो सकता है', what_to_do: 'अब आप क्या कर सकते हैं',
   },
   bn: {
-    first_glimpse: 'আপনার কুণ্ডলী তাঁর সম্পর্কে কী বলে', hidden_signal: 'আপনার প্রেমের ভাবের লুকোনো সংকেত',
+    first_glimpse: 'সে কেমন মানুষ, আপনার কুণ্ডলী অনুযায়ী', hidden_signal: 'আপনাদের দুজনের মধ্যে এখন কী চলছে',
     what_they_think: 'আপনি পাশে না থাকলে তিনি কী ভাবেন', what_they_dream: 'আপনাকে নিয়ে তাঁর স্বপ্ন',
-    what_holds_back: 'আপনাদের দুজনকে কী আটকে রাখছে', your_question: 'আপনার প্রশ্নের উত্তর',
-    timing: 'কবে মিলবে স্পষ্ট সংকেত', what_to_do: 'এখন আপনি কী করতে পারেন',
+    what_holds_back: 'আপনাদের মধ্যে কথা কোথায় আটকে যায়', your_question: 'আপনার প্রশ্নের উত্তর',
+    timing: 'আপনাদের দুজনের মধ্যে সামনে কী হতে পারে', what_to_do: 'এখন আপনি কী করতে পারেন',
   },
 };
 const HE_TITLES: Record<string, string> = {
-  first_glimpse: 'What your chart whispers about him', what_they_think: 'What he may think about you when you are apart',
+  first_glimpse: 'What your chart says he is like', what_they_think: 'What he may think about you when you are apart',
   what_they_dream: 'The dream he may carry about you',
 };
 /** For someone with no partner or crush right now: the reading is about the love ahead, not about a person who already exists. */
 const NO_ONE_TITLES: Record<Lang, Record<string, string>> = {
-  en: { first_glimpse: 'What your chart whispers about your love life', what_they_think: 'The kind of love your chart points to', what_they_dream: 'What the right person may love in you', what_holds_back: 'What may be slowing love down', timing: 'When love gets a clearer signal' },
-  hn: { first_glimpse: 'Aapka chart aapki love life ke baare mein kya kehta hai', what_they_think: 'Aapki kundli kaise pyaar ki taraf ishara karti hai', what_they_dream: 'Sahi insaan aap mein kya pasand karega', what_holds_back: 'Pyaar aane mein kya der kar raha hai', timing: 'Pyaar ka saaf signal kab milega' },
-  hi: { first_glimpse: 'आपकी कुंडली आपके प्रेम जीवन के बारे में क्या कहती है', what_they_think: 'आपकी कुंडली कैसे प्यार की ओर इशारा करती है', what_they_dream: 'सही इंसान आप में क्या पसंद करेगा', what_holds_back: 'प्यार आने में क्या देर कर रहा है', timing: 'प्यार का साफ़ संकेत कब मिलेगा' },
-  bn: { first_glimpse: 'আপনার কুণ্ডলী আপনার প্রেমজীবন সম্পর্কে কী বলে', what_they_think: 'আপনার কুণ্ডলী কেমন ভালোবাসার ইঙ্গিত দেয়', what_they_dream: 'সঠিক মানুষটি আপনার কী ভালোবাসবেন', what_holds_back: 'ভালোবাসা আসতে কী দেরি করাচ্ছে', timing: 'ভালোবাসার স্পষ্ট সংকেত কবে মিলবে' },
+  en: { first_glimpse: 'The kind of person your chart points to', hidden_signal: 'What is changing in your love life now', what_they_think: 'What love with this person may feel like', what_they_dream: 'What the right person may love in you', what_holds_back: 'What may be slowing love down', timing: 'What may happen in your love life next' },
+  hn: { first_glimpse: 'Aapki kundli kaise insaan ki taraf ishara karti hai', hidden_signal: 'Aapki love life mein abhi kya badal raha hai', what_they_think: 'Uske saath pyaar kaisa ho sakta hai', what_they_dream: 'Sahi insaan aap mein kya pasand karega', what_holds_back: 'Pyaar aane mein kya der kar raha hai', timing: 'Aapki love life mein aage kya ho sakta hai' },
+  hi: { first_glimpse: 'आपकी कुंडली कैसे इंसान की ओर इशारा करती है', hidden_signal: 'आपके प्रेम जीवन में अभी क्या बदल रहा है', what_they_think: 'उसके साथ प्यार कैसा हो सकता है', what_they_dream: 'सही इंसान आप में क्या पसंद करेगा', what_holds_back: 'प्यार आने में क्या देर कर रहा है', timing: 'प्यार का साफ़ संकेत कब मिलेगा' },
+  bn: { first_glimpse: 'আপনার কুণ্ডলী কেমন মানুষের ইঙ্গিত দেয়', hidden_signal: 'আপনার প্রেমজীবনে এখন কী বদলাচ্ছে', what_they_think: 'তার সঙ্গে ভালোবাসা কেমন হতে পারে', what_they_dream: 'সঠিক মানুষটি আপনার কী ভালোবাসবেন', what_holds_back: 'ভালোবাসা আসতে কী দেরি করাচ্ছে', timing: 'ভালোবাসার স্পষ্ট সংকেত কবে মিলবে' },
 };
 export function mindTitle(lang: Lang, id: string, partner?: unknown): string {
   if (partner === 'none' && NO_ONE_TITLES[lang][id]) return NO_ONE_TITLES[lang][id];
@@ -128,8 +128,15 @@ RELATIONSHIP-INSIGHT RULES (this product only)
 - Refer to the other person as "your partner", "the person in your heart" or "your crush" according to the situation in the data. Use the pronoun in "partnerPronoun" (he, she or they; "none" means there is nobody at the moment).
 - Most readers are women. If "gender" is female, use feminine verb forms for her in Hindi, Hinglish and Bengali-influenced text ("aap sochti hain", "aap chahti hain"); if it is "other", use neutral wording.
 - Tone: a wise, caring elder sister who respects her. Honour her feelings and her worth first. Never hint that she should change her looks, chase anyone, wait forever, or put up with disrespect. Remind her gently, once, that clear words and steady actions tell more than any chart.
-- If the situation is "single, not currently attached to anyone", there is no existing partner: write about the kind of love and person her chart points to and how she may recognise it, never as if someone specific is already thinking of her. For "what_they_think" describe the kind of love and partner the chart points to, and for "what_they_dream" the qualities in her that the right person is likely to value.
-- Make the free-visible sections genuinely insightful and built from real chart facts, with a natural pull to read on, but never invent chart facts or use fear to sell.
+- If the situation is "single, not currently attached to anyone", there is no existing partner: write about the kind of love and person her chart points to and how she may recognise it, never as if someone specific is already thinking of her. Use partnerProfile as the kind of person likely to suit her and enter her life. For "what_they_think" describe what love with such a person may feel like day to day, and for "what_they_dream" the qualities in her that the right person is likely to value.
+STYLE FOR THIS PRODUCT (this overrides the general style and length above)
+- She is not an astrologer. Write as if a wise friend is telling her about him and about the two of them. Everyday words, short sentences (mostly under 16 words), short paragraphs. An Indian college student should understand every line at once.
+- NO astrology terms inside the paragraphs: no house numbers, cusp, sub lord, signify, dasha, antardasha, nakshatra, degrees. The chart appears ONLY in one last separate paragraph of a section that starts with "✦ " and is at most 18 words, for example "✦ From your chart: your partnership house is in Kumbha, guided by Venus."
+- Talk about HIM (his nature, his silences, his way of caring) and about THE TWO OF THEM (what happens between them). Use her situation, how long they have been together and her question so it could not be anyone else's reading. partnerProfile is the source for his nature: stay with it in every section and never contradict it.
+- Be concrete: small scenes, not general praise. Avoid empty lines such as "emotional depth", "mutual respect and growth", "deep connection".
+- Honesty: these are traits and tendencies her chart describes. Say so once near the start of a section ("your chart describes him as someone who..."), then write naturally. For his private thoughts and for the future always use "may", "might", "is likely to" or "tends to". Never state that something will definitely happen or that he definitely feels something.
+- If a trait may not fit, that is fine; never insist. His moods are never her fault, and hurtful behaviour is never romantic.
+- Whole report 1,000-1,400 words. "headline" is about the two of them in plain words. "summary" says in 3 simple sentences: what he is like, how things are between them, what may come next.
 - Every sentence must be in the report language. For Hinglish, single English words are fine but never a full English sentence or phrase such as "see below" or "let's find out". Never mention "sections", "below" or "paid".`;
 
 export function userPrompt(product: ProductId, firstName: string, data: unknown): string {
