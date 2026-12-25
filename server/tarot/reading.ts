@@ -30,7 +30,11 @@ const trim = (t: string, max: number): string => {
   return end > 60 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 };
 
-export async function readOpenCards(lang: Lang, name: string, topic: TarotTopic, question: string, open: TarotCard[]): Promise<{ readings: string[]; bridge: string }> {
+/** Plain signs that someone is unsafe or in crisis. The model also checks, for wording this misses. */
+const NEEDS_CARE = /\b(scared of (him|her|my)|afraid of (him|her|my)|hits? me|beats? me|hurts? me|slaps? me|threaten|abus(e|es|ive)|violen|rape|forced me|blackmail|suicid|kill (myself|me)|end my life|want to die|self.?harm|maarta|marta hai|peet(ta|a) hai|dhamki|mar jaana|marna chahti|jaan de)/i;
+
+export async function readOpenCards(lang: Lang, name: string, topic: TarotTopic, question: string, open: TarotCard[]): Promise<{ readings: string[]; bridge: string; care?: boolean }> {
+  if (NEEDS_CARE.test(question)) return { readings: [], bridge: '', care: true };
   const key = env('GEMINI_API_KEY');
   if (!key) {
     if (IS_PROD) throw new Error('GEMINI_API_KEY missing');
@@ -40,7 +44,8 @@ export async function readOpenCards(lang: Lang, name: string, topic: TarotTopic,
   const ai = new GoogleGenAI({ apiKey: key });
   const data = { name, topic: TAROT_TOPICS[topic], question: question || '(none given: read for the topic)', cards: open.map((c, i) => ({ position: ['where the person is now', 'what their own heart is saying', 'what stands in the way'][i] ?? POSITIONS[i], card: c.name, meaning: c.meaning })) };
   const user = `Read these three cards for the person.
-Return JSON {"readings":[string,string,string],"bridge":string}.
+Return JSON {"care":boolean,"readings":[string,string,string],"bridge":string}.
+- care: true ONLY if the question suggests the person may be unsafe with someone (fear, control, threats, violence) or may be thinking of harming themselves. Ordinary heartbreak, jealousy, sadness or arguments are false. If true, return empty readings and bridge.
 - readings: one per card, in order, 55-80 words each. Open with what the card means in this position, connect it to THIS topic and question, and end with one gentle, concrete thought. Each must be complete and valuable on its own.
 - bridge: 1-2 sentences (max 35 words) that join the three cards into one picture and name the open question they leave. Do not mention other cards, payment or anything hidden.
 
@@ -51,8 +56,9 @@ ${JSON.stringify(data)}`;
   for (const model of models) {
     try {
       const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(model.includes('lite') ? 12000 : 25000), systemInstruction: tarotSystem(lang), responseMimeType: 'application/json',
-        responseSchema: { type: 'object', properties: { readings: { type: 'array', items: { type: 'string' } }, bridge: { type: 'string' } }, required: ['readings', 'bridge'] } } });
-      const j = JSON.parse(res.text ?? '') as { readings?: unknown[]; bridge?: unknown };
+        responseSchema: { type: 'object', properties: { care: { type: 'boolean' }, readings: { type: 'array', items: { type: 'string' } }, bridge: { type: 'string' } }, required: ['care', 'readings', 'bridge'] } } });
+      const j = JSON.parse(res.text ?? '') as { care?: boolean; readings?: unknown[]; bridge?: unknown };
+      if (j.care === true && question) return { readings: [], bridge: '', care: true };
       const readings = (j.readings ?? []).map((r) => trim(String(r), 900)).filter((r) => r.length > 40);
       if (readings.length === 3) return { readings, bridge: trim(String(j.bridge ?? ''), 320) };
       last = new Error('incomplete');

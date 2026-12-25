@@ -12,7 +12,7 @@ import { Field, useFlag } from '../components/Field';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 import { Sheet } from './MindPage';
 
-type Stage = 'hero' | 'ask' | 'pick' | 'reading' | 'result';
+type Stage = 'hero' | 'ask' | 'pick' | 'reading' | 'result' | 'care';
 interface Saved { stage: Stage; name: string; topic: TarotTopic | null; question: string; draw: TarotDraw | null; flipped: number; email: string; phone: string }
 const KEY = 'vp_tarot';
 const blank: Saved = { stage: 'hero', name: '', topic: null, question: '', draw: null, flipped: 0, email: '', phone: '' };
@@ -44,6 +44,7 @@ const COPY = {
     failed: 'Payment poora nahi hua. Aapke cards waise hi rakhe hain, aap dobara koshish kar sakte hain. Agar paisa kat gaya hai to humse contact karein.',
     faqT: 'Aksar poochhe jaane wale sawaal', faq: [['Kya cards sach mein random hain?', 'Haan. Aapke chunne par poori 78-card deck shuffle hoti hai aur aapki chuni hui jagah ke cards nikalte hain. Koi card pehle se tay nahi hota.'], ['Free mein kya milta hai?', 'Pehle 3 cards aur har ek ki poori reading. Baaki 3 cards ek baar ke payment ke baad khulte hain, aur price aapko pehle saaf dikhta hai.'], ['Kya tarot kisi ke mann ki baat bata sakta hai?', 'Koi bhi kisi ka mann pakka nahi padh sakta. Tarot aapko apne rishte aur faisle ko naye nazariye se dekhne mein madad karta hai.'], ['Payment safe hai?', 'Haan, payment Razorpay se hota hai: UPI, card ya netbanking.']],
     disc: 'Tarot reading guidance aur manoranjan ke liye hai. Yeh kisi ghatna ya kisi ki feelings ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.', resume: 'Meri reading phir se dekhein',
+    careT: 'Yeh cards se zyada zaroori hai', careP: 'Aapne jo likha, woh padh kar lagta hai ki aap mushkil waqt se guzar rahi hain. Iska jawab cards mein nahi hai. Aapki suraksha sabse pehle hai, aur aap akeli nahi hain. Abhi kisi se baat kijiye.', careLines: [['112', 'Emergency, agar abhi khatra hai'], ['181', 'Women helpline (India)'], ['14416', 'Tele-MANAS, mann ki baat ke liye']] as [string, string][], careEnd: 'Kisi bharosemand dost, behen ya parivaar ko bhi bataiye. Agar aap India ke bahar hain, to apne desh ka emergency number milaiye.', careBack: 'Doosra sawaal poochhna hai',
   },
   en: {
     h1: 'Hold one question in your heart. Pick 6 cards.',
@@ -69,6 +70,7 @@ const COPY = {
     failed: 'The payment did not go through. Your cards are kept as they were, so you can try again. If money was deducted, please contact us.',
     faqT: 'Common questions', faq: [['Are the cards really random?', 'Yes. When you pick, the full 78-card deck is shuffled and the cards at the places you chose are drawn. Nothing is decided in advance.'], ['What is free?', 'The first 3 cards and a full reading of each. The other 3 open after a one-time payment, and you see the price first.'], ['Can tarot tell what someone is thinking?', 'Nobody can read another person’s mind for certain. Tarot helps you look at your relationship and choices in a new way.'], ['Is payment safe?', 'Yes. Payment is handled by Razorpay: UPI, card or netbanking.']],
     disc: 'Tarot readings are for guidance and entertainment. They do not guarantee any event or anyone’s feelings, and are not medical, legal or financial advice.', resume: 'See my reading again',
+    careT: 'This matters more than any card', careP: 'From what you wrote, it sounds like you may be going through something really hard. The answer to this is not in the cards. Your safety comes first, and you do not have to face it alone. Please talk to someone now.', careLines: [['112', 'Emergency, if you are in danger now'], ['181', 'Women’s helpline (India)'], ['14416', 'Tele-MANAS, for emotional support']] as [string, string][], careEnd: 'Please also tell a friend, sister or family member you trust. If you are outside India, call your local emergency number.', careBack: 'I want to ask a different question',
   },
 };
 const TOPIC_ICON: Record<TarotTopic, LucideIcon> = { love: Heart, crush: Smile, ex: HeartCrack, marriage: Gem, career: Briefcase, life: Compass };
@@ -136,6 +138,7 @@ export default function TarotPage() {
     try {
       const d = await api.tarotDraw({ name: s.name.trim(), topic: s.topic, question: s.question.trim(), picks: chosen, language: lang });
       await new Promise((r) => setTimeout(r, Math.max(0, 4200 - (Date.now() - t0))));
+      if ('care' in d) { setS((x) => ({ ...x, draw: null, question: '', stage: 'care' })); window.scrollTo({ top: 0 }); return; }
       setS((x) => ({ ...x, draw: d, flipped: 0, stage: 'result' }));
       window.scrollTo({ top: 0 });
       trackLeadOnce('tarot');
@@ -275,6 +278,21 @@ export default function TarotPage() {
           })}
         </div>
         <button type="button" onClick={autoPick} disabled={picks.length >= 6} className="mt-2 min-h-[48px] px-4 text-sm font-semibold underline underline-offset-4 cursor-pointer">{c.auto}</button>
+      </div>
+    </div>
+  );
+
+  /* ---------- support instead of a reading: nothing is sold here ---------- */
+  if (s.stage === 'care') return (
+    <div className="trt-stage text-cosmic-text">
+      <div className="max-w-[520px] mx-auto px-5 py-10 space-y-5 min-h-[80vh]">
+        <h1 className="font-display text-3xl font-semibold">{c.careT}</h1>
+        <p className="text-lg leading-relaxed">{c.careP}</p>
+        <div className="space-y-3">
+          {c.careLines.map(([num, label]) => <a key={num} href={`tel:${num.replace(/\D/g, '')}`} className="flex items-center justify-between gap-4 min-h-[60px] rounded-2xl border border-gold/50 bg-black/30 px-4 py-3"><span>{label}</span><span className="text-2xl font-bold text-gold-light shrink-0">{num}</span></a>)}
+        </div>
+        <p className="text-sm text-cosmic-text/80">{c.careEnd}</p>
+        <button type="button" onClick={() => go('ask')} className="min-h-[48px] text-sm underline underline-offset-4 cursor-pointer">{c.careBack}</button>
       </div>
     </div>
   );

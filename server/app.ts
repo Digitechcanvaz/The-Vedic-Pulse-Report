@@ -190,8 +190,9 @@ export function createApp(): express.Express {
     if (!parsed.success) return res.status(400).json({ error: 'Please check the details you entered.' });
     const { name, topic, question, picks, language } = parsed.data;
     const cards = drawCards(picks);
-    const { readings, bridge } = await readOpenCards(language, name.split(/\s+/)[0], topic, question, cards.slice(0, 3));
+    const { readings, bridge, care } = await readOpenCards(language, name.split(/\s+/)[0], topic, question, cards.slice(0, 3));
     res.set('Cache-Control', 'no-store');
+    if (care) return res.json({ care: true });
     res.json({
       open: cards.slice(0, 3).map((c, i) => ({ title: positionTitle(language, i), card: publicCard(c), reading: readings[i] })),
       closed: cards.slice(3).map((c, i) => ({ title: positionTitle(language, i + 3), major: c.arcana === 'major', suit: c.suit })),

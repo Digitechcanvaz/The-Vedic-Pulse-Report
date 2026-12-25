@@ -109,7 +109,7 @@ export const api = {
   places: (q: string) => call<{ results: Place[] }>(`/api/places?q=${encodeURIComponent(q)}`),
   preview: (input: ReportInput) => call<{ teaser: Teaser }>('/api/preview', { method: 'POST', body: JSON.stringify({ input }) }),
   mindTeaser: (input: ReportInput, language: Lang) => call<MindTeaser>('/api/mind/teaser', { method: 'POST', body: JSON.stringify({ input, language }) }),
-  tarotDraw: (body: { name: string; topic: TarotTopic; question: string; picks: number[]; language: Lang }) => call<TarotDraw>('/api/tarot/draw', { method: 'POST', body: JSON.stringify(body) }),
+  tarotDraw: (body: { name: string; topic: TarotTopic; question: string; picks: number[]; language: Lang }) => call<TarotDraw | { care: true }>('/api/tarot/draw', { method: 'POST', body: JSON.stringify(body) }),
   lead: (body: { product: ProductId; name: string; email: string; phone: string; language: Lang }) => call<{ ok: boolean }>('/api/lead', { method: 'POST', body: JSON.stringify(body) }),
   createOrder: (body: { input: ReportInput; customer: { name: string; email: string; phone: string }; language: Lang; consent: { terms: true; age18: true }; shownPrice?: number; addonOf?: { orderId: string; k: string } | null; tracking?: { fbp?: string; fbc?: string; utm?: Record<string, string> } }) =>
     call<OrderResponse>('/api/orders', { method: 'POST', body: JSON.stringify(body) }),
