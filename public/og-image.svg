@@ -67,19 +67,9 @@
   <rect x="28" y="28" width="1144" height="574" rx="28" stroke="#F5B942" stroke-opacity="0.22" stroke-width="1.5" />
 
   <!-- Brand & Copy -->
-  <text x="88" y="198" fill="#F5B942" font-family="DejaVu Serif, Georgia, serif" font-size="28" font-weight="bold" letter-spacing="4">
-    THE VEDIC PULSE
-  </text>
-  <text x="88" y="278" fill="#FFF7DC" font-family="DejaVu Serif, Georgia, serif" font-size="56" font-weight="bold">
-    Aapke sitare, bilkul
-  </text>
-  <text x="88" y="344" fill="#FFE3A3" font-family="DejaVu Serif, Georgia, serif" font-size="56" font-weight="bold">
-    sahi KP calculation.
-  </text>
-  <text x="88" y="405" fill="#CFC8F0" font-family="DejaVu Sans, sans-serif" font-size="26">
-    Varshphal 2027  ·  36 Guna Milan  ·  Shubh Muhurat
-  </text>
-  <text x="88" y="548" fill="#FFE3A3" font-family="DejaVu Sans, sans-serif" font-size="22">
-    Pay karne se pehle FREE chart preview  ·  Instant PDF  ·  www.thevedicpulse.in
-  </text>
+  <text x="88" y="198" fill="#F5B942" font-family="DejaVu Serif, Georgia, serif" font-size="28" font-weight="bold" letter-spacing="4">THE VEDIC PULSE</text>
+  <text x="88" y="278" fill="#FFF7DC" font-family="DejaVu Serif, Georgia, serif" font-size="56" font-weight="bold">What is your partner</text>
+  <text x="88" y="344" fill="#FFE3A3" font-family="DejaVu Serif, Georgia, serif" font-size="56" font-weight="bold">thinking about you?</text>
+  <text x="88" y="405" fill="#CFC8F0" font-family="DejaVu Sans, sans-serif" font-size="26">Partner Reading  •  Tarot  •  KP Astrology</text>
+  <text x="88" y="548" fill="#FFE3A3" font-family="DejaVu Sans, sans-serif" font-size="22">First part free  •  Instant result  •  www.thevedicpulse.in</text>
 </svg>

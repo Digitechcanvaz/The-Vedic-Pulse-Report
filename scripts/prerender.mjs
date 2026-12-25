@@ -325,7 +325,7 @@ function replaceTag(html, regex, replacement) {
 function injectPageHtml(baseHtml, rawPage) {
   const page = resolvePageData(rawPage);
   const canonical = `${SITE_URL}${page.path === '/' ? '/' : page.path}`;
-  const ogImage = `${SITE_URL}/og-image.png`;
+  const ogImage = `${SITE_URL}/og-cover.png`;
   const schemas = buildSchemas(page, canonical, ogImage);
 
   let html = baseHtml;
