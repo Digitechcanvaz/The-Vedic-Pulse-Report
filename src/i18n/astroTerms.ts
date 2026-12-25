@@ -1,6 +1,7 @@
 // src/i18n/astroTerms.ts — names of signs, nakshatras, planets etc. in English, Hindi and Bengali.
 // Keys are the exact strings returned by the API.
 import type { Lang } from '../lib/api';
+import { pack } from './index';
 type Dict = Record<string, Record<'en' | 'hi' | 'bn', string>>;
 const SIGNS: Dict = {
   Mesha: { en: 'Mesha (Aries)', hi: 'मेष', bn: 'মেষ' }, Vrishabha: { en: 'Vrishabha (Taurus)', hi: 'वृषभ', bn: 'বৃষ' },
@@ -42,7 +43,9 @@ const WEEKDAYS: Dict = {
   Saturday: { en: 'Saturday', hi: 'शनिवार', bn: 'শনিবার' },
 };
 const ALL: Dict = { ...SIGNS, ...NAKSHATRAS, ...PLANETS, ...KOOTAS, ...EVENTS, ...WEEKDAYS };
+/** One word in a language, or undefined if we do not have it. */
+const word = (s: string, lang: Lang): string | undefined => (lang === 'hi' || lang === 'bn' || lang === 'en' ? ALL[s]?.[lang] : lang === 'hn' ? ALL[s]?.en : (pack(lang)?.terms as Record<string, string> | undefined)?.[s] ?? ALL[s]?.en);
 /** Translate an API term; unknown strings are returned unchanged. */
-export const term = (s: string, lang: Lang): string => ALL[s]?.[lang === 'hn' ? 'en' : lang] ?? s;
+export const term = (s: string, lang: Lang): string => word(s, lang) ?? s;
 /** Translate "Shukla Saptami", "Mula pada 2 (Dhanu)" etc. word by word where possible. */
-export const phrase = (s: string, lang: Lang): string => (lang === 'en' || lang === 'hn' ? s : s.replace(/Purva Phalguni|Uttara Phalguni|Purva Ashadha|Uttara Ashadha|Purva Bhadrapada|Uttara Bhadrapada|[A-Z][a-z]+/g, (w) => ALL[w]?.[lang] ?? w));
+export const phrase = (s: string, lang: Lang): string => (lang === 'en' || lang === 'hn' ? s : s.replace(/Purva Phalguni|Uttara Phalguni|Purva Ashadha|Uttara Ashadha|Purva Bhadrapada|Uttara Bhadrapada|[A-Z][a-z]+/g, (w) => word(w, lang) ?? w));

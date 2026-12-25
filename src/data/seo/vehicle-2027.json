@@ -1,7 +1,7 @@
 {
   "event": "vehicle",
   "slug": "/gaadi-kharidne-ka-shubh-muhurat-2027",
-  "label": "Vehicle Purchase Muhurat 2027",
+  "label": "Gaadi Kharidne ka Shubh Muhurat 2027",
   "year": 2027,
   "city": "New Delhi",
   "coords": {
@@ -30,7 +30,8 @@
           "nakshatra": "Chitra",
           "yoga": "Sukarma",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Sukarma yoga, window of about 7.4 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Sukarma yoga, lagbhag 7.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Sukarma yoga, window of about 7.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-10",
@@ -44,7 +45,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Siddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddhi yoga, window of about 3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddhi yoga, lagbhag 3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddhi yoga, window of about 3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-11",
@@ -58,7 +60,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Siddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddhi yoga, window of about 1.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddhi yoga, lagbhag 1.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddhi yoga, window of about 1.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-15",
@@ -72,7 +75,8 @@
           "nakshatra": "Revati",
           "yoga": "Shiva",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shiva yoga, window of about 4 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shiva yoga, lagbhag 4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shiva yoga, window of about 4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-20",
@@ -86,7 +90,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Indra",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Indra yoga, window of about 5.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Indra yoga, lagbhag 5.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Indra yoga, window of about 5.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-22",
@@ -100,7 +105,8 @@
           "nakshatra": "Pushya",
           "yoga": "Priti",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Priti yoga, window of about 7 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Priti yoga, lagbhag 7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Priti yoga, window of about 7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-27",
@@ -114,7 +120,8 @@
           "nakshatra": "Hasta",
           "yoga": "Sukarma",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Sukarma yoga, window of about 5.4 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Sukarma yoga, lagbhag 5.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Sukarma yoga, window of about 5.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-28",
@@ -128,7 +135,8 @@
           "nakshatra": "Chitra",
           "yoga": "Dhriti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Dhriti yoga, window of about 1.1 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Dhriti yoga, lagbhag 1.1 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Dhriti yoga, window of about 1.1 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-01-31",
@@ -142,7 +150,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Vriddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Vriddhi yoga, window of about 9.5 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Vriddhi yoga, lagbhag 9.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Vriddhi yoga, window of about 9.5 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -163,7 +172,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Variyana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Variyana yoga, window of about 9.7 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Variyana yoga, lagbhag 9.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Variyana yoga, window of about 9.7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-02-11",
@@ -177,7 +187,8 @@
           "nakshatra": "Revati",
           "yoga": "Sadhya",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Sadhya yoga, window of about 7 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Sadhya yoga, lagbhag 7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Sadhya yoga, window of about 7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-02-12",
@@ -191,7 +202,8 @@
           "nakshatra": "Ashwini",
           "yoga": "Shubha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shubha yoga, window of about 4.2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shubha yoga, lagbhag 4.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shubha yoga, window of about 4.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-02-18",
@@ -205,7 +217,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Ayushman",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Ayushman yoga, window of about 7.1 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Ayushman yoga, lagbhag 7.1 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Ayushman yoga, window of about 7.1 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-02-19",
@@ -219,7 +232,8 @@
           "nakshatra": "Pushya",
           "yoga": "Saubhagya",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Saubhagya yoga, window of about 4.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Saubhagya yoga, lagbhag 4.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Saubhagya yoga, window of about 4.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-02-25",
@@ -233,7 +247,8 @@
           "nakshatra": "Chitra",
           "yoga": "Vriddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Vriddhi yoga, window of about 7.2 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Vriddhi yoga, lagbhag 7.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Vriddhi yoga, window of about 7.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-02-26",
@@ -247,7 +262,8 @@
           "nakshatra": "Swati",
           "yoga": "Dhruva",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Dhruva yoga, window of about 3.4 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Dhruva yoga, lagbhag 3.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Dhruva yoga, window of about 3.4 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -268,7 +284,8 @@
           "nakshatra": "Revati",
           "yoga": "Shukla",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shukla yoga, window of about 7.4 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shukla yoga, lagbhag 7.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shukla yoga, window of about 7.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-03-11",
@@ -282,7 +299,8 @@
           "nakshatra": "Revati",
           "yoga": "Brahma",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Brahma yoga, window of about 7.4 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Brahma yoga, lagbhag 7.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Brahma yoga, window of about 7.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-03-15",
@@ -296,7 +314,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Priti",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Priti yoga, window of about 1.4 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Priti yoga, lagbhag 1.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Priti yoga, window of about 1.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-03-17",
@@ -310,7 +329,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Saubhagya",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Saubhagya yoga, window of about 5.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Saubhagya yoga, lagbhag 5.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Saubhagya yoga, window of about 5.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-03-22",
@@ -324,7 +344,8 @@
           "nakshatra": "Hasta",
           "yoga": "Vriddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Vriddhi yoga, window of about 0.8 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Vriddhi yoga, lagbhag 0.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Vriddhi yoga, window of about 0.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-03-24",
@@ -338,7 +359,8 @@
           "nakshatra": "Chitra",
           "yoga": "Dhruva",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Dhruva yoga, window of about 2.9 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Dhruva yoga, lagbhag 2.9 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Dhruva yoga, window of about 2.9 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -359,7 +381,8 @@
           "nakshatra": "Shravana",
           "yoga": "Siddha",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Siddha yoga, window of about 2.2 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Siddha yoga, lagbhag 2.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Siddha yoga, window of about 2.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-02",
@@ -373,7 +396,8 @@
           "nakshatra": "Shravana",
           "yoga": "Siddha",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Siddha yoga, window of about 4.8 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Siddha yoga, lagbhag 4.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Siddha yoga, window of about 4.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-04",
@@ -387,7 +411,8 @@
           "nakshatra": "Shatabhisha",
           "yoga": "Shubha",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shubha yoga, window of about 10.4 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Shubha yoga, lagbhag 10.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Shubha yoga, window of about 10.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-07",
@@ -401,7 +426,8 @@
           "nakshatra": "Revati",
           "yoga": "Indra",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Indra yoga, window of about 1.4 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Indra yoga, lagbhag 1.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Indra yoga, window of about 1.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-11",
@@ -415,7 +441,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Saubhagya",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Saubhagya yoga, window of about 3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Saubhagya yoga, lagbhag 3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Saubhagya yoga, window of about 3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-12",
@@ -429,7 +456,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Shobhana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shobhana yoga, window of about 4.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shobhana yoga, lagbhag 4.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shobhana yoga, window of about 4.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-21",
@@ -443,7 +471,8 @@
           "nakshatra": "Swati",
           "yoga": "Siddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Siddhi yoga, window of about 5.6 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Siddhi yoga, lagbhag 5.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Siddhi yoga, window of about 5.6 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-23",
@@ -457,7 +486,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Variyana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Variyana yoga, window of about 1.7 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Variyana yoga, lagbhag 1.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Variyana yoga, window of about 1.7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-04-30",
@@ -471,7 +501,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Shukla",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shukla yoga, window of about 4.7 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Shukla yoga, lagbhag 4.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Shukla yoga, window of about 4.7 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -492,7 +523,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Sukarma",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Sukarma yoga, window of about 3.5 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Sukarma yoga, lagbhag 3.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Sukarma yoga, window of about 3.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-05-10",
@@ -506,7 +538,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Dhriti",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Dhriti yoga, window of about 2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Dhriti yoga, lagbhag 2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Dhriti yoga, window of about 2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-05-12",
@@ -520,7 +553,8 @@
           "nakshatra": "Pushya",
           "yoga": "Vriddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Vriddhi yoga, window of about 0.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Vriddhi yoga, lagbhag 0.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Vriddhi yoga, window of about 0.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-05-17",
@@ -534,7 +568,8 @@
           "nakshatra": "Hasta",
           "yoga": "Siddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddhi yoga, window of about 13.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddhi yoga, lagbhag 13.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddhi yoga, window of about 13.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-05-21",
@@ -548,7 +583,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Shiva",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shiva yoga, window of about 5.2 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Shiva yoga, lagbhag 5.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Shiva yoga, window of about 5.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-05-26",
@@ -562,7 +598,8 @@
           "nakshatra": "Shravana",
           "yoga": "Brahma",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Brahma yoga, window of about 6.9 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Brahma yoga, lagbhag 6.9 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Brahma yoga, window of about 6.9 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-05-27",
@@ -576,7 +613,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Indra",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Indra yoga, window of about 4.9 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Indra yoga, lagbhag 4.9 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Indra yoga, window of about 4.9 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-05-31",
@@ -590,7 +628,8 @@
           "nakshatra": "Revati",
           "yoga": "Ayushman",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Ayushman yoga, window of about 9.6 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Ayushman yoga, lagbhag 9.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Ayushman yoga, window of about 9.6 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -611,7 +650,8 @@
           "nakshatra": "Ashwini",
           "yoga": "Shobhana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shobhana yoga, window of about 6.9 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Shobhana yoga, lagbhag 6.9 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Shobhana yoga, window of about 6.9 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-06-07",
@@ -625,7 +665,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Vriddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Vriddhi yoga, window of about 6.6 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Vriddhi yoga, lagbhag 6.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Vriddhi yoga, window of about 6.6 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-06-13",
@@ -639,7 +680,8 @@
           "nakshatra": "Hasta",
           "yoga": "Variyana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Variyana yoga, window of about 8.5 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Variyana yoga, lagbhag 8.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Variyana yoga, window of about 8.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-06-14",
@@ -653,7 +695,8 @@
           "nakshatra": "Chitra",
           "yoga": "Variyana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Variyana yoga, window of about 1.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Variyana yoga, lagbhag 1.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Variyana yoga, window of about 1.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-06-16",
@@ -667,7 +710,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Siddha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddha yoga, window of about 2.6 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddha yoga, lagbhag 2.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddha yoga, window of about 2.6 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-06-24",
@@ -681,7 +725,8 @@
           "nakshatra": "Shatabhisha",
           "yoga": "Priti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Priti yoga, window of about 6.5 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Priti yoga, lagbhag 6.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Priti yoga, window of about 6.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-06-25",
@@ -695,7 +740,8 @@
           "nakshatra": "Shatabhisha",
           "yoga": "Priti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Priti yoga, window of about 5.3 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Priti yoga, lagbhag 5.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Priti yoga, window of about 5.3 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -716,7 +762,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Dhruva",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Dhruva yoga, window of about 3.2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Dhruva yoga, lagbhag 3.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Dhruva yoga, window of about 3.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-05",
@@ -730,7 +777,8 @@
           "nakshatra": "Pushya",
           "yoga": "Harshana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Harshana yoga, window of about 11.1 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Harshana yoga, lagbhag 11.1 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Harshana yoga, window of about 11.1 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-12",
@@ -744,7 +792,8 @@
           "nakshatra": "Swati",
           "yoga": "Siddha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddha yoga, window of about 10.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddha yoga, lagbhag 10.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddha yoga, window of about 10.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-14",
@@ -758,7 +807,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Shukla",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shukla yoga, window of about 8.2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shukla yoga, lagbhag 8.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shukla yoga, window of about 8.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-19",
@@ -772,7 +822,8 @@
           "nakshatra": "Shravana",
           "yoga": "Priti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Priti yoga, window of about 5.8 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Priti yoga, lagbhag 5.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Priti yoga, window of about 5.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-21",
@@ -786,7 +837,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Ayushman",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Ayushman yoga, window of about 6.9 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Ayushman yoga, lagbhag 6.9 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Ayushman yoga, window of about 6.9 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-25",
@@ -800,7 +852,8 @@
           "nakshatra": "Revati",
           "yoga": "Sukarma",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Sukarma yoga, window of about 4.3 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Sukarma yoga, lagbhag 4.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Sukarma yoga, window of about 4.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-26",
@@ -814,7 +867,8 @@
           "nakshatra": "Ashwini",
           "yoga": "Dhriti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Dhriti yoga, window of about 1.8 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Dhriti yoga, lagbhag 1.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Dhriti yoga, window of about 1.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-07-30",
@@ -828,7 +882,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Dhruva",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Dhruva yoga, window of about 4.6 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Dhruva yoga, lagbhag 4.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Dhruva yoga, window of about 4.6 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -849,7 +904,8 @@
           "nakshatra": "Pushya",
           "yoga": "Siddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddhi yoga, window of about 1.6 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddhi yoga, lagbhag 1.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddhi yoga, window of about 1.6 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-08-06",
@@ -863,7 +919,8 @@
           "nakshatra": "Hasta",
           "yoga": "Siddha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddha yoga, window of about 9.7 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddha yoga, lagbhag 9.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddha yoga, window of about 9.7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-08-08",
@@ -877,7 +934,8 @@
           "nakshatra": "Chitra",
           "yoga": "Shubha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shubha yoga, window of about 11.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shubha yoga, lagbhag 11.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shubha yoga, window of about 11.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-08-11",
@@ -891,7 +949,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Indra",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Indra yoga, window of about 3.5 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Indra yoga, lagbhag 3.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Indra yoga, window of about 3.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-08-23",
@@ -905,7 +964,8 @@
           "nakshatra": "Ashwini",
           "yoga": "Vriddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Vriddhi yoga, window of about 3.1 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Vriddhi yoga, lagbhag 3.1 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Vriddhi yoga, window of about 3.1 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-08-26",
@@ -919,7 +979,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Harshana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Harshana yoga, window of about 1.8 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Harshana yoga, lagbhag 1.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Harshana yoga, window of about 1.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-08-29",
@@ -933,7 +994,8 @@
           "nakshatra": "Pushya",
           "yoga": "Variyana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Variyana yoga, window of about 7.7 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Variyana yoga, lagbhag 7.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Variyana yoga, window of about 7.7 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -954,7 +1016,8 @@
           "nakshatra": "Hasta",
           "yoga": "Shubha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shubha yoga, window of about 4.1 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shubha yoga, lagbhag 4.1 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shubha yoga, window of about 4.1 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-03",
@@ -968,7 +1031,8 @@
           "nakshatra": "Hasta",
           "yoga": "Shubha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shubha yoga, window of about 4.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shubha yoga, lagbhag 4.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shubha yoga, window of about 4.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-05",
@@ -982,7 +1046,8 @@
           "nakshatra": "Swati",
           "yoga": "Brahma",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Brahma yoga, window of about 8.5 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Brahma yoga, lagbhag 8.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Brahma yoga, window of about 8.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-12",
@@ -996,7 +1061,8 @@
           "nakshatra": "Shravana",
           "yoga": "Shobhana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shobhana yoga, window of about 0.7 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shobhana yoga, lagbhag 0.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shobhana yoga, window of about 0.7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-13",
@@ -1010,7 +1076,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Sukarma",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Sukarma yoga, window of about 12.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Sukarma yoga, lagbhag 12.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Sukarma yoga, window of about 12.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-17",
@@ -1024,7 +1091,8 @@
           "nakshatra": "Revati",
           "yoga": "Vriddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Vriddhi yoga, window of about 5.9 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Vriddhi yoga, lagbhag 5.9 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Vriddhi yoga, window of about 5.9 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-22",
@@ -1038,7 +1106,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Siddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Siddhi yoga, window of about 3.4 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Siddhi yoga, lagbhag 3.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Siddhi yoga, window of about 3.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-26",
@@ -1052,7 +1121,8 @@
           "nakshatra": "Pushya",
           "yoga": "Shiva",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shiva yoga, window of about 6.5 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Shiva yoga, lagbhag 6.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Shiva yoga, window of about 6.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-09-30",
@@ -1066,7 +1136,8 @@
           "nakshatra": "Hasta",
           "yoga": "Brahma",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Brahma yoga, window of about 5.6 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Brahma yoga, lagbhag 5.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Brahma yoga, window of about 5.6 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -1087,7 +1158,8 @@
           "nakshatra": "Chitra",
           "yoga": "Indra",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Indra yoga, window of about 4.5 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Indra yoga, lagbhag 4.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Indra yoga, window of about 4.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-10-04",
@@ -1101,7 +1173,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Priti",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Priti yoga, window of about 11.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Priti yoga, lagbhag 11.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Priti yoga, window of about 11.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-10-10",
@@ -1115,7 +1188,8 @@
           "nakshatra": "Shravana",
           "yoga": "Dhriti",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Dhriti yoga, window of about 8.7 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Dhriti yoga, lagbhag 8.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Dhriti yoga, window of about 8.7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-10-15",
@@ -1129,7 +1203,8 @@
           "nakshatra": "Revati",
           "yoga": "Harshana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Harshana yoga, window of about 5.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Harshana yoga, lagbhag 5.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Harshana yoga, window of about 5.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-10-20",
@@ -1143,7 +1218,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Variyana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Variyana yoga, window of about 0.8 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Variyana yoga, lagbhag 0.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Variyana yoga, window of about 0.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-10-22",
@@ -1157,7 +1233,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Siddha",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Siddha yoga, window of about 4.3 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Siddha yoga, lagbhag 4.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Siddha yoga, window of about 4.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-10-29",
@@ -1171,7 +1248,8 @@
           "nakshatra": "Swati",
           "yoga": "Priti",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Priti yoga, window of about 1.5 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Priti yoga, lagbhag 1.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Priti yoga, window of about 1.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-10-31",
@@ -1185,7 +1263,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Saubhagya",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Saubhagya yoga, window of about 6.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Saubhagya yoga, lagbhag 6.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Saubhagya yoga, window of about 6.8 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -1206,7 +1285,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Shobhana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shobhana yoga, window of about 1.4 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Shobhana yoga, lagbhag 1.4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Shobhana yoga, window of about 1.4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-08",
@@ -1220,7 +1300,8 @@
           "nakshatra": "Shatabhisha",
           "yoga": "Dhruva",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Dhruva yoga, window of about 11.2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Dhruva yoga, lagbhag 11.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Dhruva yoga, window of about 11.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-12",
@@ -1234,7 +1315,8 @@
           "nakshatra": "Revati",
           "yoga": "Siddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddhi yoga, window of about 3.8 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Siddhi yoga, lagbhag 3.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Siddhi yoga, window of about 3.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-18",
@@ -1248,7 +1330,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Sadhya",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Sadhya yoga, window of about 6.8 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Sadhya yoga, lagbhag 6.8 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Sadhya yoga, window of about 6.8 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-19",
@@ -1262,7 +1345,8 @@
           "nakshatra": "Pushya",
           "yoga": "Shukla",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shukla yoga, window of about 4 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Shukla yoga, lagbhag 4 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Shukla yoga, window of about 4 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-24",
@@ -1276,7 +1360,8 @@
           "nakshatra": "Hasta",
           "yoga": "Priti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Priti yoga, window of about 5.3 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Priti yoga, lagbhag 5.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Priti yoga, window of about 5.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-25",
@@ -1290,7 +1375,8 @@
           "nakshatra": "Chitra",
           "yoga": "Ayushman",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Ayushman yoga, window of about 6.7 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Ayushman yoga, lagbhag 6.7 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Ayushman yoga, window of about 6.7 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-26",
@@ -1304,7 +1390,8 @@
           "nakshatra": "Swati",
           "yoga": "Saubhagya",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Saubhagya yoga, window of about 3 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Saubhagya yoga, lagbhag 3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Saubhagya yoga, window of about 3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-11-28",
@@ -1318,7 +1405,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Sukarma",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Sukarma yoga, window of about 7.2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Sukarma yoga, lagbhag 7.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Sukarma yoga, window of about 7.2 hours (good for buying a vehicle)."
         }
       ]
     },
@@ -1339,7 +1427,8 @@
           "nakshatra": "Shravana",
           "yoga": "Dhruva",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Dhruva yoga, window of about 8.3 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Dhruva yoga, lagbhag 8.3 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Dhruva yoga, window of about 8.3 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-05",
@@ -1353,7 +1442,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Harshana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Harshana yoga, window of about 9.2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Harshana yoga, lagbhag 9.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Harshana yoga, window of about 9.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-09",
@@ -1367,7 +1457,8 @@
           "nakshatra": "Revati",
           "yoga": "Variyana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Variyana yoga, window of about 6.5 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Variyana yoga, lagbhag 6.5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Variyana yoga, window of about 6.5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-13",
@@ -1381,7 +1472,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Sadhya",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Sadhya yoga, window of about 5.2 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Sadhya yoga, lagbhag 5.2 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Sadhya yoga, window of about 5.2 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-15",
@@ -1395,7 +1487,8 @@
           "nakshatra": "Punarvasu",
           "yoga": "Brahma",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Brahma yoga, window of about 6.9 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Brahma yoga, lagbhag 6.9 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Brahma yoga, window of about 6.9 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-22",
@@ -1409,7 +1502,8 @@
           "nakshatra": "Chitra",
           "yoga": "Shobhana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shobhana yoga, window of about 5 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Shobhana yoga, lagbhag 5 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Shobhana yoga, window of about 5 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-23",
@@ -1423,7 +1517,8 @@
           "nakshatra": "Swati",
           "yoga": "Sukarma",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Sukarma yoga, window of about 5.6 hours (good for buying a vehicle)."
+          "note": "Krishna Paksha, Sukarma yoga, lagbhag 5.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Krishna Paksha, Sukarma yoga, window of about 5.6 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-30",
@@ -1437,7 +1532,8 @@
           "nakshatra": "Shravana",
           "yoga": "Harshana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Harshana yoga, window of about 5.6 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Harshana yoga, lagbhag 5.6 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Harshana yoga, window of about 5.6 hours (good for buying a vehicle)."
         },
         {
           "date": "2027-12-31",
@@ -1451,7 +1547,8 @@
           "nakshatra": "Shravana",
           "yoga": "Harshana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Harshana yoga, window of about 1 hours (good for buying a vehicle)."
+          "note": "Shukla Paksha, Harshana yoga, lagbhag 1 ghante ka window (Gaadi kharidne ke liye uttam).",
+          "noteEn": "Shukla Paksha, Harshana yoga, window of about 1 hours (good for buying a vehicle)."
         }
       ]
     }

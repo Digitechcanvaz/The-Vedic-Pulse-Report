@@ -1,4 +1,5 @@
 // server/tarot/deck.ts — the 78-card deck, the shuffle, and the seal that keeps undrawn-to-the-visitor cards on the server.
+import { REGIONAL } from '../regional.js';
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomInt } from 'node:crypto';
 import { IS_PROD, env, type Lang } from '../config.js';
 
@@ -46,6 +47,7 @@ export function drawCards(picks: number[]): TarotCard[] {
 
 export const POSITIONS = ['present', 'heart', 'challenge', 'hidden', 'coming', 'answer'] as const;
 const POSITION_TITLES: Record<Lang, string[]> = {
+  mr: REGIONAL.mr.positions, gu: REGIONAL.gu.positions, ta: REGIONAL.ta.positions, te: REGIONAL.te.positions,
   hn: ['Aapka aaj', 'Aapke dil ki baat', 'Raaste mein kya hai', 'Jo abhi nazar nahi aa raha', 'Jo aage aa raha hai', 'Aapke sawaal ka jawab'],
   en: ['Where you are now', 'What your heart is saying', 'What stands in the way', 'What you are not seeing yet', 'What is coming next', 'The answer to your question'],
   hi: ['आपका आज', 'आपके दिल की बात', 'रास्ते में क्या है', 'जो अभी नज़र नहीं आ रहा', 'जो आगे आ रहा है', 'आपके सवाल का जवाब'],

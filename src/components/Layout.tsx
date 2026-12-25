@@ -1,18 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Globe, Search } from 'lucide-react';
+import { Check, ChevronDown, Globe, Search } from 'lucide-react';
 import { Logo } from './Logo';
 import { CosmicBackground } from './CosmicBackground';
-import { useI18n } from '../i18n';
+import { LANGS, useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
-import type { Lang } from '../lib/api';
-
-const LANGS: { id: Lang; label: string; menuLabel: string }[] = [
-  { id: 'en', label: 'English', menuLabel: 'English' },
-  { id: 'hi', label: 'हिं', menuLabel: 'हिन्दी' },
-  { id: 'bn', label: 'বাং', menuLabel: 'বাংলা' },
-  { id: 'hn', label: 'Hinglish', menuLabel: 'Hinglish' },
-];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { lang, setLang, t } = useI18n();
@@ -66,8 +58,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2.5 shrink-0 min-w-0">
-            {/* Compact globe dropdown menu on phones & tablets (< 1024px) */}
-            <div ref={menuRef} className="relative lg:hidden">
+            {/* One language button at every screen size; each language is written in its own script */}
+            <div ref={menuRef} className="relative">
               <button
                 type="button"
                 aria-label={t('nav.langLabel')}
@@ -77,7 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 className="min-h-[48px] px-2 sm:px-2.5 rounded-full bg-space-800/80 border border-gold/40 text-gold-light text-[13px] sm:text-sm font-semibold inline-flex items-center gap-1 sm:gap-1.5 hover:border-gold cursor-pointer whitespace-nowrap"
               >
                 <Globe className="w-4 h-4 text-gold shrink-0" />
-                <span>{activeLang.id === 'en' ? 'English' : activeLang.menuLabel}</span>
+                <span>{activeLang.label}</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-gold-light/85 shrink-0 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -85,8 +77,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <div
                   role="menu"
                   aria-label={t('nav.langLabel')}
-                  className="absolute right-0 mt-1.5 min-w-[152px] rounded-2xl border border-gold/30 shadow-2xl p-1.5 z-50"
-                  style={{ backgroundColor: 'rgba(17, 13, 51, 0.96)' }}
+                  className="absolute right-0 mt-1.5 min-w-[176px] max-h-[70vh] overflow-y-auto overscroll-contain rounded-2xl border border-gold/30 shadow-2xl p-1.5 z-50"
+                  style={{ backgroundColor: '#110D33' }}
                 >
                   {LANGS.map((item) => {
                     const active = lang === item.id;
@@ -106,38 +98,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                             : 'text-cosmic-text hover:bg-space-900/70'
                         }`}
                       >
-                        <span>{item.menuLabel}</span>
+                        <span lang={item.id === 'hn' ? 'hi-Latn' : item.id}>{item.label}</span>
+                        {active && <Check className="w-4 h-4 shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
               )}
-            </div>
-
-            {/* Pill buttons on desktop (1024px+) */}
-            <div
-              role="group"
-              aria-label={t('nav.langLabel')}
-              className="hidden lg:inline-flex items-center gap-0.5 rounded-full bg-space-800/80 border border-cosmic-text/15 p-0.5"
-            >
-              {LANGS.map((item) => {
-                const active = lang === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setLang(item.id)}
-                    aria-pressed={active}
-                    className={`min-h-[48px] px-2.5 rounded-full text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-gradient-to-r from-gold to-gold-light text-space-900 font-semibold shadow-xs'
-                        : 'text-muted hover:text-cosmic-text'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
             </div>
 
             <Link
@@ -231,10 +198,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <p className="font-semibold text-gold-light">2027 Shubh Muhurat Calendars</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <Link to="/griha-pravesh-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Griha Pravesh 2027</Link>
-                <Link to="/gaadi-kharidne-ka-shubh-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Vehicle Muhurat 2027</Link>
+                <Link to="/gaadi-kharidne-ka-shubh-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">{lang === 'en' ? 'Vehicle Muhurat 2027' : 'Gaadi Muhurat 2027'}</Link>
                 <Link to="/business-shuru-karne-ka-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Business Muhurat 2027</Link>
-                <Link to="/shaadi-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Wedding Muhurat 2027</Link>
-                <Link to="/sagai-engagement-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Engagement Muhurat 2027</Link>
+                <Link to="/shaadi-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">{lang === 'en' ? 'Wedding Muhurat 2027' : 'Shaadi Muhurat 2027'}</Link>
+                <Link to="/sagai-engagement-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">{lang === 'en' ? 'Engagement Muhurat 2027' : 'Sagai Muhurat 2027'}</Link>
                 <Link to="/kharmas-chaturmas-2027-dates" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Kharmas &amp; Chaturmas 2027</Link>
               </div>
             </div>
@@ -242,9 +209,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <p className="font-semibold text-gold-light">Astrology Guides</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <Link to="/varshphal-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Varshphal 2027 Guide</Link>
-                <Link to="/guna-milan-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">What Is Guna Milan?</Link>
+                <Link to="/guna-milan-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">{lang === 'en' ? 'What Is Guna Milan?' : 'Guna Milan Kya Hai?'}</Link>
                 <Link to="/love-compatibility-by-date-of-birth" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Love Compatibility by DOB</Link>
-                <Link to="/kp-astrology-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">What Is KP Astrology?</Link>
+                <Link to="/kp-astrology-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">{lang === 'en' ? 'What Is KP Astrology?' : 'KP Astrology Kya Hai?'}</Link>
               </div>
             </div>
           </div>

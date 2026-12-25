@@ -1,5 +1,5 @@
 // src/lib/api.ts — typed client for the backend. Do not call any other API from the browser.
-export type Lang = 'en' | 'hi' | 'bn' | 'hn';
+export type Lang = 'hn' | 'en' | 'hi' | 'bn' | 'mr' | 'gu' | 'ta' | 'te';
 export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot';
 export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant' | 'serious' | 'meet_someone';
 export type Gender = 'male' | 'female' | 'other';

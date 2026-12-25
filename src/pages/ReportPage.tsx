@@ -24,7 +24,8 @@ import {
 import { downloadReportPdf } from '../lib/pdf';
 import { track } from '../lib/pixel';
 import { useConfig } from '../context/ConfigContext';
-import { useI18n } from '../i18n';
+import { pack, useI18n } from '../i18n';
+import type { Lang } from '../lib/api';
 import { ReportView } from '../components/ReportView';
 
 export default function ReportPage() {
@@ -199,7 +200,7 @@ export default function ReportPage() {
 
   if (!resp || resp.status === 'generating') {
     const progressSteps = resp?.order.product === 'tarot'
-      ? (resp.order.language === 'en' ? ['Opening your three closed cards', 'Reading all six cards together', 'Writing your answer (30–90 seconds)'] : ['Aapke 3 band cards khul rahe hain', 'Chhe cards ko ek saath padha ja raha hai', 'Aapka jawab likha ja raha hai (30–90 seconds)'])
+      ? pack(resp.order.language as Lang)?.tarotSteps ?? (resp.order.language === 'en' ? ['Opening your three closed cards', 'Reading all six cards together', 'Writing your answer (30–90 seconds)'] : ['Aapke 3 band cards khul rahe hain', 'Chhe cards ko ek saath padha ja raha hai', 'Aapka jawab likha ja raha hai (30–90 seconds)'])
       : [t('report.step1'), t('report.step2'), t('report.step3')];
     return (
       <div className="max-w-lg mx-auto px-4 py-12">

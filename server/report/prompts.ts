@@ -1,9 +1,10 @@
 // server/report/prompts.ts — Gemini instructions. Gemini only WRITES; every number/date comes from the engine data.
+import { REGIONAL } from '../regional.js';
 import type { Lang, ProductId } from '../config.js';
 
 import { tarotSystem } from '../tarot/reading.js';
 
-export const LANG_NAME: Record<Lang, string> = { en: 'English', hi: 'Hindi (Devanagari script)', bn: 'Bengali (Bangla script)', hn: 'Hinglish: everyday Hindi written in English (Roman) letters, mixed naturally with simple English words, the way Indians text on WhatsApp. Never use Devanagari' };
+export const LANG_NAME: Record<Lang, string> = { en: 'English', hi: 'Hindi (Devanagari script)', bn: 'Bengali (Bangla script)', hn: 'Hinglish: everyday Hindi written in English (Roman) letters, mixed naturally with simple English words, the way Indians text on WhatsApp. Never use Devanagari', mr: 'Marathi (Devanagari script): warm, everyday spoken Marathi, never Hindi', gu: 'Gujarati (Gujarati script): warm, everyday spoken Gujarati', ta: 'Tamil (Tamil script): simple, warm, everyday Tamil, using the respectful அவர் for the other person', te: 'Telugu (Telugu script): simple, warm, everyday Telugu' };
 
 export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide: string }[]> = {
   varshphal: [
@@ -53,6 +54,7 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
 
 /** Fixed titles for the 'mind' reading, so the free part, the locked list and the paid report always match the reader's language. */
 const MIND_TITLES: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
+  mr: REGIONAL.mr.titles, gu: REGIONAL.gu.titles, ta: REGIONAL.ta.titles, te: REGIONAL.te.titles,
   hn: {
     first_glimpse: 'Woh kaisa insaan hai, aapki kundli ke hisaab se', hidden_signal: 'Aap dono ke beech abhi kya chal raha hai',
     what_they_think: 'Jab aap saath nahi hote, woh kya sochte hain', what_they_dream: 'Aapko lekar unka sapna',
@@ -78,6 +80,7 @@ const HE_TITLES: Record<string, string> = {
 };
 /** For someone with no partner or crush right now: the reading is about the love ahead, not about a person who already exists. */
 const NO_ONE_TITLES: Record<Lang, Record<string, string>> = {
+  mr: REGIONAL.mr.noOne, gu: REGIONAL.gu.noOne, ta: REGIONAL.ta.noOne, te: REGIONAL.te.noOne,
   en: { first_glimpse: 'The kind of person your chart points to', hidden_signal: 'What is changing in your love life now', what_they_think: 'What love with this person may feel like', what_they_dream: 'What the right person may love in you', what_holds_back: 'What may be slowing love down', timing: 'What may happen in your love life next' },
   hn: { first_glimpse: 'Aapki kundli kaise insaan ki taraf ishara karti hai', hidden_signal: 'Aapki love life mein abhi kya badal raha hai', what_they_think: 'Uske saath pyaar kaisa ho sakta hai', what_they_dream: 'Sahi insaan aap mein kya pasand karega', what_holds_back: 'Pyaar aane mein kya der kar raha hai', timing: 'Aapki love life mein aage kya ho sakta hai' },
   hi: { first_glimpse: 'आपकी कुंडली कैसे इंसान की ओर इशारा करती है', hidden_signal: 'आपके प्रेम जीवन में अभी क्या बदल रहा है', what_they_think: 'उसके साथ प्यार कैसा हो सकता है', what_they_dream: 'सही इंसान आप में क्या पसंद करेगा', what_holds_back: 'प्यार आने में क्या देर कर रहा है', timing: 'प्यार का साफ़ संकेत कब मिलेगा' },
@@ -116,7 +119,7 @@ TONE AND SAFETY
 ${product === 'mind' ? MIND_RULES : ''}
 
 LANGUAGE
-- Write the ENTIRE report in ${LANG_NAME[lang]}. Keep astrology terms natural for Indian readers (for Hindi/Bengali you may add the English term in brackets once). Use simple words.
+- Write the ENTIRE report in ${LANG_NAME[lang]}. Keep astrology terms natural for Indian readers (for Indian-script languages you may add the English term in brackets once). Use simple words.
 - Total length 1,400–2,200 words. Paragraphs in "body" separated by a blank line. No markdown symbols (#, *, **).
 Return JSON matching the response schema exactly, with the sections in the given order and the given ids.`;
 }
@@ -126,7 +129,7 @@ RELATIONSHIP-INSIGHT RULES (this product only)
 - You only have ONE person's chart. You cannot know what another person really thinks. Write what THIS person's chart INDICATES about how the connection, attraction and emotional exchange tend to unfold. Use phrases like "your chart indicates", "this suggests", "there is a tendency". Never write "he/she thinks/loves you" as a fact.
 - Never say the other person is cheating, lying, will leave, will divorce, or is "not interested". Never promise marriage or a reunion. Hope and honesty together.
 - Refer to the other person as "your partner", "the person in your heart" or "your crush" according to the situation in the data. Use the pronoun in "partnerPronoun" (he, she or they; "none" means there is nobody at the moment).
-- Most readers are women. If "gender" is female, use feminine verb forms for her in Hindi, Hinglish and Bengali-influenced text ("aap sochti hain", "aap chahti hain"); if it is "other", use neutral wording.
+- Most readers are women. If "gender" is female, use feminine verb forms for her in every language that marks gender, such as Hindi, Hinglish, Marathi and Gujarati ("aap sochti hain", "aap chahti hain"); if it is "other", use neutral wording.
 - Tone: a wise, caring elder sister who respects her. Honour her feelings and her worth first. Never hint that she should change her looks, chase anyone, wait forever, or put up with disrespect. Remind her gently, once, that clear words and steady actions tell more than any chart.
 - If the situation is "single, not currently attached to anyone", there is no existing partner: write about the kind of love and person her chart points to and how she may recognise it, never as if someone specific is already thinking of her. Never write "you two", "between you" or ask what he is feeling now: this person has not arrived yet, so write "someone who", "such a person" and "when he comes into your life". "hidden_signal" is then only about HER: what is shifting in her heart and what she is ready for. Use partnerProfile as the kind of person likely to suit her and enter her life. For "what_they_think" describe what love with such a person may feel like day to day, and for "what_they_dream" the qualities in her that the right person is likely to value.
 STYLE FOR THIS PRODUCT (this overrides the general style and length above)

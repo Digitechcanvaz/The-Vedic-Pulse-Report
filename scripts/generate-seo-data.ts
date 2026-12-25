@@ -27,10 +27,10 @@ const MONTH_NAMES = [
 
 const EVENT_META: Record<MuhuratEvent, { file: string; slug: string; label: string }> = {
   griha_pravesh: { file: 'griha-pravesh-2027.json', slug: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
-  vehicle: { file: 'vehicle-2027.json', slug: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Vehicle Purchase Muhurat 2027' },
-  business: { file: 'business-2027.json', slug: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Opening Muhurat 2027' },
-  marriage: { file: 'marriage-2027.json', slug: '/shaadi-muhurat-2027', label: 'Wedding Muhurat 2027' },
-  engagement: { file: 'engagement-2027.json', slug: '/sagai-engagement-muhurat-2027', label: 'Engagement Muhurat 2027' },
+  vehicle: { file: 'vehicle-2027.json', slug: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Gaadi Kharidne ka Shubh Muhurat 2027' },
+  business: { file: 'business-2027.json', slug: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Shuru Karne ka Muhurat 2027' },
+  marriage: { file: 'marriage-2027.json', slug: '/shaadi-muhurat-2027', label: 'Shaadi Muhurat 2027' },
+  engagement: { file: 'engagement-2027.json', slug: '/sagai-engagement-muhurat-2027', label: 'Sagai & Engagement Muhurat 2027' },
 };
 
 function fmtTime(iso: string): string {
@@ -41,7 +41,7 @@ function fmtDateShort(iso: string): string {
   return DateTime.fromISO(iso, { zone: DELHI.tz }).toFormat('d LLL yyyy');
 }
 
-function makeNote(w: MuhuratWindow, event: MuhuratEvent): string {
+function makeNoteEn(w: MuhuratWindow, event: MuhuratEvent): string {
   const hrs = (w.minutes / 60).toFixed(1).replace(/\.0$/, '');
   const pakshaNote = w.paksha === 'Shukla' ? 'Shukla Paksha' : 'Krishna Paksha';
   const yogaNote = w.yoga ? `${w.yoga} yoga` : '';
@@ -55,6 +55,20 @@ function makeNote(w: MuhuratWindow, event: MuhuratEvent): string {
   return `${pakshaNote}, ${yogaNote}, window of about ${hrs} hours (${eventTag[event]}).`;
 }
 
+function makeNote(w: MuhuratWindow, event: MuhuratEvent): string {
+  const hrs = (w.minutes / 60).toFixed(1).replace(/\.0$/, '');
+  const pakshaNote = w.paksha === 'Shukla' ? 'Shukla Paksha' : 'Krishna Paksha';
+  const yogaNote = w.yoga ? `${w.yoga} yoga` : '';
+  const eventTag: Record<MuhuratEvent, string> = {
+    griha_pravesh: 'Griha Pravesh ke liye shubh',
+    vehicle: 'Gaadi kharidne ke liye uttam',
+    business: 'Business shuruat ke liye anukool',
+    marriage: 'Vivah panchang-shuddhi',
+    engagement: 'Sagai/Roka ke liye shubh',
+  };
+  return `${pakshaNote}, ${yogaNote}, lagbhag ${hrs} ghante ka window (${eventTag[event]}).`;
+}
+
 interface RangeItem {
   type: 'kharmas' | 'chaturmas' | 'guru_asta' | 'shukra_asta' | 'adhik_maas';
   title: string;
@@ -64,6 +78,8 @@ interface RangeItem {
   toLabel: string;
   days: number;
   note: string;
+  titleEn: string;
+  noteEn: string;
 }
 
 function pushRange(
@@ -71,7 +87,9 @@ function pushRange(
   type: RangeItem['type'],
   title: string,
   date: string,
+  noteEn: string,
   note: string,
+  titleHn = title,
 ) {
   const last = [...list].reverse().find((b) => b.type === type);
   const nextExpected = last ? (DateTime.fromISO(last.toDate).plus({ days: 1 }).toISODate() as string) : '';
@@ -82,13 +100,15 @@ function pushRange(
   } else {
     list.push({
       type,
-      title,
+      title: titleHn,
+      titleEn: title,
       fromDate: date,
       toDate: date,
       fromLabel: fmtDateShort(date),
       toLabel: fmtDateShort(date),
       days: 1,
       note,
+      noteEn,
     });
   }
 }
@@ -112,6 +132,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         `Kharmas (Sun in ${signName})`,
         date,
         'Weddings, engagements, griha pravesh and new business openings are avoided in this period.',
+        'Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai.',
       );
     }
 
@@ -123,6 +144,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         `Adhik Maas (${p.lunarMonth})`,
         date,
         'Adhik Maas (Malmaas/Purushottam Maas) is considered good for religious work, but not for weddings or griha pravesh.',
+        'Adhik Maas (Malmaas/Purushottam Maas) dharmik kaam ke liye shubh mana jaata hai, par shaadi aur griha pravesh ke liye nahi.',
       );
     }
 
@@ -139,6 +161,8 @@ async function generateBlockedPeriods(updatedOn: string) {
         'Chaturmas (Devshayani to Devutthana Ekadashi)',
         date,
         'Ceremonies such as weddings, engagements and griha pravesh are not held during this time.',
+        'Is dauran vivah, sagai aur griha pravesh jaise manglik sanskar nahi kiye jaate.',
+        'Chaturmas (Devshayani se Devutthana Ekadashi)',
       );
     }
 
@@ -156,6 +180,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         'Guru Asta (Jupiter combust)',
         date,
         'Muhurats for weddings, engagements and griha pravesh are not taken during Guru Asta.',
+        'Guru Asta ke samay vivah, sagai aur griha pravesh ke shubh muhurat nahi liye jaate.',
       );
     }
     if (Math.abs(angDiff(ven.lon, sunL)) < (ven.speed < 0 ? 8 : 10)) {
@@ -165,6 +190,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         'Shukra Asta (Venus combust)',
         date,
         'Muhurats for weddings, engagements and griha pravesh are avoided during Shukra Asta.',
+        'Shukra Asta ke dauran shaadi, sagai aur griha pravesh ke muhurat avoid kiye jaate hain.',
       );
     }
   }
@@ -203,6 +229,7 @@ async function generateEvent(event: MuhuratEvent, updatedOn: string) {
       yoga: string;
       paksha: string;
       note: string;
+      noteEn: string;
     }[];
   }[] = [];
 
@@ -238,6 +265,7 @@ async function generateEvent(event: MuhuratEvent, updatedOn: string) {
       yoga: w.yoga,
       paksha: w.paksha,
       note: makeNote(w, event),
+      noteEn: makeNoteEn(w, event),
     }));
 
     totalDates += dates.length;

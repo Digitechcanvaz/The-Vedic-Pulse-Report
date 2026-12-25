@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import seoData from '../seo/seoData.json';
-import en from '../i18n/en.json';
-import evergreen from '../seo/evergreenContent.json';
+import hn from '../i18n/hn.json';
+import evergreen from '../seo/evergreenContent.hn.json';
 import { useConfig } from '../context/ConfigContext';
 
 const DEFAULT_SITE_URL = 'https://www.thevedicpulse.in';
@@ -94,7 +94,7 @@ export function SeoHead() {
     }
 
     const canonical = `${siteUrl}${page.path === '/' ? '/' : page.path}`;
-    const ogImage = `${siteUrl}/og-her.png`;
+    const ogImage = `${siteUrl}/og-him.png`;
     document.title = page.title;
     upsertMeta('name', 'description', page.description);
     upsertMeta('name', 'robots', 'index,follow');
@@ -132,7 +132,7 @@ export function SeoHead() {
           '@type': 'WebSite',
           name: seoData.brand,
           url: siteUrl,
-          inLanguage: 'en-IN',
+          inLanguage: 'hi-Latn',
         },
       );
     }
@@ -174,7 +174,7 @@ export function SeoHead() {
       page.guideSlug
         ? (evergreen.guides as Record<string, { faq?: { q: string; a: string }[] }>)[page.guideSlug]?.faq
         : undefined;
-    const faqs = page.useHomeFaq ? en.home.faq : page.faq ?? guideFaq;
+    const faqs = page.useHomeFaq ? hn.home.faq : page.faq ?? guideFaq;
     if (faqs && faqs.length > 0) {
       schemas.push({
         '@context': 'https://schema.org',

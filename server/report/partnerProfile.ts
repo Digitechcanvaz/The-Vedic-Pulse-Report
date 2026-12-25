@@ -1,4 +1,6 @@
 // Turns the chart's partner indicators into plain, everyday traits, so the free part and the paid report describe the same person.
+import { REGIONAL, type RegionalLang } from '../regional.js';
+import { LANGS } from '../config.js';
 import type { Chart } from '../astro/core.js';
 import type { Lang } from '../config.js';
 
@@ -38,17 +40,23 @@ export function partnerProfile(c: Chart, noOne = false): Record<string, unknown>
   };
 }
 
+type BaseLang = 'en' | 'hn' | 'hi' | 'bn';
 /** The one technical line under a section: calculated here, never written by the model. */
 export function chartLine(c: Chart, lang: Lang, id: string): string | null {
   const known = c.meta.timeKnown, cur = c.dasha.current as unknown as { md: string; ad: string };
-  if (id === 'first_glimpse') {
-    if (known) { const s = c.cusps[6]; return { en: `✦ From your chart: 7th house (partnership) in ${s.signVedic}, sub lord ${s.subLord}.`, hn: `✦ Aapki kundli se: 7th house (partner ka ghar) ${s.signVedic} mein, sub lord ${s.subLord}.`, hi: `✦ आपकी कुंडली से: सप्तम भाव (साथी का घर) ${s.signVedic} में, उप-स्वामी ${s.subLord}।`, bn: `✦ আপনার কুণ্ডলী থেকে: সপ্তম ভাব (সঙ্গীর ঘর) ${s.signVedic}, সাব লর্ড ${s.subLord}।` }[lang]; }
-    return { en: `✦ From your chart: Moon in ${c.moon.signVedic}. Add your birth time for a sharper picture.`, hn: `✦ Aapki kundli se: Chandra ${c.moon.signVedic} mein. Birth time daalne par tasveer aur saaf hogi.`, hi: `✦ आपकी कुंडली से: चंद्र ${c.moon.signVedic} में। जन्म समय डालने पर तस्वीर और साफ़ होगी।`, bn: `✦ আপনার কুণ্ডলী থেকে: চন্দ্র ${c.moon.signVedic}। জন্ম সময় দিলে ছবি আরও স্পষ্ট হবে।` }[lang];
+  if (lang in REGIONAL) {
+    const [seventh, moon, dasha] = REGIONAL[lang as RegionalLang].chart, s = known ? c.cusps[6] : null;
+    if (id === 'first_glimpse') return s ? seventh.replace('{s}', s.signVedic).replace('{l}', s.subLord) : moon.replace('{s}', c.moon.signVedic);
+    return id === 'hidden_signal' && known ? dasha.replace('{m}', cur.md).replace('{a}', cur.ad) : null;
   }
-  if (id === 'hidden_signal' && known) return { en: `✦ From your chart: you are in your ${cur.md} period, ${cur.ad} phase.`, hn: `✦ Aapki kundli se: abhi ${cur.md} mahadasha mein ${cur.ad} ka samay chal raha hai.`, hi: `✦ आपकी कुंडली से: अभी ${cur.md} महादशा में ${cur.ad} का समय चल रहा है।`, bn: `✦ আপনার কুণ্ডলী থেকে: এখন ${cur.md} মহাদশায় ${cur.ad}-এর সময় চলছে।` }[lang];
+  if (id === 'first_glimpse') {
+    if (known) { const s = c.cusps[6]; return { en: `✦ From your chart: 7th house (partnership) in ${s.signVedic}, sub lord ${s.subLord}.`, hn: `✦ Aapki kundli se: 7th house (partner ka ghar) ${s.signVedic} mein, sub lord ${s.subLord}.`, hi: `✦ आपकी कुंडली से: सप्तम भाव (साथी का घर) ${s.signVedic} में, उप-स्वामी ${s.subLord}।`, bn: `✦ আপনার কুণ্ডলী থেকে: সপ্তম ভাব (সঙ্গীর ঘর) ${s.signVedic}, সাব লর্ড ${s.subLord}।` }[lang as BaseLang]; }
+    return { en: `✦ From your chart: Moon in ${c.moon.signVedic}. Add your birth time for a sharper picture.`, hn: `✦ Aapki kundli se: Chandra ${c.moon.signVedic} mein. Birth time daalne par tasveer aur saaf hogi.`, hi: `✦ आपकी कुंडली से: चंद्र ${c.moon.signVedic} में। जन्म समय डालने पर तस्वीर और साफ़ होगी।`, bn: `✦ আপনার কুণ্ডলী থেকে: চন্দ্র ${c.moon.signVedic}। জন্ম সময় দিলে ছবি আরও স্পষ্ট হবে।` }[lang as BaseLang];
+  }
+  if (id === 'hidden_signal' && known) return { en: `✦ From your chart: you are in your ${cur.md} period, ${cur.ad} phase.`, hn: `✦ Aapki kundli se: abhi ${cur.md} mahadasha mein ${cur.ad} ka samay chal raha hai.`, hi: `✦ आपकी कुंडली से: अभी ${cur.md} महादशा में ${cur.ad} का समय चल रहा है।`, bn: `✦ আপনার কুণ্ডলী থেকে: এখন ${cur.md} মহাদশায় ${cur.ad}-এর সময় চলছে।` }[lang as BaseLang];
   return null;
 }
-export const chartLines = (c: Chart): Record<Lang, Record<string, string>> => Object.fromEntries((['en', 'hn', 'hi', 'bn'] as Lang[]).map((l) => [l, Object.fromEntries(['first_glimpse', 'hidden_signal'].flatMap((id) => { const x = chartLine(c, l, id); return x ? [[id, x]] : []; }))])) as Record<Lang, Record<string, string>>;
+export const chartLines = (c: Chart): Record<Lang, Record<string, string>> => Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(['first_glimpse', 'hidden_signal'].flatMap((id) => { const x = chartLine(c, l, id); return x ? [[id, x]] : []; }))])) as Record<Lang, Record<string, string>>;
 /** Removes any chart line the model wrote and adds ours. */
 export function withChartLine(body: string, line: string | undefined): string {
   const clean = body.split('✦')[0].trim();

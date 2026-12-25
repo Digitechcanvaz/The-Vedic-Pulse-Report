@@ -24,7 +24,7 @@
   --color-sky: #191547;
 
   --font-display: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Tamil", "Noto Sans Telugu", sans-serif;
 }
 
 /* Self-hosted subsetted display font (Latin, weight 600 only — zero external render-blocking request) */
@@ -134,6 +134,42 @@
   [lang="bn"] label,
   [lang="bn"] td,
   [lang="bn"] th,
+  [lang="mr"] button,
+  [lang="mr"] a,
+  [lang="mr"] h1,
+  [lang="mr"] h2,
+  [lang="mr"] h3,
+  [lang="mr"] p,
+  [lang="mr"] li,
+  [lang="mr"] span,
+  [lang="mr"] label,
+  [lang="gu"] button,
+  [lang="gu"] a,
+  [lang="gu"] h1,
+  [lang="gu"] h2,
+  [lang="gu"] h3,
+  [lang="gu"] p,
+  [lang="gu"] li,
+  [lang="gu"] span,
+  [lang="gu"] label,
+  [lang="ta"] button,
+  [lang="ta"] a,
+  [lang="ta"] h1,
+  [lang="ta"] h2,
+  [lang="ta"] h3,
+  [lang="ta"] p,
+  [lang="ta"] li,
+  [lang="ta"] span,
+  [lang="ta"] label,
+  [lang="te"] button,
+  [lang="te"] a,
+  [lang="te"] h1,
+  [lang="te"] h2,
+  [lang="te"] h3,
+  [lang="te"] p,
+  [lang="te"] li,
+  [lang="te"] span,
+  [lang="te"] label,
   [lang="hi-Latn"] button,
   [lang="hi-Latn"] a,
   [lang="hi-Latn"] p,
@@ -946,3 +982,9 @@ main textarea:focus {
 .vp-flash { animation: vp-flash .8s ease-in-out 3; }
 @keyframes vp-flash { 0%, 100% { box-shadow: 0 0 0 6px rgba(248,113,113,0); background-color: rgba(248,113,113,0); } 50% { box-shadow: 0 0 0 6px rgba(248,113,113,.85); background-color: rgba(248,113,113,.22); } }
 @media (prefers-reduced-motion: reduce) { .vp-flash { animation: none; box-shadow: 0 0 0 4px rgba(248,113,113,.85); } }
+
+/* Indian scripts have marks above and below the line, and longer words: give headings room. */
+:is([lang="hi"], [lang="bn"], [lang="mr"], [lang="gu"], [lang="te"]) :is(h1, h2, h3, .font-display) { line-height: 1.35; }
+[lang="ta"] :is(h1, h2, h3, .font-display) { line-height: 1.35; }
+:is([lang="ta"], [lang="te"]) h1 { font-size: 1.7rem; }
+@media (min-width: 640px) { :is([lang="ta"], [lang="te"]) h1 { font-size: 2.4rem; } }

@@ -30,7 +30,8 @@
           "nakshatra": "Revati",
           "yoga": "Shiva",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shiva yoga, window of about 4 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Shiva yoga, lagbhag 4 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Shiva yoga, window of about 4 hours (good for griha pravesh)."
         },
         {
           "date": "2027-01-20",
@@ -44,7 +45,8 @@
           "nakshatra": "Mrigashira",
           "yoga": "Indra",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Indra yoga, window of about 5.3 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Indra yoga, lagbhag 5.3 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Indra yoga, window of about 5.3 hours (good for griha pravesh)."
         },
         {
           "date": "2027-01-28",
@@ -58,7 +60,8 @@
           "nakshatra": "Chitra",
           "yoga": "Dhriti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Dhriti yoga, window of about 1.1 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Dhriti yoga, lagbhag 1.1 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Dhriti yoga, window of about 1.1 hours (good for griha pravesh)."
         }
       ]
     },
@@ -79,7 +82,8 @@
           "nakshatra": "Revati",
           "yoga": "Sadhya",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Sadhya yoga, window of about 7 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Sadhya yoga, lagbhag 7 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Sadhya yoga, window of about 7 hours (good for griha pravesh)."
         },
         {
           "date": "2027-02-22",
@@ -93,7 +97,8 @@
           "nakshatra": "Uttara Phalguni",
           "yoga": "Dhriti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Dhriti yoga, window of about 9.3 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Dhriti yoga, lagbhag 9.3 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Dhriti yoga, window of about 9.3 hours (good for griha pravesh)."
         },
         {
           "date": "2027-02-25",
@@ -107,7 +112,8 @@
           "nakshatra": "Chitra",
           "yoga": "Vriddhi",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Vriddhi yoga, window of about 2.8 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Vriddhi yoga, lagbhag 2.8 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Vriddhi yoga, window of about 2.8 hours (good for griha pravesh)."
         }
       ]
     },
@@ -128,7 +134,8 @@
           "nakshatra": "Uttara Ashadha",
           "yoga": "Variyana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Variyana yoga, window of about 7.3 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Variyana yoga, lagbhag 7.3 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Variyana yoga, window of about 7.3 hours (good for griha pravesh)."
         },
         {
           "date": "2027-03-06",
@@ -142,7 +149,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Shiva",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shiva yoga, window of about 3 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Shiva yoga, lagbhag 3 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Shiva yoga, window of about 3 hours (good for griha pravesh)."
         },
         {
           "date": "2027-03-10",
@@ -156,7 +164,8 @@
           "nakshatra": "Uttara Bhadrapada",
           "yoga": "Shukla",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Shukla yoga, window of about 5.9 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Shukla yoga, lagbhag 5.9 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Shukla yoga, window of about 5.9 hours (good for griha pravesh)."
         },
         {
           "date": "2027-03-11",
@@ -170,7 +179,8 @@
           "nakshatra": "Revati",
           "yoga": "Brahma",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Brahma yoga, window of about 4.8 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Brahma yoga, lagbhag 4.8 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Brahma yoga, window of about 4.8 hours (good for griha pravesh)."
         },
         {
           "date": "2027-03-15",
@@ -184,7 +194,8 @@
           "nakshatra": "Rohini",
           "yoga": "Priti",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Priti yoga, window of about 1.5 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Priti yoga, lagbhag 1.5 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Priti yoga, window of about 1.5 hours (good for griha pravesh)."
         }
       ]
     },
@@ -205,7 +216,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Variyana",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Variyana yoga, window of about 1.7 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Variyana yoga, lagbhag 1.7 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Variyana yoga, window of about 1.7 hours (good for griha pravesh)."
         },
         {
           "date": "2027-04-28",
@@ -219,7 +231,8 @@
           "nakshatra": "Uttara Ashadha",
           "yoga": "Sadhya",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Sadhya yoga, window of about 6.7 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Sadhya yoga, lagbhag 6.7 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Sadhya yoga, window of about 6.7 hours (good for griha pravesh)."
         },
         {
           "date": "2027-04-30",
@@ -233,7 +246,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Shukla",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shukla yoga, window of about 4.7 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Shukla yoga, lagbhag 4.7 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Shukla yoga, window of about 4.7 hours (good for griha pravesh)."
         }
       ]
     },
@@ -254,7 +268,8 @@
           "nakshatra": "Shatabhisha",
           "yoga": "Indra",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Indra yoga, window of about 3.1 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Indra yoga, lagbhag 3.1 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Indra yoga, window of about 3.1 hours (good for griha pravesh)."
         },
         {
           "date": "2027-05-15",
@@ -268,7 +283,8 @@
           "nakshatra": "Uttara Phalguni",
           "yoga": "Harshana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Harshana yoga, window of about 10.1 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Harshana yoga, lagbhag 10.1 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Harshana yoga, window of about 10.1 hours (good for griha pravesh)."
         },
         {
           "date": "2027-05-17",
@@ -282,7 +298,8 @@
           "nakshatra": "Chitra",
           "yoga": "Siddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddhi yoga, window of about 10.7 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Siddhi yoga, lagbhag 10.7 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Siddhi yoga, window of about 10.7 hours (good for griha pravesh)."
         },
         {
           "date": "2027-05-27",
@@ -296,7 +313,8 @@
           "nakshatra": "Dhanishta",
           "yoga": "Indra",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Indra yoga, window of about 4.9 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Indra yoga, lagbhag 4.9 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Indra yoga, window of about 4.9 hours (good for griha pravesh)."
         },
         {
           "date": "2027-05-31",
@@ -310,7 +328,8 @@
           "nakshatra": "Uttara Bhadrapada",
           "yoga": "Ayushman",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Ayushman yoga, window of about 12.2 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Ayushman yoga, lagbhag 12.2 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Ayushman yoga, window of about 12.2 hours (good for griha pravesh)."
         }
       ]
     },
@@ -331,7 +350,8 @@
           "nakshatra": "Chitra",
           "yoga": "Variyana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Variyana yoga, window of about 1.8 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Variyana yoga, lagbhag 1.8 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Variyana yoga, window of about 1.8 hours (good for griha pravesh)."
         },
         {
           "date": "2027-06-16",
@@ -345,7 +365,8 @@
           "nakshatra": "Anuradha",
           "yoga": "Siddha",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddha yoga, window of about 2.6 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Siddha yoga, lagbhag 2.6 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Siddha yoga, window of about 2.6 hours (good for griha pravesh)."
         },
         {
           "date": "2027-06-21",
@@ -359,7 +380,8 @@
           "nakshatra": "Uttara Ashadha",
           "yoga": "Indra",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Indra yoga, window of about 13.5 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Indra yoga, lagbhag 13.5 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Indra yoga, window of about 13.5 hours (good for griha pravesh)."
         },
         {
           "date": "2027-06-24",
@@ -373,7 +395,8 @@
           "nakshatra": "Shatabhisha",
           "yoga": "Priti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Priti yoga, window of about 6.5 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Priti yoga, lagbhag 6.5 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Priti yoga, window of about 6.5 hours (good for griha pravesh)."
         },
         {
           "date": "2027-06-25",
@@ -387,7 +410,8 @@
           "nakshatra": "Shatabhisha",
           "yoga": "Priti",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Priti yoga, window of about 5.3 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Priti yoga, lagbhag 5.3 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Priti yoga, window of about 5.3 hours (good for griha pravesh)."
         },
         {
           "date": "2027-06-26",
@@ -401,7 +425,8 @@
           "nakshatra": "Uttara Bhadrapada",
           "yoga": "Saubhagya",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Saubhagya yoga, window of about 2.5 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Saubhagya yoga, lagbhag 2.5 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Saubhagya yoga, window of about 2.5 hours (good for griha pravesh)."
         }
       ]
     },
@@ -446,7 +471,8 @@
           "nakshatra": "Revati",
           "yoga": "Siddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Siddhi yoga, window of about 1.3 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Siddhi yoga, lagbhag 1.3 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Siddhi yoga, window of about 1.3 hours (good for griha pravesh)."
         },
         {
           "date": "2027-11-15",
@@ -460,7 +486,8 @@
           "nakshatra": "Rohini",
           "yoga": "Shiva",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Shiva yoga, window of about 5.1 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Shiva yoga, lagbhag 5.1 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Shiva yoga, window of about 5.1 hours (good for griha pravesh)."
         },
         {
           "date": "2027-11-24",
@@ -474,7 +501,8 @@
           "nakshatra": "Chitra",
           "yoga": "Ayushman",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Ayushman yoga, window of about 1.5 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Ayushman yoga, lagbhag 1.5 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Ayushman yoga, window of about 1.5 hours (good for griha pravesh)."
         },
         {
           "date": "2027-11-25",
@@ -488,7 +516,8 @@
           "nakshatra": "Chitra",
           "yoga": "Ayushman",
           "paksha": "Krishna",
-          "note": "Krishna Paksha, Ayushman yoga, window of about 6.7 hours (good for griha pravesh)."
+          "note": "Krishna Paksha, Ayushman yoga, lagbhag 6.7 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Krishna Paksha, Ayushman yoga, window of about 6.7 hours (good for griha pravesh)."
         }
       ]
     },
@@ -509,7 +538,8 @@
           "nakshatra": "Uttara Ashadha",
           "yoga": "Vriddhi",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Vriddhi yoga, window of about 5.6 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Vriddhi yoga, lagbhag 5.6 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Vriddhi yoga, window of about 5.6 hours (good for griha pravesh)."
         },
         {
           "date": "2027-12-09",
@@ -523,7 +553,8 @@
           "nakshatra": "Revati",
           "yoga": "Variyana",
           "paksha": "Shukla",
-          "note": "Shukla Paksha, Variyana yoga, window of about 6.5 hours (good for griha pravesh)."
+          "note": "Shukla Paksha, Variyana yoga, lagbhag 6.5 ghante ka window (Griha Pravesh ke liye shubh).",
+          "noteEn": "Shukla Paksha, Variyana yoga, window of about 6.5 hours (good for griha pravesh)."
         }
       ]
     }

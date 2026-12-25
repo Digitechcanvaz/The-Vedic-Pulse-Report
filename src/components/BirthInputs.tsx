@@ -1,4 +1,4 @@
-import { useI18n, monthName } from '../i18n';
+import { LOCALES, useI18n, monthName } from '../i18n';
 
 export interface DateParts {
   day: string;
@@ -150,7 +150,7 @@ export function TimeSelects({
 
   const isoDate = dateValue ? datePartsToISO(dateValue) : null;
   const formattedDate = isoDate
-    ? new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : lang === 'bn' ? 'bn-IN' : 'en-IN', {
+    ? new Intl.DateTimeFormat(LOCALES[lang], {
         day: 'numeric',
         month: 'short',
         year: 'numeric',

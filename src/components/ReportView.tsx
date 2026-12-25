@@ -13,7 +13,7 @@ import type {
 import { KundliCard } from './KundliCard';
 import { TarotFace } from './TarotCard';
 import { phrase, term } from '../i18n/astroTerms';
-import { formatMonthYear, formatWallDate, formatWallDateTime, formatWallTime, translateIn } from '../i18n';
+import { formatMonthYear, formatWallDate, formatWallDateTime, formatWallTime, pack, translateIn } from '../i18n';
 
 interface Props {
   order: PublicOrder;
@@ -286,7 +286,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
       >
         <div className="text-xs uppercase tracking-[0.2em] text-gold font-semibold">{config.brand}</div>
         <h1 className={`font-display text-3xl sm:text-4xl font-semibold leading-tight ${isPdf ? 'text-[#F4F1FF]' : 'text-cosmic-text'}`}>
-          {order.productName}
+          {order.product === 'mind' && rLang !== 'en' ? pack(rLang)?.mindName ?? 'Partner Reading' : order.productName}
         </h1>
         <div className={`pt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm ${isPdf ? 'border-white/20' : 'border-cosmic-text/15'}`}>
           <div>
@@ -866,7 +866,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
               .map((p) => p.trim())
               .filter(Boolean)
               .map((para, i) => (
-                <p key={i} className={para.startsWith('✦') ? 'text-sm text-gold-light' : undefined}>{para}</p>
+                <p key={i} className={para.startsWith('✦') ? 'text-sm text-gold-light' : undefined}>{para.startsWith('✦') ? phrase(para, rLang) : para}</p>
               ))}
           </div>
           {sec.keyPoints && sec.keyPoints.length > 0 && (
@@ -892,7 +892,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
       {/* 7. About this report */}
       <section className="avoid-break rounded-2xl border border-night/10 bg-card p-5 space-y-2 text-xs sm:text-sm text-muted">
         <h3 className="font-display text-xl font-semibold text-night">{t('report.aboutReportTitle')}</h3>
-        <p>{order.product === 'tarot' ? (rLang === 'en' ? 'Your cards were drawn at random from a full 78-card deck at the moment you picked them. This reading is for guidance and reflection. It does not guarantee any event or another person’s feelings, and is not medical, legal or financial advice.' : 'Aapke cards 78 cards ki poori deck se usi waqt random nikale gaye jab aapne unhe chuna. Yeh reading guidance aur sochne ke liye hai. Yeh kisi ghatna ya kisi aur ki feelings ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.') : t('report.aboutReportBody')}</p>
+        <p>{order.product === 'tarot' ? (pack(rLang) ? `${pack(rLang)!.tarot.faq[0][1]} ${pack(rLang)!.tarot.disc}` : rLang === 'en' ? 'Your cards were drawn at random from a full 78-card deck at the moment you picked them. This reading is for guidance and reflection. It does not guarantee any event or another person’s feelings, and is not medical, legal or financial advice.' : 'Aapke cards 78 cards ki poori deck se usi waqt random nikale gaye jab aapne unhe chuna. Yeh reading guidance aur sochne ke liye hai. Yeh kisi ghatna ya kisi aur ki feelings ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.') : t('report.aboutReportBody')}</p>
       </section>
 
       {/* 8. Receipt */}

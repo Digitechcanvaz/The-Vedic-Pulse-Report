@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Briefcase, ChevronRight, Compass, Gem, Heart, HeartCrack, Loader2, Lock, ShieldCheck, Smile, type LucideIcon } from 'lucide-react';
-import { api, ApiError, type TarotCardInfo, type TarotDraw, type TarotTopic } from '../lib/api';
+import { api, ApiError, type TarotCardInfo, type TarotDraw, type Lang, type TarotTopic } from '../lib/api';
 import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
-import { useI18n } from '../i18n';
+import { pack, useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { TarotBack, TarotFace } from '../components/TarotCard';
 import { Field, useFlag } from '../components/Field';
@@ -93,11 +93,22 @@ function Shuffling({ lines }: { lines: string[] }) {
   );
 }
 
+function copyFor(lang: Lang): (typeof COPY)['hn'] {
+  const r = lang === 'en' ? undefined : pack(lang)?.tarot;
+  if (!r) return lang === 'en' ? COPY.en : COPY.hn;
+  return {
+    ...COPY.hn, ...r, careLines: r.careLines as [string, string][],
+    left: (n) => (n === 1 ? r.left1 : r.leftN.replace('{n}', String(n))), resT: (n) => r.resT.replace('{n}', n),
+    majorsLine: (n) => (n === 1 ? r.majors1 : r.majorsN.replace('{n}', String(n))),
+    unlock: (p) => r.unlock.replace('{p}', String(p)), payBtn: (p) => r.payBtn.replace('{p}', String(p)),
+  };
+}
+
 export default function TarotPage() {
   const { lang } = useI18n();
   const { config } = useConfig();
   const [params] = useSearchParams();
-  const c = lang === 'en' ? COPY.en : COPY.hn;
+  const c = copyFor(lang);
   const price = config.products?.tarot?.price || 99;
 
   const [s, setS] = useState<Saved>(() => {

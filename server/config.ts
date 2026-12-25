@@ -1,6 +1,7 @@
 // server/config.ts — single source of truth for products, prices and environment.
 export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot';
-export type Lang = 'en' | 'hi' | 'bn' | 'hn';
+export const LANGS = ['hn', 'en', 'hi', 'bn', 'mr', 'gu', 'ta', 'te'] as const;
+export type Lang = (typeof LANGS)[number];
 
 /** Year sold as "Varshphal": from October onward we sell next year. */
 export function forecastYear(now = new Date()): number {

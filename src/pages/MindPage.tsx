@@ -5,7 +5,8 @@ import { api, ApiError, type Lang, type MindQuestion, type MindTeaser, type Plac
 import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
-import { useI18n } from '../i18n';
+import { pack, useI18n } from '../i18n';
+import { phrase } from '../i18n/astroTerms';
 import { useConfig } from '../context/ConfigContext';
 import { DateSelects, TimeSelects, datePartsToISO, timeComplete, timePartsTo24, type DateParts, type TimeParts } from '../components/BirthInputs';
 import { Field, useFlag } from '../components/Field';
@@ -175,7 +176,7 @@ export default function MindPage() {
   const [params] = useSearchParams();
   const payFailed = params.get('failed') === '1';
   const { config } = useConfig();
-  const c: Copy = (lang === 'en' ? COPY.en : COPY.hn) as Copy;
+  const c: Copy = (lang === 'en' ? COPY.en : { ...COPY.hn, ...pack(lang)?.mind }) as unknown as Copy;
   const price = config.products?.mind?.price || 21;
   const P = (s: string): string => s.replace(/\{p\}/g, String(price));
   const reportLang: Lang = lang;
@@ -452,7 +453,7 @@ export default function MindPage() {
             <article key={i} className="rounded-3xl border border-pink-300/25 bg-gradient-to-b from-pink-500/10 to-space-800/70 p-5 space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wide text-pink-200">{c.t_free}</div>
               <h2 className="font-display text-2xl font-semibold">{s.title}</h2>
-              {s.body.split(/\n\s*\n/).map((p, j) => (<p key={j} className={p.startsWith('✦') ? 'text-sm text-gold-light/90 pt-1' : 'text-[1.05rem] text-cosmic-text/95 leading-relaxed'}>{p}</p>))}
+              {s.body.split(/\n\s*\n/).map((p, j) => (<p key={j} className={p.startsWith('✦') ? 'text-sm text-gold-light/90 pt-1' : 'text-[1.05rem] text-cosmic-text/95 leading-relaxed'}>{p.startsWith('✦') ? phrase(p, lang) : p}</p>))}
             </article>
           ))}
 
@@ -461,7 +462,7 @@ export default function MindPage() {
               {d.teaser.locked.slice(0, 4).map((s) => (
                 <div key={s.id} className="space-y-2">
                   <div className="flex items-center gap-2"><Lock className="w-4 h-4 text-gold" /><h3 className="font-display text-xl font-semibold">{s.title}</h3></div>
-                  <p className="vp-blur-lock text-cosmic-text/90 leading-relaxed">{lang === 'en' ? FILLER_EN : FILLER}</p>
+                  <p className="vp-blur-lock text-cosmic-text/90 leading-relaxed">{lang === 'en' ? FILLER_EN : pack(lang) ? `${c.faq[0][1]} ${c.disc} ${c.faq[1][1]}` : FILLER}</p>
                 </div>
               ))}
             </div>

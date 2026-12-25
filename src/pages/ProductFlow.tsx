@@ -28,7 +28,7 @@ import { isAndroid, isInAppBrowser, openInExternalBrowser, store, trackingForOrd
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { term, phrase } from '../i18n/astroTerms';
-import { formatWallDate, formatWallTime, useI18n } from '../i18n';
+import { formatWallDate, formatWallTime, LANGS, useI18n } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import { GoldDivider, SparkleBurst } from '../components/CosmicUi';
 import {
@@ -116,7 +116,7 @@ function initialDraft(uiLang: Lang): DraftState {
     toDate: isoToParts(istTodayISO(89)),
     email: '',
     phone: '',
-    reportLang: uiLang || 'en',
+    reportLang: uiLang || 'hn',
   };
 }
 
@@ -1110,12 +1110,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
             <span className="block text-sm font-medium text-night">{t('flow.reportLangLabel')}</span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(
-                [
-                  { id: 'hn', label: 'Hinglish' },
-                  { id: 'en', label: 'English' },
-                  { id: 'hi', label: 'हिन्दी' },
-                  { id: 'bn', label: 'বাংলা' },
-                ] as const
+                LANGS
               ).map((item) => {
                 const active = draft.reportLang === item.id;
                 return (

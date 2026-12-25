@@ -12,62 +12,74 @@
     {
       "type": "kharmas",
       "title": "Kharmas (Sun in Dhanu)",
+      "titleEn": "Kharmas (Sun in Dhanu)",
       "fromDate": "2027-01-01",
       "toDate": "2027-01-14",
       "fromLabel": "1 Jan 2027",
       "toLabel": "14 Jan 2027",
       "days": 14,
-      "note": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
+      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai.",
+      "noteEn": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
     },
     {
       "type": "kharmas",
       "title": "Kharmas (Sun in Meena)",
+      "titleEn": "Kharmas (Sun in Meena)",
       "fromDate": "2027-03-16",
       "toDate": "2027-04-14",
       "fromLabel": "16 Mar 2027",
       "toLabel": "14 Apr 2027",
       "days": 30,
-      "note": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
+      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai.",
+      "noteEn": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
     },
     {
       "type": "shukra_asta",
       "title": "Shukra Asta (Venus combust)",
+      "titleEn": "Shukra Asta (Venus combust)",
       "fromDate": "2027-07-07",
       "toDate": "2027-09-17",
       "fromLabel": "7 Jul 2027",
       "toLabel": "17 Sep 2027",
       "days": 73,
-      "note": "Muhurats for weddings, engagements and griha pravesh are avoided during Shukra Asta."
+      "note": "Shukra Asta ke dauran shaadi, sagai aur griha pravesh ke muhurat avoid kiye jaate hain.",
+      "noteEn": "Muhurats for weddings, engagements and griha pravesh are avoided during Shukra Asta."
     },
     {
       "type": "chaturmas",
-      "title": "Chaturmas (Devshayani to Devutthana Ekadashi)",
+      "title": "Chaturmas (Devshayani se Devutthana Ekadashi)",
+      "titleEn": "Chaturmas (Devshayani to Devutthana Ekadashi)",
       "fromDate": "2027-07-14",
       "toDate": "2027-11-10",
       "fromLabel": "14 Jul 2027",
       "toLabel": "10 Nov 2027",
       "days": 120,
-      "note": "Ceremonies such as weddings, engagements and griha pravesh are not held during this time."
+      "note": "Is dauran vivah, sagai aur griha pravesh jaise manglik sanskar nahi kiye jaate.",
+      "noteEn": "Ceremonies such as weddings, engagements and griha pravesh are not held during this time."
     },
     {
       "type": "guru_asta",
       "title": "Guru Asta (Jupiter combust)",
+      "titleEn": "Guru Asta (Jupiter combust)",
       "fromDate": "2027-08-17",
       "toDate": "2027-09-14",
       "fromLabel": "17 Aug 2027",
       "toLabel": "14 Sep 2027",
       "days": 29,
-      "note": "Muhurats for weddings, engagements and griha pravesh are not taken during Guru Asta."
+      "note": "Guru Asta ke samay vivah, sagai aur griha pravesh ke shubh muhurat nahi liye jaate.",
+      "noteEn": "Muhurats for weddings, engagements and griha pravesh are not taken during Guru Asta."
     },
     {
       "type": "kharmas",
       "title": "Kharmas (Sun in Dhanu)",
+      "titleEn": "Kharmas (Sun in Dhanu)",
       "fromDate": "2027-12-17",
       "toDate": "2027-12-31",
       "fromLabel": "17 Dec 2027",
       "toLabel": "31 Dec 2027",
       "days": 15,
-      "note": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
+      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai.",
+      "noteEn": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
     }
   ]
 }

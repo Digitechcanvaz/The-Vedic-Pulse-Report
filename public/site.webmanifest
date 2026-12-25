@@ -1,12 +1,12 @@
 {
   "name": "The Vedic Pulse",
   "short_name": "Vedic Pulse",
-  "description": "Partner readings, tarot and KP astrology reports calculated with Swiss Ephemeris.",
+  "description": "Love reading, tarot aur KP astrology reports Hinglish aur aapki apni bhasha mein.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07061A",
   "theme_color": "#07061A",
-  "lang": "en",
+  "lang": "hi-Latn",
   "icons": [
     {
       "src": "/favicon.svg",

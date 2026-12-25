@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, ChevronRight, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import evergreen from '../seo/evergreenContent.json';
 import evergreenHn from '../seo/evergreenContent.hn.json';
-import seoData from '../seo/seoData.json';
+import seoData from '../seo/seoData.en.json';
 import { useI18n } from '../i18n';
 import { GoldDivider } from '../components/CosmicUi';
 
@@ -20,6 +20,7 @@ interface MuhuratDateRow {
   yoga: string;
   paksha: string;
   note: string;
+  noteEn: string;
 }
 
 interface MuhuratMonthData {
@@ -54,18 +55,18 @@ interface FaqItem {
 
 const RELATED_MUHURAT_LINKS = [
   { to: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
-  { to: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Vehicle Purchase Muhurat 2027' },
-  { to: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Opening Muhurat 2027' },
-  { to: '/shaadi-muhurat-2027', label: 'Wedding Muhurat 2027' },
-  { to: '/sagai-engagement-muhurat-2027', label: 'Engagement Muhurat 2027' },
+  { to: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Gaadi Kharidne ka Muhurat 2027' },
+  { to: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Shuru Karne ka Muhurat 2027' },
+  { to: '/shaadi-muhurat-2027', label: 'Shaadi Muhurat 2027' },
+  { to: '/sagai-engagement-muhurat-2027', label: 'Sagai & Engagement Muhurat 2027' },
   { to: '/kharmas-chaturmas-2027-dates', label: 'Kharmas & Chaturmas 2027 Dates' },
 ];
 
 const RELATED_GUIDE_LINKS = [
   { to: '/varshphal-2027', label: 'Varshphal 2027 Guide' },
-  { to: '/guna-milan-kya-hai', label: 'What Is Guna Milan?' },
+  { to: '/guna-milan-kya-hai', label: 'Guna Milan Kya Hai?' },
   { to: '/love-compatibility-by-date-of-birth', label: 'Love Compatibility by DOB' },
-  { to: '/kp-astrology-kya-hai', label: 'What Is KP Astrology?' },
+  { to: '/kp-astrology-kya-hai', label: 'KP Astrology Kya Hai?' },
 ];
 
 const PRODUCT_LINKS = [
@@ -258,7 +259,7 @@ export function MuhuratCalendarPage({
                           <td className="py-2.5 pr-3 text-gold-light font-medium whitespace-nowrap">{d.windowLabel}</td>
                           <td className="py-2.5 pr-3 text-cosmic-text/90 whitespace-nowrap">{d.tithi}</td>
                           <td className="py-2.5 pr-3 text-cosmic-text/90 whitespace-nowrap">{d.nakshatra}</td>
-                          <td className="py-2.5 text-muted">{d.note}</td>
+                          <td className="py-2.5 text-muted">{isHn ? d.note : d.noteEn}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -279,7 +280,7 @@ export function MuhuratCalendarPage({
                       <p className="text-cosmic-text/90">
                         <span className="text-muted">Tithi:</span> {d.tithi} · <span className="text-muted">Nakshatra:</span> {d.nakshatra}
                       </p>
-                      <p className="text-muted leading-snug">{d.note}</p>
+                      <p className="text-muted leading-snug">{isHn ? d.note : d.noteEn}</p>
                     </div>
                   ))}
                 </div>
@@ -453,6 +454,8 @@ interface BlockedJson {
     toLabel: string;
     days: number;
     note: string;
+    noteEn: string;
+    titleEn: string;
   }[];
 }
 
@@ -526,11 +529,11 @@ export function BlockedDatesPage({ data }: { data: BlockedJson }) {
             <tbody className="divide-y divide-cosmic-text/10">
               {b.periods.map((p, idx) => (
                 <tr key={idx}>
-                  <td className="py-3 pr-3 font-semibold text-cosmic-text">{p.title}</td>
+                  <td className="py-3 pr-3 font-semibold text-cosmic-text">{isHn ? p.title : p.titleEn}</td>
                   <td className="py-3 pr-3 text-gold-light whitespace-nowrap">{p.fromLabel}</td>
                   <td className="py-3 pr-3 text-gold-light whitespace-nowrap">{p.toLabel}</td>
                   <td className="py-3 pr-3 text-cosmic-text/90 whitespace-nowrap">{p.days}</td>
-                  <td className="py-3 text-muted">{p.note}</td>
+                  <td className="py-3 text-muted">{isHn ? p.note : p.noteEn}</td>
                 </tr>
               ))}
             </tbody>
@@ -541,11 +544,11 @@ export function BlockedDatesPage({ data }: { data: BlockedJson }) {
         <div className="sm:hidden space-y-2.5 pt-2">
           {b.periods.map((p, idx) => (
             <div key={idx} className="rounded-xl p-3.5 bg-space-900/75 border border-cosmic-text/12 space-y-1.5 text-sm">
-              <div className="font-semibold text-cosmic-text">{p.title}</div>
+              <div className="font-semibold text-cosmic-text">{isHn ? p.title : p.titleEn}</div>
               <p className="text-gold-light font-medium">
                 {p.fromLabel} – {p.toLabel} ({p.days} {isHn ? 'din' : 'days'})
               </p>
-              <p className="text-muted leading-snug">{p.note}</p>
+              <p className="text-muted leading-snug">{isHn ? p.note : p.noteEn}</p>
             </div>
           ))}
         </div>
