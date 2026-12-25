@@ -16,10 +16,10 @@ export type ReportInput =
   | { product: 'varshphal'; person: PersonIn }
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: string }
   | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
-  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] }
+  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; about?: 'he' | 'she'; question: MindQuestion; teaser?: { title: string; body: string }[] }
   | { product: 'tarot'; person: { name: string }; topic: TarotTopic; question: string; cards: number[]; readings: string[] };
-export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant';
-const QUESTION_TEXT: Record<MindQuestion, string> = { thinking_of_me: 'Is my partner/crush thinking about me?', loves_me: 'Do they truly love me?', will_marry: 'Will we end up together in marriage?', will_unite: 'Will we get together (or reconcile)?', why_distant: 'Why do they feel distant?' };
+export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant' | 'serious' | 'meet_someone';
+const QUESTION_TEXT: Record<MindQuestion, string> = { thinking_of_me: 'Is my partner/crush thinking about me?', loves_me: 'Do they truly love me?', will_marry: 'Will we end up together in marriage?', will_unite: 'Will we get together (or reconcile)?', why_distant: 'Why do they feel distant?', serious: 'Are they serious about me?', meet_someone: 'When could love come into my life?' };
 
 export class InputError extends Error {}
 const firstName = (n: string): string => n.trim().split(/\s+/)[0] || n;
@@ -126,7 +126,8 @@ async function mindData(input: Extract<ReportInput, { product: 'mind' }>): Promi
   const situation = input.status === 'relationship'
     ? `in a relationship for ${input.duration?.years ?? 0} years, ${input.duration?.months ?? 0} months, ${input.duration?.days ?? 0} days`
     : input.crush ? 'single, with a crush on someone' : 'single, not currently attached to anyone';
-  const ai = { name: firstName(input.person.name), gender: input.person.gender, situation, question: QUESTION_TEXT[input.question], chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
+  const noOne = input.status === 'single' && !input.crush && input.question !== 'will_unite';
+  const ai = { name: firstName(input.person.name), gender: input.person.gender, partnerPronoun: noOne ? 'none' : input.about ?? 'they', situation, question: QUESTION_TEXT[input.question], chart: compactChart(me), kpRelationshipCusps: cusps, favourablePeriods: fav, ...(input.teaser?.length ? { alreadyShownToUser: input.teaser } : {}) };
   return { display: { chart: chartSummary(me), kundli: kundliFacts(me), favourablePeriods: fav }, ai };
 }
 
@@ -228,7 +229,7 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
       try {
         const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(70000), systemInstruction: sys, responseMimeType: 'application/json', responseJsonSchema: REPORT_SCHEMA, temperature: 0.7, maxOutputTokens: 24000 } });
         const out = normalise(product, JSON.parse(res.text ?? ''));
-        if (product === 'mind') out.sections = out.sections.map((s) => ({ ...s, title: mindTitle(lang, s.id) }));
+        if (product === 'mind') out.sections = out.sections.map((s) => ({ ...s, title: mindTitle(lang, s.id, aiData.partnerPronoun) }));
         if (product === 'tarot' && SECTION_PLAN.tarot.slice(3).some((p) => !out.sections.some((s) => s.id === p.id && s.body.length > 5))) throw new Error('tarot report incomplete');
         return { ai: out, model };
       } catch (e) {
@@ -253,7 +254,7 @@ function trimToSentence(text: string, max: number): string {
 
 export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<string, unknown>): Promise<{ title: string; body: string }[]> {
   const plan = SECTION_PLAN.mind.slice(0, 2);
-  const mk = (): { title: string; body: string }[] => plan.map((s) => ({ title: mindTitle(lang, s.id), body: `${firstName(name)}, set GEMINI_API_KEY to see the real personalised preview text.` }));
+  const mk = (): { title: string; body: string }[] => plan.map((s) => ({ title: mindTitle(lang, s.id, aiData.partnerPronoun), body: `${firstName(name)}, set GEMINI_API_KEY to see the real personalised preview text.` }));
   const key = env('GEMINI_API_KEY');
   if (!key) { if (IS_PROD) throw new Error('GEMINI_API_KEY missing'); return mk(); }
   const { GoogleGenAI } = await import('@google/genai');
@@ -267,7 +268,7 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
       const res = await ai.models.generateContent({ model, contents: user, config: { abortSignal: AbortSignal.timeout(model.includes('lite') ? 12000 : 25000), systemInstruction: systemInstruction(lang, 'mind'), responseMimeType: 'application/json',
         responseSchema: { type: 'object', properties: { sections: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' } }, required: ['id', 'title', 'body'] } } }, required: ['sections'] } } });
       const j = JSON.parse(res.text ?? '') as { sections?: { id: string; title: string; body: string }[] };
-      const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id), body: trimToSentence(String(x.body).replace(/[*#]{1,3}/g, ''), 1200) }));
+      const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id, aiData.partnerPronoun), body: trimToSentence(String(x.body).replace(/[*#]{1,3}/g, ''), 1200) }));
       if (out.length === 2) return out;
       last = new Error('teaser incomplete');
     } catch (e) { last = e; console.warn(`[gemini-teaser] ${model} failed:`, (e as Error).message); }

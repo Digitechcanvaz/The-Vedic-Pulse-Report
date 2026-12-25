@@ -134,14 +134,14 @@ function buildSchemas(page, canonical, ogImage) {
 // First screen for the two ad landing pages: the real design with a working button, visible before the app has loaded.
 const HERO = {
   '/': {
-    wrap: 'background:radial-gradient(120% 80% at 50% 0%, rgba(219,39,119,.30), rgba(124,58,237,.18) 45%, transparent 75%)',
-    h1: 'Secretly find out — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">what is your partner thinking about you?</span>',
-    sub: 'Build your KP birth chart from your date of birth. Your chart shows the hidden signals of love, attraction and connection.',
+    wrap: 'background:radial-gradient(120% 80% at 50% 0%, rgba(236,72,153,.34), rgba(190,24,93,.18) 45%, transparent 75%)',
+    h1: 'Secretly find out — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">what is he really thinking about you?</span>',
+    sub: 'Waiting for his text? Trying to understand his silence? Your own birth chart shows the hidden signals of love, attraction and connection.',
     cta: 'Reveal it now', btn: 'vp-cta-love w-full min-h-[54px] rounded-2xl font-semibold text-lg max-w-sm mx-auto flex items-center justify-center', note: '2 minutes · completely private · instant result',
   },
   '/tarot': {
     wrap: '', h1: 'Hold one question in your heart. Pick 6 cards.', stage: 'trt-stage',
-    sub: 'What do they feel for you? What comes next? Choose the cards with your own hand and see what the tarot says.',
+    sub: 'What does he feel? Will he call? What comes next for you? Choose the cards with your own hand and see what the tarot says.',
     cta: 'Pick your cards', btn: 'trt-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: 'First 3 cards and their readings are free',
   },
 };
@@ -325,7 +325,7 @@ function replaceTag(html, regex, replacement) {
 function injectPageHtml(baseHtml, rawPage) {
   const page = resolvePageData(rawPage);
   const canonical = `${SITE_URL}${page.path === '/' ? '/' : page.path}`;
-  const ogImage = `${SITE_URL}/og-cover.png`;
+  const ogImage = `${SITE_URL}/og-her.png`;
   const schemas = buildSchemas(page, canonical, ogImage);
 
   let html = baseHtml;

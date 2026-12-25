@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Heart, Lock, Sparkles, ShieldCheck, Clock, Star, X, Loader2, ChevronRight, FileText } from 'lucide-react';
-import { api, ApiError, type Gender, type Lang, type MindQuestion, type MindTeaser, type Place, type ReportInput } from '../lib/api';
+import { api, ApiError, type Lang, type MindQuestion, type MindTeaser, type Place, type ReportInput } from '../lib/api';
 import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
@@ -16,14 +16,14 @@ import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 type Stage = 'hero' | 'details' | 'status' | 'question' | 'loading' | 'teaser';
 interface Draft {
   stage: Stage;
-  name: string; gender: Gender; dob: DateParts; tob: TimeParts; timeUnknown: boolean; place: Place | null;
+  name: string; about: 'he' | 'she'; dob: DateParts; tob: TimeParts; timeUnknown: boolean; place: Place | null;
   inRelationship: boolean | null; years: number; months: number; days: number; crush: boolean | null;
   question: MindQuestion | null;
   teaser: MindTeaser | null;
   email: string; phone: string;
 }
 const blank = (): Draft => ({
-  stage: 'hero', name: '', gender: 'female', dob: { day: '', month: '', year: '' }, tob: { hour: '', minute: '', ampm: '' }, timeUnknown: false, place: null,
+  stage: 'hero', name: '', about: 'he', dob: { day: '', month: '', year: '' }, tob: { hour: '', minute: '', ampm: '' }, timeUnknown: false, place: null,
   inRelationship: null, years: 0, months: 0, days: 0, crush: null, question: null, teaser: null, email: '', phone: '',
 });
 
@@ -31,28 +31,32 @@ const blank = (): Draft => ({
 const COPY = {
   hn: {
     badge: 'KP Astrology · Birth chart se',
-    h1a: 'Jaaniye chupke se —', h1b: 'aapka partner aapke baare mein kya soch raha hai?',
-    sub: 'Apni janm tithi se banaiye apna KP chart. Chart batata hai pyaar, lagaav aur rishte ke chhupe signal.',
+    h1a: 'Jaaniye chupke se —', h1b: 'woh aapke baare mein sach mein kya sochta hai?',
+    sub: 'Uske message ka intezaar? Uski khamoshi ka matlab? Aapki janm kundli pyaar, lagaav aur rishte ke chhupe signal dikhati hai.',
     cta: 'Abhi jaaniye', ctaNote: '2 minute · bilkul private · turant result',
-    trust: ['Swiss Ephemeris se exact chart', 'KP (Krishnamurti) paddhati', 'Aapki details private rehti hain'],
-    howT: 'Kaise kaam karta hai', how: [['Apni janm details daalein', 'Sirf aapki date, time aur jagah. Partner ki koi detail nahi chahiye.'], ['2 chhote sawaal', 'Rishte ki sthiti aur aapka sabse bada sawaal.'], ['Apna reading dekhein', 'Pehla hissa turant free. Poori reading ek chhote payment ke baad.']],
-    seeT: 'Reading mein kya milta hai', see: ['Aapke chart mein rishte ke chhupe signal', 'Woh kya sochte/sochti hain jab aap saath nahi hote', 'Unka sapna aur aapke beech ki rukawat', 'Aapke sawaal ka seedha jawab', 'Kab milega saaf signal — exact dates', 'Aap abhi kya kar sakte hain — 5 steps'],
+    trust: ['Use kabhi pata nahi chalega. Hum kisi se contact nahi karte', 'Sirf aapki janm details chahiye', 'Na dar, na mehenge upay'],
+    howT: 'Kaise kaam karta hai', how: [['Apni janm details daalein', 'Sirf aapki date, time aur jagah. Uski koi detail nahi chahiye.'], ['2 chhote sawaal', 'Rishte ki sthiti aur aapka sabse bada sawaal.'], ['Apna reading dekhein', 'Pehla hissa turant free. Poori reading ek chhote payment ke baad.']],
+    seeT: 'Reading mein kya milta hai', see: ['Aapke chart mein rishte ke chhupe signal', 'Jab aap saath nahi hoti, woh kya sochta hai', 'Uske dil ka sapna, aur beech ki rukawat', 'Aapke sawaal ka seedha jawab', 'Kab milega saaf signal — exact dates', 'Aap abhi kya kar sakte hain — 5 steps'],
     faqT: 'Aksar poochhe jaane wale sawaal', faq: [
-      ['Kya yeh sach mein partner ka dimaag padh leta hai?', 'Nahi — koi bhi nahi padh sakta. Yeh aapki birth details ke KP chart ka reading hai: aapke chart ke love houses aur dasha batate hain ki rishta kaisa mehsoos hota hai aur kis taraf ja sakta hai. Yeh guidance aur reflection ke liye hai, guarantee nahi.'],
+      ['Kya yeh sach mein uska dimaag padh leta hai?', 'Nahi — koi bhi nahi padh sakta. Yeh aapki birth details ke KP chart ka reading hai: aapke chart ke love houses aur dasha batate hain ki rishta kaisa mehsoos hota hai aur kis taraf ja sakta hai. Yeh guidance aur reflection ke liye hai, guarantee nahi.'],
       ['Free mein kya milta hai?', 'Aapke chart ke hisaab se personalised pehla hissa (~30%) free hai. Baaki hissa ek baar ke payment ke baad khulta hai. Price aapko payment se pehle saaf dikhega.'],
       ['Payment ke baad kya milta hai?', 'Poori reading turant khulti hai, email par link aata hai aur PDF download kar sakte hain.'],
+      ['Kya use pata chalega?', 'Nahi. Hum uska naam ya number nahi maangte aur kabhi contact nahi karte. Aapki reading sirf aapke private link se khulti hai.'],
       ['Mera data safe hai?', 'Aapki details sirf aapka chart banane ke liye use hoti hain. Payment Razorpay se hota hai (UPI, card, netbanking).'],
     ],
     disc: 'Yeh service astrology par aadharit guidance aur manoranjan ke liye hai. Yeh kisi ke vichaar ya bhavishya ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.',
-    d_title: 'Pehle aapka chart banate hain', d_sub: 'Sirf aapki details chahiye. Partner ki koi detail nahi chahiye.',
-    name: 'Aapka naam', gender: 'Aapka gender', g: { female: 'Female', male: 'Male', other: 'Other' },
+    d_title: 'Pehle aapka chart banate hain', d_sub: 'Sirf aapki details chahiye. Uski koi detail nahi chahiye.',
+    name: 'Aapka naam', about: 'Yeh reading kiske baare mein hai?', he: 'Woh ladka', she: 'Woh ladki',
     dob: 'Aapki janm tithi', tob: 'Aapka janm samay', place: 'Aapka janm sthan', placeHint: 'Apna shehar list se chunein',
     next: 'Aage badhein', back: 'Peeche',
-    s_title: 'Ek chhota sa sawaal', s_q: 'Kya aap abhi kisi rishte mein hain?', yes: 'Haan', no: 'Nahi',
+    s_title: 'Apne dil ki baat bataiye', s_q: 'Kya aap abhi kisi rishte mein hain?', yes: 'Haan', no: 'Nahi',
     dur_t: 'Aap kitne waqt se saath hain?', dur_sub: 'Anumaan bhi chalega.', years: 'Saal', months: 'Mahine', days: 'Din',
     crush_t: 'Kya aapko kisi par crush hai?', crush_sub: 'Is se reading aapke liye aur personal banti hai.', cont: 'Jaari rakhein',
     q_title: 'Aapka sabse bada sawaal kaun sa hai?', q_sub: 'Reading mein isi ka jawab milega.',
-    qs: { thinking_of_me: 'Kya woh mere baare mein soch rahe/rahi hain?', loves_me: 'Kya woh sach mein mujhse pyaar karte/karti hain?', will_marry: 'Kya hum shaadi tak pahunchenge?', will_unite: 'Kya hum saath honge (ya wapas milenge)?', why_distant: 'Woh door-door kyun lagte/lagti hain?' },
+    qs: {
+      he: { thinking_of_me: 'Kya woh abhi mere baare mein soch raha hai?', loves_me: 'Kya woh sach mein mujhse pyaar karta hai?', likes_me: 'Kya use bhi main pasand hoon?', serious: 'Kya woh mujhe lekar serious hai?', will_marry: 'Kya hum shaadi ki taraf badh rahe hain?', will_unite: 'Kya hum saath honge, ya woh wapas aayega?', why_distant: 'Woh door-door kyun ho gaya hai?', meet_someone: 'Meri zindagi mein pyaar kab aa sakta hai?', marriage_me: 'Meri kundli shaadi ke baare mein kya kehti hai?' },
+      she: { thinking_of_me: 'Kya woh abhi mere baare mein soch rahi hai?', loves_me: 'Kya woh sach mein mujhse pyaar karti hai?', likes_me: 'Kya use bhi main pasand hoon?', serious: 'Kya woh mujhe lekar serious hai?', will_marry: 'Kya hum shaadi ki taraf badh rahe hain?', will_unite: 'Kya hum saath honge, ya woh wapas aayegi?', why_distant: 'Woh door-door kyun ho gayi hai?', meet_someone: 'Meri zindagi mein pyaar kab aa sakta hai?', marriage_me: 'Meri kundli shaadi ke baare mein kya kehti hai?' },
+    },
     reveal: 'Meri reading dikhaiye',
     load: ['Aapka KP chart ban raha hai…', 'Venus aur Chandra ki sthiti dekh rahe hain…', '5th, 7th aur 11th house ke sub lord padh rahe hain…', 'Aapki reading likh rahe hain…'],
     t_ready: 'aapki reading ready hai', t_free: 'Free hissa', t_pct: '30% khula hai — baaki 70% locked',
@@ -68,28 +72,32 @@ const COPY = {
   },
   en: {
     badge: 'KP Astrology · From your birth chart',
-    h1a: 'Secretly find out —', h1b: 'what is your partner thinking about you?',
-    sub: 'Build your KP birth chart from your date of birth. Your chart shows the hidden signals of love, attraction and connection.',
+    h1a: 'Secretly find out —', h1b: 'what is he really thinking about you?',
+    sub: 'Waiting for his text? Trying to understand his silence? Your own birth chart shows the hidden signals of love, attraction and connection.',
     cta: 'Reveal it now', ctaNote: '2 minutes · completely private · instant result',
-    trust: ['Exact chart with Swiss Ephemeris', 'KP (Krishnamurti) method', 'Your details stay private'],
-    howT: 'How it works', how: [['Enter your birth details', 'Only your date, time and place. Nothing about your partner.'], ['Two quick questions', 'Your relationship status and your biggest question.'], ['See your reading', 'The first part is free. The full reading opens after a small payment.']],
-    seeT: 'What your reading includes', see: ['Hidden signals about love in your chart', 'What they may think about you when you are apart', 'The dream they may carry and what holds you back', 'A direct answer to your question', 'When the signal gets clearer — exact dates', 'What you can do now — 5 steps'],
+    trust: ['He will never know. We contact no one', 'Only your birth details are needed', 'No fear, no expensive remedies'],
+    howT: 'How it works', how: [['Enter your birth details', 'Only your date, time and place. Nothing about him.'], ['Two quick questions', 'Your relationship status and your biggest question.'], ['See your reading', 'The first part is free. The full reading opens after a small payment.']],
+    seeT: 'What your reading includes', see: ['Hidden signals about love in your chart', 'What he may think about you when you are apart', 'The dream he may carry, and what holds you back', 'A direct answer to your question', 'When the signal gets clearer — exact dates', 'What you can do now — 5 steps'],
     faqT: 'Frequently asked questions', faq: [
-      ['Can this really read my partner’s mind?', 'No — nobody can. This is an astrological reading of your own birth chart: its love houses and running periods describe how the connection tends to feel and where it may head. It is guidance for reflection, not a guarantee.'],
+      ['Can this really read his mind?', 'No — nobody can. This is an astrological reading of your own birth chart: its love houses and running periods describe how the connection tends to feel and where it may head. It is guidance for reflection, not a guarantee.'],
       ['What do I get for free?', 'A personalised first part (about 30%) is free. The rest unlocks after a one-time payment. You see the price before you pay.'],
       ['What do I get after paying?', 'The full reading opens instantly, a link is emailed to you and you can download a PDF.'],
+      ['Will he find out?', 'No. We never ask for his name or number and never contact him. Your reading opens only through your own private link.'],
       ['Is my data safe?', 'Your details are used only to build your chart. Payment is handled by Razorpay (UPI, card, netbanking).'],
     ],
     disc: 'This service is astrology-based guidance and entertainment. It does not guarantee anyone’s thoughts or your future, and it is not medical, legal or financial advice.',
-    d_title: 'First, let us build your chart', d_sub: 'We only need your details. Nothing about your partner.',
-    name: 'Your name', gender: 'Your gender', g: { female: 'Female', male: 'Male', other: 'Other' },
+    d_title: 'First, let us build your chart', d_sub: 'We only need your details. Nothing about him.',
+    name: 'Your name', about: 'Who is on your mind?', he: 'Him', she: 'Her',
     dob: 'Your date of birth', tob: 'Your time of birth', place: 'Your place of birth', placeHint: 'Pick your city from the list',
     next: 'Continue', back: 'Back',
-    s_title: 'One quick question', s_q: 'Are you in a relationship right now?', yes: 'Yes', no: 'No',
+    s_title: 'Tell us about your heart', s_q: 'Are you in a relationship right now?', yes: 'Yes', no: 'No',
     dur_t: 'How long have you been together?', dur_sub: 'An estimate is fine.', years: 'Years', months: 'Months', days: 'Days',
     crush_t: 'Do you have a crush on someone?', crush_sub: 'This makes your reading more personal.', cont: 'Continue',
     q_title: 'What is your biggest question?', q_sub: 'Your reading will answer this.',
-    qs: { thinking_of_me: 'Are they thinking about me?', loves_me: 'Do they truly love me?', will_marry: 'Will we end up married?', will_unite: 'Will we get together (or reconcile)?', why_distant: 'Why do they feel distant?' },
+    qs: {
+      he: { thinking_of_me: 'Is he thinking about me right now?', loves_me: 'Does he truly love me?', likes_me: 'Does he like me too?', serious: 'Is he serious about me?', will_marry: 'Are we moving towards marriage?', will_unite: 'Will we be together, or will he come back?', why_distant: 'Why has he become distant?', meet_someone: 'When could love come into my life?', marriage_me: 'What does my chart say about marriage?' },
+      she: { thinking_of_me: 'Is she thinking about me right now?', loves_me: 'Does she truly love me?', likes_me: 'Does she like me too?', serious: 'Is she serious about me?', will_marry: 'Are we moving towards marriage?', will_unite: 'Will we be together, or will she come back?', why_distant: 'Why has she become distant?', meet_someone: 'When could love come into my life?', marriage_me: 'What does my chart say about marriage?' },
+    },
     reveal: 'Show my reading',
     load: ['Building your KP chart…', 'Checking Venus and Moon…', 'Reading the 5th, 7th and 11th house sub lords…', 'Writing your reading…'],
     t_ready: 'your reading is ready', t_free: 'Free part', t_pct: '30% unlocked — 70% locked',
@@ -105,7 +113,13 @@ const COPY = {
   },
 } as const;
 type Copy = (typeof COPY)['hn'];
-const QUESTIONS: MindQuestion[] = ['thinking_of_me', 'loves_me', 'will_marry', 'will_unite', 'why_distant'];
+type Label = MindQuestion | 'likes_me' | 'marriage_me';
+/** The questions that fit her situation: [what the server is asked, how it is worded]. */
+function questionsFor(inRelationship: boolean | null, crush: boolean | null): [MindQuestion, Label][] {
+  if (inRelationship) return [['thinking_of_me', 'thinking_of_me'], ['loves_me', 'loves_me'], ['serious', 'serious'], ['will_marry', 'will_marry'], ['why_distant', 'why_distant']];
+  if (crush === false) return [['meet_someone', 'meet_someone'], ['will_marry', 'marriage_me'], ['will_unite', 'will_unite']];
+  return [['thinking_of_me', 'thinking_of_me'], ['loves_me', 'likes_me'], ['will_unite', 'will_unite'], ['why_distant', 'why_distant'], ['will_marry', 'will_marry']];
+}
 const FILLER_EN = 'The rest of your reading opens here after the unlock. It looks at your love houses, Venus and Moon, and the period you are in now, and then turns to the question you asked. The dates of your favourable periods and the next steps are also part of this section.';
 const FILLER = 'Aapke chart ke saatve ghar ka sub lord is baat ka saaf ishara deta hai ki woh aapke baare mein tab kya mehsoos karte hain jab aap saath nahi hote. Dasha ki yeh avadhi unke vichaaron mein ek khaas badlaav dikhati hai aur isi se aapke sawaal ka jawab judta hai. Is hisse mein exact tareekhein aur aage ke kadam bhi likhe hain.';
 
@@ -209,9 +223,10 @@ export default function MindPage() {
     if (!dobISO || !d.place || d.question === null || d.inRelationship === null) return null;
     return {
       product: 'mind',
-      person: { name: d.name.trim(), gender: d.gender, date: dobISO, time: d.timeUnknown ? null : timePartsTo24(d.tob), placeId: d.place.id },
+      person: { name: d.name.trim(), gender: d.about === 'he' ? 'female' : 'other', date: dobISO, time: d.timeUnknown ? null : timePartsTo24(d.tob), placeId: d.place.id },
       status: d.inRelationship ? 'relationship' : 'single',
       ...(d.inRelationship ? { duration: { years: d.years, months: d.months, days: d.days } } : { crush: !!d.crush }),
+      about: d.about,
       question: d.question,
       ...(withTeaser && d.teaser ? { teaser: d.teaser.sections.slice(0, 2) } : {}),
     };
@@ -225,7 +240,7 @@ export default function MindPage() {
     if (!d.place) return flag('place', c.errPlace);
     go('status');
   };
-  const chooseStatus = (yes: boolean): void => { patch({ inRelationship: yes }); setErr(null); if (yes) setShowDur(true); else setShowCrush(true); };
+  const chooseStatus = (yes: boolean): void => { patch({ inRelationship: yes, question: null }); setErr(null); if (yes) setShowDur(true); else setShowCrush(true); };
 
   const reveal = async (): Promise<void> => {
     const input = buildInput();
@@ -291,7 +306,7 @@ export default function MindPage() {
   if (d.stage === 'hero') {
     return (
       <div ref={topRef} className="text-cosmic-text">
-        <section className="relative overflow-hidden" style={{ background: 'radial-gradient(120% 80% at 50% 0%, rgba(219,39,119,.30), rgba(124,58,237,.18) 45%, transparent 75%)' }}>
+        <section className="relative overflow-hidden" style={{ background: 'radial-gradient(120% 80% at 50% 0%, rgba(236,72,153,.34), rgba(190,24,93,.18) 45%, transparent 75%)' }}>
           <Hearts />
           <div className="relative max-w-[640px] mx-auto px-5 pt-8 pb-10 text-center space-y-5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-300/30 text-pink-200 text-sm font-semibold">
@@ -371,14 +386,6 @@ export default function MindPage() {
             <label htmlFor="mn-name" className="block text-sm font-medium">{c.name}</label>
             <input id="mn-name" autoComplete="given-name" value={d.name} onChange={(e) => patch({ name: e.target.value })} className={`${inp} border-cosmic-text/20`} />
           </div></Field>
-          <div className="space-y-1.5">
-            <span className="block text-sm font-medium">{c.gender}</span>
-            <div className="grid grid-cols-3 gap-2">
-              {(['female', 'male', 'other'] as Gender[]).map((g) => (
-                <button key={g} type="button" aria-pressed={d.gender === g} onClick={() => patch({ gender: g })} className={`min-h-[48px] rounded-xl text-sm font-semibold border cursor-pointer ${d.gender === g ? 'bg-gradient-to-r from-pink-500 to-violet text-white border-transparent' : 'bg-space-900/50 border-cosmic-text/20'}`}>{c.g[g]}</button>
-              ))}
-            </div>
-          </div>
           <Field name="dob" flagged={flagged}><DateSelects label={c.dob} value={d.dob} onChange={(v) => patch({ dob: v })} /></Field>
           <Field name="time" flagged={flagged}><TimeSelects label={c.tob} value={d.tob} onChange={(v) => patch({ tob: v })} unknown={d.timeUnknown} onUnknownChange={(u) => patch({ timeUnknown: u })} dateValue={d.dob} /></Field>
           <Field name="place" flagged={flagged}><PlaceAutocomplete label={c.place} hint={c.placeHint} value={d.place} onChange={(p) => patch({ place: p })} /></Field>
@@ -389,6 +396,12 @@ export default function MindPage() {
       {d.stage === 'status' && (
         <div className={card}>
           <h1 className="font-display text-3xl font-semibold">{c.s_title}</h1>
+          <div className="space-y-1.5">
+            <span className="block text-sm font-medium">{c.about}</span>
+            <div className="grid grid-cols-2 gap-1 rounded-2xl bg-space-900/60 p-1">
+              {(['he', 'she'] as const).map((k) => (<button key={k} type="button" aria-pressed={d.about === k} onClick={() => patch({ about: k })} className={`min-h-[44px] rounded-xl font-semibold cursor-pointer ${d.about === k ? 'bg-pink-500/90 text-white' : 'text-cosmic-text/80'}`}>{c[k]}</button>))}
+            </div>
+          </div>
           <p className="text-lg">{c.s_q}</p>
           <div className="grid grid-cols-2 gap-3">
             <button type="button" onClick={() => chooseStatus(true)} className={`min-h-[64px] rounded-2xl text-lg font-semibold border cursor-pointer ${d.inRelationship === true ? 'bg-gradient-to-r from-pink-500 to-violet text-white border-transparent' : 'bg-space-900/50 border-cosmic-text/20'}`}>{c.yes}</button>
@@ -402,8 +415,8 @@ export default function MindPage() {
         <div className={card}>
           <div><h1 className="font-display text-3xl font-semibold">{c.q_title}</h1><p className="text-sm text-muted mt-1">{c.q_sub}</p></div>
           <Field name="question" flagged={flagged}><div className="space-y-2.5">
-            {QUESTIONS.map((q) => (
-              <button key={q} type="button" aria-pressed={d.question === q} onClick={() => patch({ question: q })} className={`w-full text-left min-h-[56px] px-4 py-3 rounded-2xl border font-medium cursor-pointer ${d.question === q ? 'bg-gradient-to-r from-pink-500/90 to-violet/90 text-white border-transparent' : 'bg-space-900/50 border-cosmic-text/20'}`}>{c.qs[q]}</button>
+            {questionsFor(d.inRelationship, d.crush).map(([q, label]) => (
+              <button key={q} type="button" aria-pressed={d.question === q} onClick={() => patch({ question: q })} className={`w-full text-left min-h-[56px] px-4 py-3 rounded-2xl border font-medium cursor-pointer ${d.question === q ? 'bg-gradient-to-r from-pink-500/90 to-violet/90 text-white border-transparent' : 'bg-space-900/50 border-cosmic-text/20'}`}>{c.qs[d.about][label]}</button>
             ))}
           </div></Field>
           <button type="button" onClick={() => (d.question ? void reveal() : flag('question', c.errQuestion))} className={primary}>{c.reveal}</button>
@@ -493,7 +506,7 @@ export default function MindPage() {
         <Sheet title={c.crush_t} sub={c.crush_sub} onClose={() => setShowCrush(false)}>
           <div className="grid grid-cols-2 gap-3">
             {[true, false].map((v) => (
-              <button key={String(v)} type="button" onClick={() => { patch({ crush: v }); setShowCrush(false); go('question'); }} className="min-h-[60px] rounded-2xl text-lg font-semibold border border-cosmic-text/20 bg-space-900/50 hover:border-pink-300 cursor-pointer">{v ? c.yes : c.no}</button>
+              <button key={String(v)} type="button" onClick={() => { patch({ crush: v, question: null }); setShowCrush(false); go('question'); }} className="min-h-[60px] rounded-2xl text-lg font-semibold border border-cosmic-text/20 bg-space-900/50 hover:border-pink-300 cursor-pointer">{v ? c.yes : c.no}</button>
             ))}
           </div>
         </Sheet>

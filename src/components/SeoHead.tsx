@@ -94,7 +94,7 @@ export function SeoHead() {
     }
 
     const canonical = `${siteUrl}${page.path === '/' ? '/' : page.path}`;
-    const ogImage = `${siteUrl}/og-cover.png`;
+    const ogImage = `${siteUrl}/og-her.png`;
     document.title = page.title;
     upsertMeta('name', 'description', page.description);
     upsertMeta('name', 'robots', 'index,follow');

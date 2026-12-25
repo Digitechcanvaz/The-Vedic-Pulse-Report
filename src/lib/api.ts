@@ -1,7 +1,7 @@
 // src/lib/api.ts — typed client for the backend. Do not call any other API from the browser.
 export type Lang = 'en' | 'hi' | 'bn' | 'hn';
 export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot';
-export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant';
+export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant' | 'serious' | 'meet_someone';
 export type Gender = 'male' | 'female' | 'other';
 export type TimeBucket = 'late_night' | 'early_morning' | 'morning' | 'afternoon' | 'evening' | 'night' | 'unknown';
 export type MuhuratEvent = 'griha_pravesh' | 'vehicle' | 'business' | 'engagement' | 'marriage';
@@ -14,7 +14,7 @@ export type ReportInput =
   | { product: 'varshphal'; person: PersonIn }
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: 'dating' | 'engaged' | 'married' | 'interested' | 'other' }
   | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
-  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; question: MindQuestion; teaser?: { title: string; body: string }[] }
+  | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; about?: 'he' | 'she'; question: MindQuestion; teaser?: { title: string; body: string }[] }
   | { product: 'tarot'; person: { name: string }; seal: string };
 export type TarotTopic = 'love' | 'crush' | 'ex' | 'marriage' | 'career' | 'life';
 export interface TarotCardInfo { id: number; name: string; arcana: 'major' | 'minor'; suit: 'cups' | 'swords' | 'wands' | 'pentacles' | null; number: number }

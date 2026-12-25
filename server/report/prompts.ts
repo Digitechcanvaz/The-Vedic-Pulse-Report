@@ -72,7 +72,21 @@ const MIND_TITLES: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     timing: 'কবে মিলবে স্পষ্ট সংকেত', what_to_do: 'এখন আপনি কী করতে পারেন',
   },
 };
-export function mindTitle(lang: Lang, id: string): string {
+const HE_TITLES: Record<string, string> = {
+  first_glimpse: 'What your chart whispers about him', what_they_think: 'What he may think about you when you are apart',
+  what_they_dream: 'The dream he may carry about you',
+};
+/** For someone with no partner or crush right now: the reading is about the love ahead, not about a person who already exists. */
+const NO_ONE_TITLES: Record<Lang, Record<string, string>> = {
+  en: { first_glimpse: 'What your chart whispers about your love life', what_they_think: 'The kind of love your chart points to', what_they_dream: 'What the right person may love in you', what_holds_back: 'What may be slowing love down', timing: 'When love gets a clearer signal' },
+  hn: { first_glimpse: 'Aapka chart aapki love life ke baare mein kya kehta hai', what_they_think: 'Aapki kundli kaise pyaar ki taraf ishara karti hai', what_they_dream: 'Sahi insaan aap mein kya pasand karega', what_holds_back: 'Pyaar aane mein kya der kar raha hai', timing: 'Pyaar ka saaf signal kab milega' },
+  hi: { first_glimpse: 'आपकी कुंडली आपके प्रेम जीवन के बारे में क्या कहती है', what_they_think: 'आपकी कुंडली कैसे प्यार की ओर इशारा करती है', what_they_dream: 'सही इंसान आप में क्या पसंद करेगा', what_holds_back: 'प्यार आने में क्या देर कर रहा है', timing: 'प्यार का साफ़ संकेत कब मिलेगा' },
+  bn: { first_glimpse: 'আপনার কুণ্ডলী আপনার প্রেমজীবন সম্পর্কে কী বলে', what_they_think: 'আপনার কুণ্ডলী কেমন ভালোবাসার ইঙ্গিত দেয়', what_they_dream: 'সঠিক মানুষটি আপনার কী ভালোবাসবেন', what_holds_back: 'ভালোবাসা আসতে কী দেরি করাচ্ছে', timing: 'ভালোবাসার স্পষ্ট সংকেত কবে মিলবে' },
+};
+export function mindTitle(lang: Lang, id: string, partner?: unknown): string {
+  if (partner === 'none' && NO_ONE_TITLES[lang][id]) return NO_ONE_TITLES[lang][id];
+  if (lang === 'en' && (partner === 'he' || partner === 'she') && HE_TITLES[id]) return partner === 'he' ? HE_TITLES[id] : HE_TITLES[id].replace(/\bhim\b/, 'her').replace(/\bhe\b/, 'she');
+  if (lang === 'hn' && id === 'what_they_think') return partner === 'he' ? 'Jab aap saath nahi hoti, woh kya sochta hai' : partner === 'she' ? 'Jab aap saath nahi hote, woh kya sochti hai' : MIND_TITLES.hn[id];
   return (lang === 'en' ? undefined : MIND_TITLES[lang][id]) ?? SECTION_PLAN.mind.find((s) => s.id === id)?.title ?? id;
 }
 
@@ -111,7 +125,10 @@ const MIND_RULES = `
 RELATIONSHIP-INSIGHT RULES (this product only)
 - You only have ONE person's chart. You cannot know what another person really thinks. Write what THIS person's chart INDICATES about how the connection, attraction and emotional exchange tend to unfold. Use phrases like "your chart indicates", "this suggests", "there is a tendency". Never write "he/she thinks/loves you" as a fact.
 - Never say the other person is cheating, lying, will leave, will divorce, or is "not interested". Never promise marriage or a reunion. Hope and honesty together.
-- Refer to the other person as "your partner", "the person in your heart" or "your crush" according to the situation in the data; do not assume their gender unless the data allows it from the person's gender and orientation is unknown, so use neutral words ("they").
+- Refer to the other person as "your partner", "the person in your heart" or "your crush" according to the situation in the data. Use the pronoun in "partnerPronoun" (he, she or they; "none" means there is nobody at the moment).
+- Most readers are women. If "gender" is female, use feminine verb forms for her in Hindi, Hinglish and Bengali-influenced text ("aap sochti hain", "aap chahti hain"); if it is "other", use neutral wording.
+- Tone: a wise, caring elder sister who respects her. Honour her feelings and her worth first. Never hint that she should change her looks, chase anyone, wait forever, or put up with disrespect. Remind her gently, once, that clear words and steady actions tell more than any chart.
+- If the situation is "single, not currently attached to anyone", there is no existing partner: write about the kind of love and person her chart points to and how she may recognise it, never as if someone specific is already thinking of her. For "what_they_think" describe the kind of love and partner the chart points to, and for "what_they_dream" the qualities in her that the right person is likely to value.
 - Make the free-visible sections genuinely insightful and built from real chart facts, with a natural pull to read on, but never invent chart facts or use fear to sell.
 - Every sentence must be in the report language. For Hinglish, single English words are fine but never a full English sentence or phrase such as "see below" or "let's find out". Never mention "sections", "below" or "paid".`;
 

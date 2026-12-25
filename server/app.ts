@@ -22,7 +22,7 @@ const partner = z.object({ name: z.string().trim().min(2).max(60), gender, date:
 const inputSchema = z.discriminatedUnion('product', [
   z.object({ product: z.literal('varshphal'), person }),
   z.object({ product: z.literal('love'), person, partner, relationship: z.enum(['dating', 'engaged', 'married', 'interested', 'other']) }),
-  z.object({ product: z.literal('mind'), person, status: z.enum(['relationship', 'single']), duration: z.object({ years: z.number().int().min(0).max(80), months: z.number().int().min(0).max(11), days: z.number().int().min(0).max(31) }).optional(), crush: z.boolean().optional(), question: z.enum(['thinking_of_me', 'loves_me', 'will_marry', 'will_unite', 'why_distant']), teaser: z.array(z.object({ title: z.string().max(160), body: z.string().max(1300) })).max(2).optional() }),
+  z.object({ product: z.literal('mind'), person, status: z.enum(['relationship', 'single']), duration: z.object({ years: z.number().int().min(0).max(80), months: z.number().int().min(0).max(11), days: z.number().int().min(0).max(31) }).optional(), crush: z.boolean().optional(), about: z.enum(['he', 'she']).optional(), question: z.enum(['thinking_of_me', 'loves_me', 'will_marry', 'will_unite', 'why_distant', 'serious', 'meet_someone']), teaser: z.array(z.object({ title: z.string().max(160), body: z.string().max(1300) })).max(2).optional() }),
   z.object({ product: z.literal('tarot'), person: z.object({ name: z.string().trim().min(2).max(60) }), seal: z.string().min(40).max(12000) }),
   z.object({ product: z.literal('muhurat'), person, event: z.enum(['griha_pravesh', 'vehicle', 'business', 'engagement', 'marriage']), eventPlaceId: z.string().min(1).max(20), fromDate: date, toDate: date }),
 ]);
@@ -176,7 +176,7 @@ export function createApp(): express.Express {
       sections,
       facts: { moonSign: c.moon.signVedic, nakshatra: c.moon.nakshatra, lagna: c.timeKnown ? c.lagna.signVedic : null },
       kundli: data.display.kundli,
-      locked: SECTION_PLAN.mind.slice(2).map((s) => ({ id: s.id, title: mindTitle(parsed.data.language, s.id) })),
+      locked: SECTION_PLAN.mind.slice(2).map((s) => ({ id: s.id, title: mindTitle(parsed.data.language, s.id, (data.ai as { partnerPronoun?: string }).partnerPronoun) })),
     });
   }));
 
