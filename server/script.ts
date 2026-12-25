@@ -14,5 +14,7 @@ export function scriptRule(lang: Lang): string {
 export function rightScript(lang: Lang, text: string): boolean {
   const s = SCRIPT[lang], latin = (text.match(/[A-Za-z]/g) ?? []).length, all = (text.match(/[A-Za-z\u0900-\u0C7F]/g) ?? []).length;
   if (!all) return false;
+  // Letters of another Indian script (the full stop \u0964 is shared) mean the model mixed two languages.
+  if (s && (text.match(/[\u0900-\u0963\u0966-\u0C7F]/g) ?? []).length - (text.match(s.range) ?? []).filter((c) => c !== '\u0964' && c !== '\u0965').length > 3) return false;
   return s ? (text.match(s.range) ?? []).length / all > 0.6 : latin / all > 0.9;
 }
