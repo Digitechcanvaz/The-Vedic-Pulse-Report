@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Heart, Lock, Sparkles, ShieldCheck, Clock, Star, X, Loader2, ChevronRight, FileText } from 'lucide-react';
 import { api, ApiError, type Gender, type Lang, type MindQuestion, type MindTeaser, type Place, type ReportInput } from '../lib/api';
-import { store, trackingForOrder } from '../lib/browser';
+import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { useI18n } from '../i18n';
@@ -168,8 +168,10 @@ export default function MindPage() {
 
   const [d, setD] = useState<Draft>(() => {
     const restored = restoreDraft();
+    if (tappedEarly()) return { ...restored, stage: 'details' };
     return navKey === BOOT_KEY ? restored : { ...restored, stage: 'hero' };
   });
+  useEffect(clearEarlyTap, []);
   const lastNav = useRef(navKey);
   useEffect(() => {
     if (lastNav.current === navKey) return;
@@ -364,7 +366,7 @@ export default function MindPage() {
 
       {d.stage === 'details' && (
         <div className={card}>
-          <div><h1 className="font-display text-3xl font-semibold">{c.d_title}</h1><p className="mt-2.5 flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2.5 text-sm font-semibold text-gold-light"><ShieldCheck className="w-5 h-5 shrink-0" />{c.d_sub}</p></div>
+          <div onClick={() => document.getElementById('mn-name')?.focus()}><h1 className="font-display text-3xl font-semibold">{c.d_title}</h1><p className="mt-2.5 flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2.5 text-sm font-semibold text-gold-light"><ShieldCheck className="w-5 h-5 shrink-0" />{c.d_sub}</p></div>
           <Field name="name" flagged={flagged}><div className="space-y-1.5">
             <label htmlFor="mn-name" className="block text-sm font-medium">{c.name}</label>
             <input id="mn-name" autoComplete="given-name" value={d.name} onChange={(e) => patch({ name: e.target.value })} className={`${inp} border-cosmic-text/20`} />

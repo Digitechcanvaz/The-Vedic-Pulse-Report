@@ -52,6 +52,7 @@ export function ConfigProvider({ children }: { children: React.ReactNode }) {
     try {
       const c = await api.config();
       if (!mountedRef.current) return null;
+      if (!c?.products || !c.business) throw new Error('Unexpected settings reply');
       setConfig(c);
       setLoaded(true);
       if (c.metaPixelId) initPixel(c.metaPixelId);

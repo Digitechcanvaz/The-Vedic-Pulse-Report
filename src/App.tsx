@@ -3,12 +3,12 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ConfigProvider } from './context/ConfigContext';
 import { I18nProvider } from './i18n';
 import { Layout } from './components/Layout';
-import { SeoHead } from './components/SeoHead';
 import { captureTracking } from './lib/browser';
 import { track } from './lib/pixel';
 const Home = lazy(() => import('./pages/Home'));
 import MindPage from './pages/MindPage';
 
+const SeoHead = lazy(() => import('./components/SeoHead').then((m) => ({ default: m.SeoHead })));
 const TarotPage = lazy(() => import('./pages/TarotPage'));
 const ProductFlow = lazy(() => import('./pages/ProductFlow'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
@@ -88,7 +88,7 @@ export default function App() {
       <I18nProvider>
         <ConfigProvider>
           <RouteObserver />
-          <SeoHead />
+          <Suspense fallback={null}><SeoHead /></Suspense>
           <Layout>
             <Suspense fallback={<PageFallback />}>
               <Routes>

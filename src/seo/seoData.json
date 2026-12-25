@@ -24,33 +24,43 @@
       "intro": "Apni janm tithi se KP chart banaiye aur pyaar, lagaav aur rishte ke chhupe signal dekhiye. Pehla hissa free.",
       "sections": [
         {
-          "h2": "Humare Personal KP Astrology Reports",
+          "h2": "Kaise kaam karta hai",
           "paragraphs": [
-            "Har chart Swiss Ephemeris aur Krishnamurti Paddhati (KP) ayanamsa ke saath calculate hota hai. Sahi date, time aur place daalein — report unhi par calculate hoti hai."
-          ],
+            "1. Apni janm details daalein: sirf aapki date, time aur jagah. Partner ki koi detail nahi chahiye.",
+            "2. Do chhote sawaal: rishte ki sthiti aur aapka sabse bada sawaal.",
+            "3. Apna reading dekhein. Pehla hissa turant free, poori reading ek chhote payment ke baad."
+          ]
+        },
+        {
+          "h2": "Reading mein kya milta hai",
+          "paragraphs": [],
           "bullets": [
-            "Varshphal 2027 — Pura saal, mahine-dar-mahine: dasha, career, love aur transits",
-            "Love Compatibility — 36 Guna Milan + KP relationship reading. Partner ka birth time optional",
-            "Shubh Muhurat — Ghar (Griha Pravesh Muhurat), gaadi, business, shaadi ka best date & time"
-          ]
-        },
-        {
-          "h2": "Yeh kaise kaam karta hai",
-          "paragraphs": [
-            "1. Apni birth date, time (agar pata ho) aur city chunein.",
-            "2. UPI ya card se secure payment karein.",
-            "3. Pay karein aur screen + PDF dono mein report turant download karein (aksar 2 minute ke andar)."
-          ]
-        },
-        {
-          "h2": "Humare charts itne sahi kyun hote hain",
-          "paragraphs": [
-            "Zyadatar astrology apps house cusps ka rough andaza lagate hain ya ayanamsas mix kar dete hain. Hum har planet aur Placidus house cusp Swiss Ephemeris se Krishnamurti (KP) ayanamsa ke saath calculate karte hain — wahi engine jo professional astrologers use karte hain.",
-            "KP astrology mein kuch minute ka bhi birth-time difference aapka Lagna (Ascendant) ya sub-lord badal sakta hai. Agar kuch minute ki galti se aapka Lagna badal sakta hai, toh hum aapko saaf batate hain."
+            "Aapki kundli: rashi, nakshatra aur lagna",
+            "Aapke chart mein rishte ke chhupe signal",
+            "Aapke sawaal ka jawab",
+            "Kab milega saaf signal, tareekhon ke saath",
+            "Aap abhi kya kar sakte hain, 5 steps"
           ]
         }
       ],
-      "useHomeFaq": true
+      "faq": [
+        {
+          "q": "Kya yeh sach mein partner ka dimaag padh leta hai?",
+          "a": "Nahi, koi bhi nahi padh sakta. Yeh aapki birth details ke KP chart ka reading hai. Yeh guidance aur reflection ke liye hai, guarantee nahi."
+        },
+        {
+          "q": "Free mein kya milta hai?",
+          "a": "Aapki kundli aur aapke chart ke hisaab se reading ka pehla hissa free hai. Baaki hissa ek baar ke payment ke baad khulta hai. Price aapko payment se pehle saaf dikhega."
+        },
+        {
+          "q": "Kya partner ki details chahiye?",
+          "a": "Nahi. Sirf aapki janm tithi, samay aur jagah chahiye."
+        },
+        {
+          "q": "Mera data safe hai?",
+          "a": "Aapki details aapka chart banane aur aapko reading bhejne ke liye use hoti hain. Payment Razorpay se hota hai (UPI, card, netbanking)."
+        }
+      ]
     },
     {
       "path": "/varshphal",

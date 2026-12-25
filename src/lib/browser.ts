@@ -41,3 +41,7 @@ export function trackingForOrder(): { fbp?: string; fbc?: string; utm?: Record<s
 }
 /** Safe file name: letters, digits, spaces, dot, dash, underscore only. */
 export const safeFileName = (s: string): string => s.normalize('NFKD').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'report';
+
+/** True when the visitor tapped the main button on the static first screen before the app had finished loading. */
+export function tappedEarly(): boolean { return (window as unknown as { __vpStart?: boolean }).__vpStart === true; }
+export function clearEarlyTap(): void { (window as unknown as { __vpStart?: boolean }).__vpStart = false; }

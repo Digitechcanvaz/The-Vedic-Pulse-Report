@@ -131,7 +131,32 @@ function buildSchemas(page, canonical, ogImage) {
   return schemas;
 }
 
+// First screen for the two ad landing pages: the real design with a working button, visible before the app has loaded.
+const HERO = {
+  '/': {
+    wrap: 'background:radial-gradient(120% 80% at 50% 0%, rgba(219,39,119,.30), rgba(124,58,237,.18) 45%, transparent 75%)',
+    h1: 'Jaaniye chupke se — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">aapka partner aapke baare mein kya soch raha hai?</span>',
+    sub: 'Apni janm tithi se banaiye apna KP chart. Chart batata hai pyaar, lagaav aur rishte ke chhupe signal.',
+    cta: 'Abhi jaaniye', btn: 'vp-cta-love w-full min-h-[54px] rounded-2xl font-semibold text-lg max-w-sm mx-auto flex items-center justify-center', note: '2 minute · bilkul private · turant result',
+  },
+  '/tarot': {
+    wrap: '', h1: 'Dil mein ek sawaal rakhiye. 6 cards chuniye.', stage: 'trt-stage',
+    sub: 'Woh aapke baare mein kya feel karte hain? Aage kya hoga? Deck se apne haath se cards chuniye aur dekhiye tarot kya kehta hai.',
+    cta: 'Apne cards chuniye', btn: 'trt-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: 'Pehle 3 cards aur unki reading free',
+  },
+};
+function heroHtml(h) {
+  return `<header style="display:flex;align-items:center;min-height:56px;padding:0 16px;border-bottom:1px solid rgba(244,241,255,.1)"><a href="/" class="font-display" style="color:#F4F1FF;text-decoration:none;font-weight:600;font-size:18px">The Vedic Pulse</a></header>
+  <section class="${h.stage || ''}" style="${h.wrap}"><div class="max-w-[640px] mx-auto px-5 pt-10 pb-10 text-center space-y-5 text-cosmic-text">
+    <h1 class="font-display font-semibold leading-[1.1] text-[2.15rem] sm:text-5xl">${h.h1}</h1>
+    <p class="text-base sm:text-lg text-cosmic-text/85">${esc(h.sub)}</p>
+    <button type="button" class="${h.btn}" onclick="window.__vpStart=true;this.textContent='Khul raha hai…'">${esc(h.cta)}</button>
+    <p class="text-sm text-muted">${esc(h.note)}</p>
+  </div></section>`;
+}
+
 function buildStaticBody(page) {
+  const hero = HERO[page.path];
   const faqs = page.useHomeFaq ? hn.home.faq : page.faq;
   const navLinks = [
     { href: '/', label: 'Home' },
@@ -273,14 +298,12 @@ function buildStaticBody(page) {
     .map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`)
     .join(' · ');
 
-  return `<div style="max-width:960px;margin:0 auto;padding:24px 16px;color:#F4F1FF;background:#07061A;font-family:system-ui,-apple-system,sans-serif;line-height:1.6">
-  <header style="margin-bottom:24px">
-    <a href="/" style="color:#FFE3A3;text-decoration:none;font-weight:600;font-size:20px">${esc(seoData.brand)}</a>
-  </header>
+  return `${hero ? heroHtml(hero) : ''}<div style="max-width:960px;margin:0 auto;padding:24px 16px;color:#F4F1FF;background:#07061A;font-family:system-ui,-apple-system,sans-serif;line-height:1.6">
+  ${hero ? '' : `<header style="margin-bottom:24px"><a href="/" style="color:#FFE3A3;text-decoration:none;font-weight:600;font-size:20px">${esc(seoData.brand)}</a></header>`}
   <main>
-    <h1>${esc(page.h1)}</h1>
+    ${hero ? '' : `<h1>${esc(page.h1)}</h1>
     <p>${esc(page.intro)}</p>
-    ${productCtaHtml}
+    ${productCtaHtml}`}
     ${calendarHtml}
     ${kootaTableHtml}
     ${sectionsHtml}
@@ -374,6 +397,11 @@ function injectPageHtml(baseHtml, rawPage) {
     .join('\n');
   html = html.replace('</head>', `${jsonLdTags}\n  </head>`);
 
+  if (page.path === '/tarot') {
+    // Fetch the page's own code at the same time as the app, not after it.
+    const chunks = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => /^Tarot(Page|Card)-.*\.js$/.test(f));
+    html = html.replace('</head>', `${chunks.map((f) => `    <link rel="modulepreload" href="/assets/${f}" />`).join('\n')}\n  </head>`);
+  }
   const body = buildStaticBody(page);
   html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
   return html;

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Briefcase, ChevronRight, Compass, Gem, Heart, HeartCrack, Loader2, Lock, ShieldCheck, Smile, type LucideIcon } from 'lucide-react';
 import { api, ApiError, type TarotCardInfo, type TarotDraw, type TarotTopic } from '../lib/api';
-import { store, trackingForOrder } from '../lib/browser';
+import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
 import { openCheckout } from '../lib/razorpay';
 import { useI18n } from '../i18n';
@@ -99,13 +99,15 @@ export default function TarotPage() {
   const price = config.products?.tarot?.price || 99;
 
   const [s, setS] = useState<Saved>(() => {
-    const v = store.get<(Saved & { at?: number }) | null>(KEY, null);
-    if (!v?.at || Date.now() - v.at > 24 * 3600 * 1000) return blank;
+    const v = store.get<(Saved & { at?: number }) | null>(KEY, null), early = tappedEarly();
+    if (!v?.at || Date.now() - v.at > 24 * 3600 * 1000) return early ? { ...blank, stage: 'ask' } : blank;
+    if (early) return { ...blank, ...v, stage: 'ask' };
     const stage: Stage = v.stage === 'result' && v.draw ? 'result' : v.stage === 'hero' ? 'hero' : 'ask';
     return { ...blank, ...v, stage };
   });
   const { flagged, flag, clearFlag } = useFlag();
   const patch = (p: Partial<Saved>): void => { clearFlag(); setS((x) => ({ ...x, ...p })); };
+  useEffect(clearEarlyTap, []);
   useEffect(() => { store.set(KEY, { ...s, at: Date.now() }); }, [s]);
   useEffect(() => { track('ViewContent', { content_ids: ['tarot'], content_type: 'product', value: price, currency: 'INR' }); }, [price]);
 

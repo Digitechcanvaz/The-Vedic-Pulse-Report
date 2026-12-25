@@ -2,12 +2,23 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { Lang } from '../lib/api';
 import { store } from '../lib/browser';
 import en from './en.json';
-import hi from './hi.json';
-import bn from './bn.json';
 import hn from './hn.json';
 
 type DictNode = string | string[] | { [key: string]: unknown };
-const DICTS: Record<Lang, Record<string, unknown>> = { en, hi, bn, hn };
+// Hindi and Bengali load only when needed, so ad visitors (Hinglish by default) download less before the page works.
+const DICTS: Partial<Record<Lang, Record<string, unknown>>> = { en, hn };
+const LOADERS: Partial<Record<Lang, () => Promise<{ default: Record<string, unknown> }>>> = { hi: () => import('./hi.json'), bn: () => import('./bn.json') };
+const loading = new Set<Lang>();
+const listeners = new Set<() => void>();
+function dict(lang: Lang): Record<string, unknown> {
+  const have = DICTS[lang];
+  if (have) return have;
+  if (!loading.has(lang)) {
+    loading.add(lang);
+    LOADERS[lang]?.().then((m) => { DICTS[lang] = m.default; listeners.forEach((f) => f()); }).catch(() => loading.delete(lang));
+  }
+  return hn;
+}
 const LOCALES: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', hn: 'en-IN' };
 
 function lookup(obj: Record<string, unknown>, path: string): unknown {
@@ -48,7 +59,7 @@ const Ctx = createContext<I18nCtx>({
 });
 
 export function translateIn(lang: Lang, key: string, vars?: Record<string, string | number>): string {
-  const val = lookup(DICTS[lang], key) ?? lookup(DICTS.en, key);
+  const val = lookup(dict(lang), key) ?? lookup(en, key);
   if (typeof val === 'string') return interpolate(val, vars);
   return key;
 }
@@ -59,6 +70,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return saved === 'en' || saved === 'hi' || saved === 'bn' || saved === 'hn' ? saved : 'hn';
   });
 
+  const [, refresh] = useState(0);
+  useEffect(() => { const f = (): void => refresh((n) => n + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
+
   useEffect(() => {
     document.documentElement.lang = lang === 'hn' ? 'hi-Latn' : lang;
     store.set('vp_lang', lang);
@@ -68,7 +82,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const t = (key: string, vars?: Record<string, string | number>): string => translateIn(lang, key, vars);
 
   const tList = <T = string>(key: string): T[] => {
-    const val = lookup(DICTS[lang], key) ?? lookup(DICTS.en, key);
+    const val = lookup(dict(lang), key) ?? lookup(en, key);
     return Array.isArray(val) ? (val as T[]) : [];
   };
 
