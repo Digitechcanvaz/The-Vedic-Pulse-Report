@@ -27,10 +27,10 @@ const MONTH_NAMES = [
 
 const EVENT_META: Record<MuhuratEvent, { file: string; slug: string; label: string }> = {
   griha_pravesh: { file: 'griha-pravesh-2027.json', slug: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
-  vehicle: { file: 'vehicle-2027.json', slug: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Gaadi Kharidne ka Shubh Muhurat 2027' },
-  business: { file: 'business-2027.json', slug: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Shuru Karne ka Muhurat 2027' },
-  marriage: { file: 'marriage-2027.json', slug: '/shaadi-muhurat-2027', label: 'Shaadi Muhurat 2027' },
-  engagement: { file: 'engagement-2027.json', slug: '/sagai-engagement-muhurat-2027', label: 'Sagai & Engagement Muhurat 2027' },
+  vehicle: { file: 'vehicle-2027.json', slug: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Vehicle Purchase Muhurat 2027' },
+  business: { file: 'business-2027.json', slug: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Opening Muhurat 2027' },
+  marriage: { file: 'marriage-2027.json', slug: '/shaadi-muhurat-2027', label: 'Wedding Muhurat 2027' },
+  engagement: { file: 'engagement-2027.json', slug: '/sagai-engagement-muhurat-2027', label: 'Engagement Muhurat 2027' },
 };
 
 function fmtTime(iso: string): string {
@@ -46,13 +46,13 @@ function makeNote(w: MuhuratWindow, event: MuhuratEvent): string {
   const pakshaNote = w.paksha === 'Shukla' ? 'Shukla Paksha' : 'Krishna Paksha';
   const yogaNote = w.yoga ? `${w.yoga} yoga` : '';
   const eventTag: Record<MuhuratEvent, string> = {
-    griha_pravesh: 'Griha Pravesh ke liye shubh',
-    vehicle: 'Gaadi kharidne ke liye uttam',
-    business: 'Business shuruat ke liye anukool',
-    marriage: 'Vivah panchang-shuddhi',
-    engagement: 'Sagai/Roka ke liye shubh',
+    griha_pravesh: 'good for griha pravesh',
+    vehicle: 'good for buying a vehicle',
+    business: 'good for a business opening',
+    marriage: 'passes the vivah panchang checks',
+    engagement: 'good for an engagement or roka',
   };
-  return `${pakshaNote}, ${yogaNote}, lagbhag ${hrs} ghante ka window (${eventTag[event]}).`;
+  return `${pakshaNote}, ${yogaNote}, window of about ${hrs} hours (${eventTag[event]}).`;
 }
 
 interface RangeItem {
@@ -111,7 +111,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         'kharmas',
         `Kharmas (Sun in ${signName})`,
         date,
-        'Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai.',
+        'Weddings, engagements, griha pravesh and new business openings are avoided in this period.',
       );
     }
 
@@ -122,7 +122,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         'adhik_maas',
         `Adhik Maas (${p.lunarMonth})`,
         date,
-        'Adhik Maas (Malmaas/Purushottam Maas) dharmik kaam ke liye shubh mana jaata hai, par shaadi aur griha pravesh ke liye nahi.',
+        'Adhik Maas (Malmaas/Purushottam Maas) is considered good for religious work, but not for weddings or griha pravesh.',
       );
     }
 
@@ -136,9 +136,9 @@ async function generateBlockedPeriods(updatedOn: string) {
       pushRange(
         periods,
         'chaturmas',
-        'Chaturmas (Devshayani se Devutthana Ekadashi)',
+        'Chaturmas (Devshayani to Devutthana Ekadashi)',
         date,
-        'Is dauran vivah, sagai aur griha pravesh jaise manglik sanskar nahi kiye jaate.',
+        'Ceremonies such as weddings, engagements and griha pravesh are not held during this time.',
       );
     }
 
@@ -155,7 +155,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         'guru_asta',
         'Guru Asta (Jupiter combust)',
         date,
-        'Guru Asta ke samay vivah, sagai aur griha pravesh ke shubh muhurat nahi liye jaate.',
+        'Muhurats for weddings, engagements and griha pravesh are not taken during Guru Asta.',
       );
     }
     if (Math.abs(angDiff(ven.lon, sunL)) < (ven.speed < 0 ? 8 : 10)) {
@@ -164,7 +164,7 @@ async function generateBlockedPeriods(updatedOn: string) {
         'shukra_asta',
         'Shukra Asta (Venus combust)',
         date,
-        'Shukra Asta ke dauran shaadi, sagai aur griha pravesh ke muhurat avoid kiye jaate hain.',
+        'Muhurats for weddings, engagements and griha pravesh are avoided during Shukra Asta.',
       );
     }
   }

@@ -8,7 +8,7 @@ const DIST = path.join(ROOT, 'dist');
 const PUBLIC = path.join(ROOT, 'public');
 
 const seoData = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/seo/seoData.json'), 'utf8'));
-const hn = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/hn.json'), 'utf8'));
+const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/en.json'), 'utf8'));
 const evergreen = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/seo/evergreenContent.json'), 'utf8'));
 
 const DEFAULT_SITE_URL = 'https://www.thevedicpulse.in';
@@ -74,7 +74,7 @@ function buildSchemas(page, canonical, ogImage) {
         '@type': 'WebSite',
         name: seoData.brand,
         url: SITE_URL,
-        inLanguage: 'hi-Latn',
+        inLanguage: 'en-IN',
       },
     );
   }
@@ -112,7 +112,7 @@ function buildSchemas(page, canonical, ogImage) {
     });
   }
 
-  const faqs = page.useHomeFaq ? hn.home.faq : page.faq;
+  const faqs = page.useHomeFaq ? en.home.faq : page.faq;
   if (Array.isArray(faqs) && faqs.length > 0) {
     schemas.push({
       '@context': 'https://schema.org',
@@ -135,14 +135,14 @@ function buildSchemas(page, canonical, ogImage) {
 const HERO = {
   '/': {
     wrap: 'background:radial-gradient(120% 80% at 50% 0%, rgba(219,39,119,.30), rgba(124,58,237,.18) 45%, transparent 75%)',
-    h1: 'Jaaniye chupke se — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">aapka partner aapke baare mein kya soch raha hai?</span>',
-    sub: 'Apni janm tithi se banaiye apna KP chart. Chart batata hai pyaar, lagaav aur rishte ke chhupe signal.',
-    cta: 'Abhi jaaniye', btn: 'vp-cta-love w-full min-h-[54px] rounded-2xl font-semibold text-lg max-w-sm mx-auto flex items-center justify-center', note: '2 minute · bilkul private · turant result',
+    h1: 'Secretly find out — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">what is your partner thinking about you?</span>',
+    sub: 'Build your KP birth chart from your date of birth. Your chart shows the hidden signals of love, attraction and connection.',
+    cta: 'Reveal it now', btn: 'vp-cta-love w-full min-h-[54px] rounded-2xl font-semibold text-lg max-w-sm mx-auto flex items-center justify-center', note: '2 minutes · completely private · instant result',
   },
   '/tarot': {
-    wrap: '', h1: 'Dil mein ek sawaal rakhiye. 6 cards chuniye.', stage: 'trt-stage',
-    sub: 'Woh aapke baare mein kya feel karte hain? Aage kya hoga? Deck se apne haath se cards chuniye aur dekhiye tarot kya kehta hai.',
-    cta: 'Apne cards chuniye', btn: 'trt-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: 'Pehle 3 cards aur unki reading free',
+    wrap: '', h1: 'Hold one question in your heart. Pick 6 cards.', stage: 'trt-stage',
+    sub: 'What do they feel for you? What comes next? Choose the cards with your own hand and see what the tarot says.',
+    cta: 'Pick your cards', btn: 'trt-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: 'First 3 cards and their readings are free',
   },
 };
 function heroHtml(h) {
@@ -150,29 +150,29 @@ function heroHtml(h) {
   <section class="${h.stage || ''}" style="${h.wrap}"><div class="max-w-[640px] mx-auto px-5 pt-10 pb-10 text-center space-y-5 text-cosmic-text">
     <h1 class="font-display font-semibold leading-[1.1] text-[2.15rem] sm:text-5xl">${h.h1}</h1>
     <p class="text-base sm:text-lg text-cosmic-text/85">${esc(h.sub)}</p>
-    <button type="button" class="${h.btn}" onclick="window.__vpStart=true;this.textContent='Khul raha hai…'">${esc(h.cta)}</button>
+    <button type="button" class="${h.btn}" onclick="window.__vpStart=true;this.textContent='Opening…'">${esc(h.cta)}</button>
     <p class="text-sm text-muted">${esc(h.note)}</p>
   </div></section>`;
 }
 
 function buildStaticBody(page) {
   const hero = HERO[page.path];
-  const faqs = page.useHomeFaq ? hn.home.faq : page.faq;
+  const faqs = page.useHomeFaq ? en.home.faq : page.faq;
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/varshphal', label: 'Varshphal 2027' },
     { href: '/love', label: 'Love Compatibility' },
     { href: '/muhurat', label: 'Shubh Muhurat' },
     { href: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
-    { href: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Gaadi Muhurat 2027' },
+    { href: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Vehicle Muhurat 2027' },
     { href: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Muhurat 2027' },
-    { href: '/shaadi-muhurat-2027', label: 'Shaadi Muhurat 2027' },
-    { href: '/sagai-engagement-muhurat-2027', label: 'Sagai Muhurat 2027' },
+    { href: '/shaadi-muhurat-2027', label: 'Wedding Muhurat 2027' },
+    { href: '/sagai-engagement-muhurat-2027', label: 'Engagement Muhurat 2027' },
     { href: '/kharmas-chaturmas-2027-dates', label: 'Kharmas & Chaturmas 2027' },
     { href: '/varshphal-2027', label: 'Varshphal 2027 Guide' },
-    { href: '/guna-milan-kya-hai', label: 'Guna Milan Kya Hai' },
+    { href: '/guna-milan-kya-hai', label: 'What Is Guna Milan?' },
     { href: '/love-compatibility-by-date-of-birth', label: 'Love Compatibility by DOB' },
-    { href: '/kp-astrology-kya-hai', label: 'KP Astrology Kya Hai' },
+    { href: '/kp-astrology-kya-hai', label: 'What Is KP Astrology?' },
     { href: '/about', label: 'About Us' },
     { href: '/pricing', label: 'Pricing' },
     { href: '/contact', label: 'Contact Us' },
@@ -233,7 +233,7 @@ function buildStaticBody(page) {
     const months = (d.months || [])
       .map((m) => {
         if (!m.dates || m.dates.length === 0) {
-          return `<section><h2>${esc(m.label)}</h2><p>Is mahine mein koi general shubh muhurat nahi hai.</p></section>`;
+          return `<section><h2>${esc(m.label)}</h2><p>There is no general auspicious muhurat this month.</p></section>`;
         }
         const rows = m.dates
           .map(
@@ -257,7 +257,7 @@ function buildStaticBody(page) {
     const d = page.dataset;
     const notice = `<p>Timings are for New Delhi; other cities differ by a few minutes. For your own city and your own birth chart, get the Personal Shubh Muhurat report.</p>
     <p>Calculated with Lahiri ayanamsa using Swiss Ephemeris.</p>
-    <p>Last updated: ${esc(d.updatedOn)} · 2027 mein koi Adhik Maas nahi hai.</p>`;
+    <p>Last updated: ${esc(d.updatedOn)} · There is no Adhik Maas in 2027.</p>`;
     const rows = (d.periods || [])
       .map(
         (p) =>
@@ -277,17 +277,17 @@ function buildStaticBody(page) {
   }
 
   const faqHtml = Array.isArray(faqs) && faqs.length
-    ? `<section>\n      <h2>Aam sawal (FAQ)</h2>\n      ${faqs
+    ? `<section>\n      <h2>Frequently asked questions</h2>\n      ${faqs
         .map((f) => `<article>\n        <h3>${esc(f.q)}</h3>\n        <p>${esc(f.a)}</p>\n      </article>`)
         .join('\n      ')}\n    </section>`
     : '';
 
   const productCtaHtml = page.product
-    ? `<p><a href="${esc(page.path)}">Apni ${esc(page.breadcrumbLabel)} report paayein — ₹${esc(page.product.price)}</a></p>`
+    ? `<p><a href="${esc(page.path)}">Get your ${esc(page.breadcrumbLabel)} report — ₹${esc(page.product.price)}</a></p>`
     : page.ctaTo
       ? `<p><a href="${esc(page.ctaTo)}">${esc(page.ctaLabel)}</a></p>`
       : page.type === 'muhurat_calendar' || page.type === 'blocked_calendar'
-        ? `<p><a href="/muhurat">Personal Shubh Muhurat report paayein — ₹21</a></p>`
+        ? `<p><a href="/muhurat">Get your Personal Shubh Muhurat report — ₹21</a></p>`
         : `<nav aria-label="Primary reports">
       <a href="/varshphal">Varshphal 2027 Report</a> ·
       <a href="/love">Love Compatibility &amp; 36 Guna Milan</a> ·

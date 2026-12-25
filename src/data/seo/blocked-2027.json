@@ -17,7 +17,7 @@
       "fromLabel": "1 Jan 2027",
       "toLabel": "14 Jan 2027",
       "days": 14,
-      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai."
+      "note": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
     },
     {
       "type": "kharmas",
@@ -27,7 +27,7 @@
       "fromLabel": "16 Mar 2027",
       "toLabel": "14 Apr 2027",
       "days": 30,
-      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai."
+      "note": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
     },
     {
       "type": "shukra_asta",
@@ -37,17 +37,17 @@
       "fromLabel": "7 Jul 2027",
       "toLabel": "17 Sep 2027",
       "days": 73,
-      "note": "Shukra Asta ke dauran shaadi, sagai aur griha pravesh ke muhurat avoid kiye jaate hain."
+      "note": "Muhurats for weddings, engagements and griha pravesh are avoided during Shukra Asta."
     },
     {
       "type": "chaturmas",
-      "title": "Chaturmas (Devshayani se Devutthana Ekadashi)",
+      "title": "Chaturmas (Devshayani to Devutthana Ekadashi)",
       "fromDate": "2027-07-14",
       "toDate": "2027-11-10",
       "fromLabel": "14 Jul 2027",
       "toLabel": "10 Nov 2027",
       "days": 120,
-      "note": "Is dauran vivah, sagai aur griha pravesh jaise manglik sanskar nahi kiye jaate."
+      "note": "Ceremonies such as weddings, engagements and griha pravesh are not held during this time."
     },
     {
       "type": "guru_asta",
@@ -57,7 +57,7 @@
       "fromLabel": "17 Aug 2027",
       "toLabel": "14 Sep 2027",
       "days": 29,
-      "note": "Guru Asta ke samay vivah, sagai aur griha pravesh ke shubh muhurat nahi liye jaate."
+      "note": "Muhurats for weddings, engagements and griha pravesh are not taken during Guru Asta."
     },
     {
       "type": "kharmas",
@@ -67,7 +67,7 @@
       "fromLabel": "17 Dec 2027",
       "toLabel": "31 Dec 2027",
       "days": 15,
-      "note": "Is period mein shaadi, sagai, griha pravesh aur naya business shuru karna taala jaata hai."
+      "note": "Weddings, engagements, griha pravesh and new business openings are avoided in this period."
     }
   ]
 }

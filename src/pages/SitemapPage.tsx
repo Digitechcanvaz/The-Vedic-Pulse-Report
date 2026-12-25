@@ -17,9 +17,9 @@ const GROUPS = [
     title: '2027 Shubh Muhurat Calendars',
     links: [
       { to: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
-      { to: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Gaadi Kharidne ka Shubh Muhurat 2027' },
-      { to: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Shuru Karne ka Muhurat 2027' },
-      { to: '/shaadi-muhurat-2027', label: 'Shaadi Muhurat 2027' },
+      { to: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Vehicle Purchase Muhurat 2027' },
+      { to: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Opening Muhurat 2027' },
+      { to: '/shaadi-muhurat-2027', label: 'Wedding Muhurat 2027' },
       { to: '/sagai-engagement-muhurat-2027', label: 'Sagai & Engagement Muhurat 2027' },
       { to: '/kharmas-chaturmas-2027-dates', label: 'Kharmas, Chaturmas, Guru & Shukra Asta 2027 Dates' },
     ],
@@ -27,10 +27,10 @@ const GROUPS = [
   {
     title: 'Astrology Guides (Hinglish)',
     links: [
-      { to: '/varshphal-2027', label: 'Varshphal 2027 Kya Hai?' },
-      { to: '/guna-milan-kya-hai', label: 'Guna Milan Kya Hai? (36 Gunas & 8 Kootas)' },
+      { to: '/varshphal-2027', label: 'What Is Varshphal 2027?' },
+      { to: '/guna-milan-kya-hai', label: 'What Is Guna Milan? (36 Gunas & 8 Kootas)' },
       { to: '/love-compatibility-by-date-of-birth', label: 'Love Compatibility by Date of Birth' },
-      { to: '/kp-astrology-kya-hai', label: 'KP Astrology Kya Hai? (Sub-Lord & Placidus)' },
+      { to: '/kp-astrology-kya-hai', label: 'What Is KP Astrology? (Sub-Lord & Placidus)' },
     ],
   },
   {
@@ -66,7 +66,7 @@ export default function SitemapPage() {
             Sitemap — All Pages on The Vedic Pulse
           </h1>
           <p className="text-sm sm:text-base text-muted">
-            Sabhi reports, 2027 Shubh Muhurat calendars, Hinglish astrology guides aur policy pages yahan ek jagah par milenge.
+            Find every reading, 2027 muhurat calendar, astrology guide and policy page here in one place.
           </p>
           <GoldDivider />
         </header>

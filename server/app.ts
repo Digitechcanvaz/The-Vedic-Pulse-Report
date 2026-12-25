@@ -166,7 +166,7 @@ export function createApp(): express.Express {
   // Free first ~30% of the Partner Mind Reading. Locked section TEXT never leaves the server; only their titles do.
   app.post('/api/mind/teaser', wrap(async (req, res) => {
     if (limited(req, 'mindteaser', 6, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
-    const parsed = z.object({ input: inputSchema, language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn') }).safeParse(req.body);
+    const parsed = z.object({ input: inputSchema, language: z.enum(['en', 'hi', 'bn', 'hn']).default('en') }).safeParse(req.body);
     if (!parsed.success || parsed.data.input.product !== 'mind') return res.status(400).json({ error: 'Please check the details you entered.' });
     const input = parsed.data.input as unknown as Extract<ReportInput, { product: 'mind' }>;
     const data = await buildReportData(input);
@@ -185,7 +185,7 @@ export function createApp(): express.Express {
     if (limited(req, 'tarot', 6, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
     const parsed = z.object({
       name: z.string().trim().min(2).max(60), topic: z.enum(Object.keys(TAROT_TOPICS) as [TarotTopic, ...TarotTopic[]]), question: z.string().trim().max(160).default(''),
-      picks: z.array(z.number().int().min(0).max(DECK.length - 1)).length(6).refine((p) => new Set(p).size === 6), language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn'),
+      picks: z.array(z.number().int().min(0).max(DECK.length - 1)).length(6).refine((p) => new Set(p).size === 6), language: z.enum(['en', 'hi', 'bn', 'hn']).default('en'),
     }).safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Please check the details you entered.' });
     const { name, topic, question, picks, language } = parsed.data;
@@ -308,7 +308,7 @@ export function createApp(): express.Express {
     if (limited(req, 'lead', 20, 60000)) return res.status(429).json({ error: 'Too many requests' });
     const s = z.object({
       product: z.enum(['varshphal', 'love', 'muhurat', 'mind', 'tarot']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
-      phone: z.string().regex(/^[6-9]\d{9}$/), language: z.enum(['en', 'hi', 'bn', 'hn']).default('hn'),
+      phone: z.string().regex(/^[6-9]\d{9}$/), language: z.enum(['en', 'hi', 'bn', 'hn']).default('en'),
     }).safeParse(req.body);
     if (!s.success) return res.status(400).json({ error: 'Invalid' });
     const id = sha256(`${s.data.email}|${s.data.phone}|${s.data.product}`).slice(0, 32);

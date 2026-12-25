@@ -8,10 +8,10 @@ import { useConfig } from '../context/ConfigContext';
 import type { Lang } from '../lib/api';
 
 const LANGS: { id: Lang; label: string; menuLabel: string }[] = [
-  { id: 'hn', label: 'Hinglish', menuLabel: 'Hinglish' },
-  { id: 'en', label: 'EN', menuLabel: 'English' },
+  { id: 'en', label: 'English', menuLabel: 'English' },
   { id: 'hi', label: 'हिं', menuLabel: 'हिन्दी' },
   { id: 'bn', label: 'বাং', menuLabel: 'বাংলা' },
+  { id: 'hn', label: 'Hinglish', menuLabel: 'Hinglish' },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -231,10 +231,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <p className="font-semibold text-gold-light">2027 Shubh Muhurat Calendars</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <Link to="/griha-pravesh-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Griha Pravesh 2027</Link>
-                <Link to="/gaadi-kharidne-ka-shubh-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Gaadi Muhurat 2027</Link>
+                <Link to="/gaadi-kharidne-ka-shubh-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Vehicle Muhurat 2027</Link>
                 <Link to="/business-shuru-karne-ka-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Business Muhurat 2027</Link>
-                <Link to="/shaadi-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Shaadi Muhurat 2027</Link>
-                <Link to="/sagai-engagement-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Sagai Muhurat 2027</Link>
+                <Link to="/shaadi-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Wedding Muhurat 2027</Link>
+                <Link to="/sagai-engagement-muhurat-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Engagement Muhurat 2027</Link>
                 <Link to="/kharmas-chaturmas-2027-dates" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Kharmas &amp; Chaturmas 2027</Link>
               </div>
             </div>
@@ -242,9 +242,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <p className="font-semibold text-gold-light">Astrology Guides</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <Link to="/varshphal-2027" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Varshphal 2027 Guide</Link>
-                <Link to="/guna-milan-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Guna Milan Kya Hai</Link>
+                <Link to="/guna-milan-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">What Is Guna Milan?</Link>
                 <Link to="/love-compatibility-by-date-of-birth" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">Love Compatibility by DOB</Link>
-                <Link to="/kp-astrology-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">KP Astrology Kya Hai</Link>
+                <Link to="/kp-astrology-kya-hai" className="min-h-[40px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">What Is KP Astrology?</Link>
               </div>
             </div>
           </div>

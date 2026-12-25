@@ -17,7 +17,7 @@ function dict(lang: Lang): Record<string, unknown> {
     loading.add(lang);
     LOADERS[lang]?.().then((m) => { DICTS[lang] = m.default; listeners.forEach((f) => f()); }).catch(() => loading.delete(lang));
   }
-  return hn;
+  return en;
 }
 const LOCALES: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', hn: 'en-IN' };
 
@@ -52,7 +52,7 @@ interface I18nCtx {
 }
 
 const Ctx = createContext<I18nCtx>({
-  lang: 'hn',
+  lang: 'en',
   setLang: () => undefined,
   t: (k) => k,
   tList: () => [],
@@ -64,18 +64,26 @@ export function translateIn(lang: Lang, key: string, vars?: Record<string, strin
   return key;
 }
 
+const isLang = (v: unknown): v is Lang => v === 'en' || v === 'hi' || v === 'bn' || v === 'hn';
+/** English unless the visitor chose another language, or the link asks for one (?lang=hn, useful for Hinglish ads). */
+function startLang(): Lang {
+  const asked = new URLSearchParams(window.location.search).get('lang');
+  if (isLang(asked)) { store.set('vp_lang2', asked); return asked; }
+  const chosen = store.get<string>('vp_lang2', '');
+  if (isLang(chosen)) return chosen;
+  // The old key was saved for everyone, so 'hn' there only meant "the default". Hindi and Bengali were real choices.
+  const old = store.get<string>('vp_lang', '');
+  return old === 'hi' || old === 'bn' ? old : 'en';
+}
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const saved = store.get<string>('vp_lang', 'hn');
-    return saved === 'en' || saved === 'hi' || saved === 'bn' || saved === 'hn' ? saved : 'hn';
-  });
+  const [lang, setLangState] = useState<Lang>(startLang);
 
   const [, refresh] = useState(0);
   useEffect(() => { const f = (): void => refresh((n) => n + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang === 'hn' ? 'hi-Latn' : lang;
-    store.set('vp_lang', lang);
     ensureScriptFont(lang);
   }, [lang]);
 
@@ -86,7 +94,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return Array.isArray(val) ? (val as T[]) : [];
   };
 
-  return <Ctx.Provider value={{ lang, setLang: setLangState, t, tList }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ lang, setLang: (l: Lang) => { store.set('vp_lang2', l); setLangState(l); }, t, tList }}>{children}</Ctx.Provider>;
 }
 
 export const useI18n = () => useContext(Ctx);

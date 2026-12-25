@@ -116,7 +116,7 @@ function initialDraft(uiLang: Lang): DraftState {
     toDate: isoToParts(istTodayISO(89)),
     email: '',
     phone: '',
-    reportLang: uiLang || 'hn',
+    reportLang: uiLang || 'en',
   };
 }
 
@@ -147,7 +147,7 @@ export default function ProductFlow({ product }: { product: ProductId }) {
   const price = isAddon ? config.addonPrice : productPricing.price;
   const year = config.forecastYear;
 
-  const draftKey = `vp_draft2_${product}`;
+  const draftKey = `vp_draft3_${product}`;
   const [draft, setDraft] = useState<DraftState>(() => {
     try {
       const raw = sessionStorage.getItem(draftKey);

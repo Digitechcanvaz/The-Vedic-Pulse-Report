@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import seoData from '../seo/seoData.json';
-import hn from '../i18n/hn.json';
+import en from '../i18n/en.json';
 import evergreen from '../seo/evergreenContent.json';
 import { useConfig } from '../context/ConfigContext';
 
@@ -132,7 +132,7 @@ export function SeoHead() {
           '@type': 'WebSite',
           name: seoData.brand,
           url: siteUrl,
-          inLanguage: 'hi-Latn',
+          inLanguage: 'en-IN',
         },
       );
     }
@@ -174,7 +174,7 @@ export function SeoHead() {
       page.guideSlug
         ? (evergreen.guides as Record<string, { faq?: { q: string; a: string }[] }>)[page.guideSlug]?.faq
         : undefined;
-    const faqs = page.useHomeFaq ? hn.home.faq : page.faq ?? guideFaq;
+    const faqs = page.useHomeFaq ? en.home.faq : page.faq ?? guideFaq;
     if (faqs && faqs.length > 0) {
       schemas.push({
         '@context': 'https://schema.org',

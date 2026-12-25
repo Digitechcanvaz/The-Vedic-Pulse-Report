@@ -2,6 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, ChevronRight, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import evergreen from '../seo/evergreenContent.json';
+import evergreenHn from '../seo/evergreenContent.hn.json';
+import seoData from '../seo/seoData.json';
+import { useI18n } from '../i18n';
 import { GoldDivider } from '../components/CosmicUi';
 
 interface MuhuratDateRow {
@@ -38,6 +41,12 @@ interface MuhuratJson {
   months: MuhuratMonthData[];
 }
 
+/** English copy for a calendar page comes from the same source as its search listing, so the two always match. */
+function englishCopy(path: string, whyImportant: string): { h1: string; intro: string; whyImportant: string; faqs: FaqItem[] } {
+  const p = (seoData.pages as unknown as { path: string; h1: string; intro: string; faq: FaqItem[] }[]).find((x) => x.path === path)!;
+  return { h1: p.h1, intro: p.intro, whyImportant, faqs: p.faq };
+}
+
 interface FaqItem {
   q: string;
   a: string;
@@ -45,18 +54,18 @@ interface FaqItem {
 
 const RELATED_MUHURAT_LINKS = [
   { to: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
-  { to: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Gaadi Kharidne ka Muhurat 2027' },
-  { to: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Shuru Karne ka Muhurat 2027' },
-  { to: '/shaadi-muhurat-2027', label: 'Shaadi Muhurat 2027' },
-  { to: '/sagai-engagement-muhurat-2027', label: 'Sagai & Engagement Muhurat 2027' },
+  { to: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Vehicle Purchase Muhurat 2027' },
+  { to: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Opening Muhurat 2027' },
+  { to: '/shaadi-muhurat-2027', label: 'Wedding Muhurat 2027' },
+  { to: '/sagai-engagement-muhurat-2027', label: 'Engagement Muhurat 2027' },
   { to: '/kharmas-chaturmas-2027-dates', label: 'Kharmas & Chaturmas 2027 Dates' },
 ];
 
 const RELATED_GUIDE_LINKS = [
   { to: '/varshphal-2027', label: 'Varshphal 2027 Guide' },
-  { to: '/guna-milan-kya-hai', label: 'Guna Milan Kya Hai?' },
+  { to: '/guna-milan-kya-hai', label: 'What Is Guna Milan?' },
   { to: '/love-compatibility-by-date-of-birth', label: 'Love Compatibility by DOB' },
-  { to: '/kp-astrology-kya-hai', label: 'KP Astrology Kya Hai?' },
+  { to: '/kp-astrology-kya-hai', label: 'What Is KP Astrology?' },
 ];
 
 const PRODUCT_LINKS = [
@@ -126,11 +135,12 @@ function RelatedSection({ currentPath }: { currentPath: string }) {
 }
 
 function FaqSection({ items }: { items: FaqItem[] }) {
+  const isHn = useI18n().lang === 'hn';
   if (!items.length) return null;
   return (
     <section className="vp-glass-card rounded-2xl p-5 sm:p-7 space-y-4 min-w-0">
       <div className="space-y-2">
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-cosmic-text">Aam sawal (FAQ)</h2>
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-cosmic-text">{isHn ? <>Aam sawal (FAQ)</> : <>Frequently asked questions</>}</h2>
         <GoldDivider />
       </div>
       <div className="space-y-4">
@@ -158,6 +168,7 @@ export function MuhuratCalendarPage({
   whyImportant: string;
   faqs: FaqItem[];
 }) {
+  const isHn = useI18n().lang === 'hn';
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 min-w-0">
       <nav aria-label="Breadcrumb" className="text-sm text-muted flex flex-wrap items-center gap-1.5">
@@ -199,7 +210,7 @@ export function MuhuratCalendarPage({
             to="/muhurat"
             className="vp-btn-shimmer w-full sm:w-auto px-6 py-2.5 text-sm sm:text-base inline-flex items-center justify-center gap-2 text-center"
           >
-            <span>Personal Shubh Muhurat report paayein — ₹21</span>
+            <span>{isHn ? <>Personal Shubh Muhurat report paayein — ₹21</> : <>Get your Personal Shubh Muhurat report — ₹21</>}</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </Link>
         </div>
@@ -218,9 +229,9 @@ export function MuhuratCalendarPage({
 
             {m.dates.length === 0 ? (
               <p className="text-sm text-muted leading-relaxed">
-                Is mahine mein Kharmas, Chaturmas, Guru Asta ya Shukra Asta ke kaaran koi general shubh muhurat nahi hai.{' '}
+                {isHn ? 'Is mahine mein Kharmas, Chaturmas, Guru Asta ya Shukra Asta ke kaaran koi general shubh muhurat nahi hai.' : 'There is no general auspicious muhurat this month because of Kharmas, Chaturmas, Guru Asta or Shukra Asta.'}{' '}
                 <Link to="/kharmas-chaturmas-2027-dates" className="text-gold-light underline">
-                  2027 blocked periods dekhein
+                  {isHn ? <>2027 blocked periods dekhein</> : <>See the blocked periods of 2027</>}
                 </Link>
                 .
               </p>
@@ -281,10 +292,10 @@ export function MuhuratCalendarPage({
       {/* Bottom CTA */}
       <section className="vp-glass-card rounded-2xl border-gold/30 p-5 sm:p-8 text-center space-y-3 min-w-0">
         <h2 className="font-display text-2xl sm:text-3xl font-semibold text-cosmic-text">
-          Apne City aur Birth Nakshatra ka Exact Muhurat Chahiye?
+          {isHn ? <>Apne City aur Birth Nakshatra ka Exact Muhurat Chahiye?</> : <>Want the exact muhurat for your city and birth nakshatra?</>}
         </h2>
         <p className="text-sm sm:text-base text-muted max-w-xl mx-auto">
-          Tara Bala, Chandra Bala aur aapki city ke local Rahu Kaal filter ke saath personal PDF paayein.
+          {isHn ? <>Tara Bala, Chandra Bala aur aapki city ke local Rahu Kaal filter ke saath personal PDF paayein.</> : <>Get a personal PDF filtered by Tara Bala, Chandra Bala and the local Rahu Kaal of your city.</>}
         </p>
         <Link
           to="/muhurat"
@@ -302,6 +313,7 @@ export function MuhuratCalendarPage({
 }
 
 export function GrihaPraveshPage({ data }: { data: MuhuratJson }) {
+  if (useI18n().lang !== 'hn') return <MuhuratCalendarPage data={data} {...englishCopy('/griha-pravesh-muhurat-2027', 'For a griha pravesh, the Tara Bala and Chandra Bala of the head of the family should be checked too. It is always good to confirm with your family pandit before a wedding or griha pravesh.')} />;
   return (
     <MuhuratCalendarPage
       data={data}
@@ -327,6 +339,7 @@ export function GrihaPraveshPage({ data }: { data: MuhuratJson }) {
 }
 
 export function VehicleMuhuratPage({ data }: { data: MuhuratJson }) {
+  if (useI18n().lang !== 'hn') return <MuhuratCalendarPage data={data} {...englishCopy('/gaadi-kharidne-ka-shubh-muhurat-2027', 'Chaturmas and Guru/Shukra Asta are not strict blocks for buying a vehicle, so there are plenty of convenient options throughout the year.')} />;
   return (
     <MuhuratCalendarPage
       data={data}
@@ -352,6 +365,7 @@ export function VehicleMuhuratPage({ data }: { data: MuhuratJson }) {
 }
 
 export function BusinessMuhuratPage({ data }: { data: MuhuratJson }) {
+  if (useI18n().lang !== 'hn') return <MuhuratCalendarPage data={data} {...englishCopy('/business-shuru-karne-ka-muhurat-2027', 'Monday, Wednesday, Thursday and Friday are considered the most favourable weekdays for business. Chaturmas and Guru/Shukra Asta do not block a business opening, but Kharmas is avoided.')} />;
   return (
     <MuhuratCalendarPage
       data={data}
@@ -377,6 +391,7 @@ export function BusinessMuhuratPage({ data }: { data: MuhuratJson }) {
 }
 
 export function MarriageMuhuratPage({ data }: { data: MuhuratJson }) {
+  if (useI18n().lang !== 'hn') return <MuhuratCalendarPage data={data} {...englishCopy('/shaadi-muhurat-2027', 'Before fixing the final wedding date, please confirm with your family pandit based on both kundlis, the lagna and your family tradition.')} />;
   return (
     <MuhuratCalendarPage
       data={data}
@@ -402,6 +417,7 @@ export function MarriageMuhuratPage({ data }: { data: MuhuratJson }) {
 }
 
 export function EngagementMuhuratPage({ data }: { data: MuhuratJson }) {
+  if (useI18n().lang !== 'hn') return <MuhuratCalendarPage data={data} {...englishCopy('/sagai-engagement-muhurat-2027', 'Daytime windows are preferred for an engagement. Confirm the final time with your family pandit based on both partners’ Moon signs and family tradition.')} />;
   return (
     <MuhuratCalendarPage
       data={data}
@@ -442,7 +458,8 @@ interface BlockedJson {
 
 export function BlockedDatesPage({ data }: { data: BlockedJson }) {
   const b = data;
-  const faqs: FaqItem[] = [
+  const isHn = useI18n().lang === 'hn', en = englishCopy('/kharmas-chaturmas-2027-dates', '');
+  const faqs: FaqItem[] = !isHn ? en.faqs : [
     {
       q: 'Kya 2027 mein Adhik Maas hai?',
       a: 'Nahi. Swiss Ephemeris Lahiri panchang calculation ke mutabik 2027 mein koi Adhik Maas (Malmaas) nahi hai.',
@@ -473,7 +490,7 @@ export function BlockedDatesPage({ data }: { data: BlockedJson }) {
           Kharmas, Chaturmas, Guru &amp; Shukra Asta 2027 Dates
         </h1>
         <p className="text-sm sm:text-base text-cosmic-text/90 leading-relaxed">
-          2027 ke saare major blocked panchang periods — Kharmas (Malmaas), Chaturmas, Guru Asta (Jupiter combust), Shukra Asta (Venus combust) aur Adhik Maas check — ek jagah exact start aur end dates ke saath.
+          {isHn ? '2027 ke saare major blocked panchang periods — Kharmas (Malmaas), Chaturmas, Guru Asta (Jupiter combust), Shukra Asta (Venus combust) aur Adhik Maas check — ek jagah exact start aur end dates ke saath.' : en.intro}
         </p>
 
         <div className="rounded-xl bg-space-900/75 border border-gold/30 p-4 space-y-2 text-sm text-cosmic-text/90">
@@ -490,7 +507,7 @@ export function BlockedDatesPage({ data }: { data: BlockedJson }) {
           </p>
           <p className="flex items-center gap-2 text-muted">
             <Calendar className="w-4 h-4 text-gold-light shrink-0" />
-            <span>Last updated: {b.updatedOn} · 2027 mein koi Adhik Maas nahi hai</span>
+            <span>Last updated: {b.updatedOn} · {isHn ? '2027 mein koi Adhik Maas nahi hai' : 'There is no Adhik Maas in 2027'}</span>
           </p>
         </div>
 
@@ -526,7 +543,7 @@ export function BlockedDatesPage({ data }: { data: BlockedJson }) {
             <div key={idx} className="rounded-xl p-3.5 bg-space-900/75 border border-cosmic-text/12 space-y-1.5 text-sm">
               <div className="font-semibold text-cosmic-text">{p.title}</div>
               <p className="text-gold-light font-medium">
-                {p.fromLabel} – {p.toLabel} ({p.days} din)
+                {p.fromLabel} – {p.toLabel} ({p.days} {isHn ? 'din' : 'days'})
               </p>
               <p className="text-muted leading-snug">{p.note}</p>
             </div>
@@ -536,7 +553,7 @@ export function BlockedDatesPage({ data }: { data: BlockedJson }) {
         <div className="rounded-xl bg-space-900/60 border border-teal/30 p-4 text-sm text-cosmic-text/90 flex items-start gap-2.5">
           <ShieldCheck className="w-4 h-4 text-teal shrink-0 mt-1" />
           <span>
-            <strong>Adhik Maas 2027:</strong> 2027 mein koi Adhik Maas (Purushottam Maas) nahi pad raha hai.
+            <strong>Adhik Maas 2027:</strong> {isHn ? '2027 mein koi Adhik Maas (Purushottam Maas) nahi pad raha hai.' : 'There is no Adhik Maas (Purushottam Maas) in 2027.'}
           </span>
         </div>
 
@@ -600,7 +617,7 @@ function EvergreenGuidePage({ guide }: { guide: GuideData }) {
                   <tr className="border-b border-cosmic-text/15 text-muted">
                     <th className="py-2 pr-3 font-semibold">Koota</th>
                     <th className="py-2 pr-3 font-semibold">Max Points</th>
-                    <th className="py-2 font-semibold">Kya check hota hai</th>
+                    <th className="py-2 font-semibold">What it checks</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cosmic-text/10">
@@ -614,7 +631,7 @@ function EvergreenGuidePage({ guide }: { guide: GuideData }) {
                   <tr className="border-t border-gold/30 font-semibold">
                     <td className="py-2.5 pr-3 text-cosmic-text">Total</td>
                     <td className="py-2.5 pr-3 text-gold">36</td>
-                    <td className="py-2.5 text-muted">18+ ko traditional minimum mana jaata hai</td>
+                    <td className="py-2.5 text-muted">18+ is the traditional minimum</td>
                   </tr>
                 </tbody>
               </table>
@@ -669,17 +686,17 @@ function EvergreenGuidePage({ guide }: { guide: GuideData }) {
 }
 
 export function VarshphalGuidePage() {
-  return <EvergreenGuidePage guide={evergreen.guides['/varshphal-2027'] as GuideData} />;
+  return <EvergreenGuidePage guide={(useI18n().lang === 'hn' ? evergreenHn : evergreen).guides['/varshphal-2027'] as GuideData} />;
 }
 
 export function GunaMilanGuidePage() {
-  return <EvergreenGuidePage guide={evergreen.guides['/guna-milan-kya-hai'] as GuideData} />;
+  return <EvergreenGuidePage guide={(useI18n().lang === 'hn' ? evergreenHn : evergreen).guides['/guna-milan-kya-hai'] as GuideData} />;
 }
 
 export function LoveByDobGuidePage() {
-  return <EvergreenGuidePage guide={evergreen.guides['/love-compatibility-by-date-of-birth'] as GuideData} />;
+  return <EvergreenGuidePage guide={(useI18n().lang === 'hn' ? evergreenHn : evergreen).guides['/love-compatibility-by-date-of-birth'] as GuideData} />;
 }
 
 export function KpAstrologyGuidePage() {
-  return <EvergreenGuidePage guide={evergreen.guides['/kp-astrology-kya-hai'] as GuideData} />;
+  return <EvergreenGuidePage guide={(useI18n().lang === 'hn' ? evergreenHn : evergreen).guides['/kp-astrology-kya-hai'] as GuideData} />;
 }

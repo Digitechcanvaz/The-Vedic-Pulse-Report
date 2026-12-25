@@ -1,12 +1,12 @@
 {
   "name": "The Vedic Pulse",
   "short_name": "Vedic Pulse",
-  "description": "KP astrology reports Hinglish mein: Varshphal 2027, 36 Guna Milan aur Shubh Muhurat. Pay karne se pehle FREE chart preview.",
+  "description": "Partner readings, tarot and KP astrology reports calculated with Swiss Ephemeris.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07061A",
   "theme_color": "#07061A",
-  "lang": "hi-Latn",
+  "lang": "en",
   "icons": [
     {
       "src": "/favicon.svg",
