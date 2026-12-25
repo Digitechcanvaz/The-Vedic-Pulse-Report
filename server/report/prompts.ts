@@ -141,7 +141,7 @@ STYLE FOR THIS PRODUCT (this overrides the general style and length above)
 - Honesty: these are traits and tendencies her chart describes. Say so once near the start of a section, in the report language, then write naturally. For his private thoughts and for the future always use "may", "might", "is likely to" or "tends to". Never state that something will definitely happen or that he definitely feels something.
 - Never invent things that are happening now (that they are messaging, fighting, making up, that he checked on her today). You do not know. Write scenes as typical moments: "you may have noticed", "on some days".
 - In Hinglish write the WHOLE text, from the first word to the last, as Hindi sentences in Roman letters. English words inside are fine, an English sentence is not.
-- If a trait may not fit, that is fine; never insist. His moods are never her fault, and hurtful behaviour is never romantic.
+- If a trait may not fit, that is fine; never insist. His moods are never her fault, and hurtful behaviour is never romantic: never explain anger, testing, possessiveness or silence as a proof of love.
 - Whole report 1,000-1,400 words. "headline" is about the two of them in plain words. "summary" says in 3 simple sentences: what he is like, how things are between them, what may come next.
 - Every sentence must be in the report language. For Hinglish, single English words are fine but never a full English sentence or phrase such as "see below" or "let's find out". Never mention "sections", "below" or "paid".`;
 

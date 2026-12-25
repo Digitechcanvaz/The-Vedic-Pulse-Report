@@ -267,7 +267,8 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
   const ai = new GoogleGenAI({ apiKey: key });
   const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols. Keep each body under 900 characters, split it into 2 short paragraphs with a blank line between them, and always finish the last sentence.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(data)}\n\n${scriptRule(lang)} The chart only describes tendencies: never write as a fact that the partner loves her or feels something; use the words for "may", "seems" or "tends to". Do not call the partner a husband or spouse unless the data says so.`;
   // The visitor is waiting on this one, so the fast model always goes first, whatever the paid-report models are set to.
-  const models = [...new Set([env('GEMINI_TEASER_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash'), env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite')])];
+  const models = [...new Set([env('GEMINI_TEASER_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash'), 'gemini-3.8-flash'])];
+  models.splice(1, 0, models[0]); // the fast model gets a second try before a slower one is asked
   let last: unknown = null;
   for (const model of models) {
     try {

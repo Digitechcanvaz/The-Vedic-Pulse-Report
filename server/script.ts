@@ -8,7 +8,7 @@ const SCRIPT: Partial<Record<Lang, { name: string; range: RegExp }>> = {
 export function scriptRule(lang: Lang): string {
   const s = SCRIPT[lang];
   return s
-    ? `Write every word in ${s.name} script. Never write this language in English (Roman) letters; only tarot card names, "KP" and "PDF" may stay in English letters. Use natural spoken wording, the way a friend talks, not formal or literally translated language.`
+    ? `Write every word in ${s.name} script. Never write this language in English (Roman) letters; only tarot card names, "KP" and "PDF" may stay in English letters. Use natural spoken wording, the way a friend talks, not formal or literally translated language, but always use the respectful form of "you" (आप / तुम्ही / আপনি / તમે / நீங்கள் / మీరు), never the intimate one.`
     : 'Write only in English (Roman) letters.';
 }
 export function rightScript(lang: Lang, text: string): boolean {
