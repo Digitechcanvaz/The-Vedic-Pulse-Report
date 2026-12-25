@@ -1,4 +1,5 @@
 // server/report/generate.ts — builds deterministic report data with the engine, then asks Gemini to write the text.
+import { rightScript, scriptRule } from '../script.js';
 import { DateTime } from 'luxon';
 import { IS_PROD, env, forecastYear, type Lang, type ProductId } from '../config.js';
 import { computeChart, dashaPeriodsBetween, getSwe, jdFromUtc, jdToLocalISO, moonRange, planetLon, localToUtc, TIME_BUCKETS, type Chart, type Place } from '../astro/core.js';
@@ -234,6 +235,7 @@ export async function writeReport(product: ProductId, lang: Lang, name: string, 
         const out = normalise(product, JSON.parse(res.text ?? ''));
         if (product === 'mind') out.sections = out.sections.map((s) => { const shown = (aiData.alreadyShownToUser as { body: string }[] | undefined)?.[['first_glimpse', 'hidden_signal'].indexOf(s.id)]; return { ...s, body: shown ? shown.body : withChartLine(s.body, mindLines?.[s.id]), title: mindTitle(lang, s.id, aiData.partnerPronoun) }; });
         if (product === 'tarot' && SECTION_PLAN.tarot.slice(3).some((p) => !out.sections.some((s) => s.id === p.id && s.body.length > 5))) throw new Error('tarot report incomplete');
+        if (!rightScript(lang, out.sections.map((x) => x.body).join(' '))) throw new Error('wrong script');
         return { ai: out, model };
       } catch (e) {
         last = e;
@@ -263,7 +265,7 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
   if (!key) { if (IS_PROD) throw new Error('GEMINI_API_KEY missing'); return mk(); }
   const { GoogleGenAI } = await import('@google/genai');
   const ai = new GoogleGenAI({ apiKey: key });
-  const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols. Keep each body under 900 characters, split it into 2 short paragraphs with a blank line between them, and always finish the last sentence.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(data)}`;
+  const user = `Write ONLY the two free preview sections of the Partner Mind Reading for ${firstName(name)}. Translate the section titles into the report language.\n\nSECTIONS (in this order):\n${plan.map((s, i) => `${i + 1}. id="${s.id}" — title suggestion "${s.title}" — ${s.guide}`).join('\n')}\n\nReturn JSON {"sections":[{"id","title","body"},{"id","title","body"}]}. No markdown symbols. Keep each body under 900 characters, split it into 2 short paragraphs with a blank line between them, and always finish the last sentence.\n\nPRE-CALCULATED DATA (JSON):\n${JSON.stringify(data)}\n\n${scriptRule(lang)} The chart only describes tendencies: never write as a fact that the partner loves her or feels something; use the words for "may", "seems" or "tends to". Do not call the partner a husband or spouse unless the data says so.`;
   // The visitor is waiting on this one, so the fast model always goes first, whatever the paid-report models are set to.
   const models = [...new Set([env('GEMINI_TEASER_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash'), env('GEMINI_FALLBACK_MODEL', 'gemini-3.5-flash-lite')])];
   let last: unknown = null;
@@ -273,6 +275,7 @@ export async function writeMindTeaser(lang: Lang, name: string, aiData: Record<s
         responseSchema: { type: 'object', properties: { sections: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, body: { type: 'string' } }, required: ['id', 'title', 'body'] } } }, required: ['sections'] } } });
       const j = JSON.parse(res.text ?? '') as { sections?: { id: string; title: string; body: string }[] };
       const out = (j.sections ?? []).filter((x) => x && typeof x.body === 'string' && x.body.length > 40).slice(0, 2).map((x, i) => ({ title: mindTitle(lang, plan[i].id, aiData.partnerPronoun), body: withChartLine(trimToSentence(String(x.body).split('✦')[0].replace(/[*#]{1,3}/g, ''), 1150), lines[plan[i].id]) }));
+      if (out.length === 2 && !rightScript(lang, out.map((x) => x.body).join(' '))) throw new Error('wrong script');
       if (out.length === 2) return out;
       last = new Error('teaser incomplete');
     } catch (e) { last = e; console.warn(`[gemini-teaser] ${model} failed:`, (e as Error).message); }

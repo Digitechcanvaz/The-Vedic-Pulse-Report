@@ -1,5 +1,6 @@
 // server/tarot/reading.ts — Gemini text for the three open cards. The closed cards are never sent to the model here.
 import { IS_PROD, env, type Lang } from '../config.js';
+import { rightScript, scriptRule } from '../script.js';
 import { LANG_NAME } from '../report/prompts.js';
 import { POSITIONS, TAROT_TOPICS, type TarotCard, type TarotTopic } from './deck.js';
 
@@ -20,7 +21,7 @@ RULES
 - Warm, specific, vivid and simple. Speak to the person directly, use the first name at most twice.
 
 LANGUAGE
-- Write everything in ${LANG_NAME[lang]}. Keep card names in English. Every sentence must be in that language: single English words are fine in Hinglish, never full English sentences. No markdown symbols.`;
+- Write everything in ${LANG_NAME[lang]}. Keep card names in English. ${scriptRule(lang)} Every sentence must be in that language: single English words are fine, never full English sentences. No markdown symbols.`;
 }
 
 const trim = (t: string, max: number): string => {
@@ -53,7 +54,9 @@ Return JSON {"care":boolean,"readings":[string,string,string],"bridge":string}.
 - bridge: 1-2 sentences (max 35 words) that join the three cards into one picture and name the open question they leave. Do not mention other cards, payment or anything hidden.
 
 DATA (JSON):
-${JSON.stringify(data)}`;
+${JSON.stringify(data)}
+
+${scriptRule(lang)}`;
   const models = [...new Set([env('GEMINI_TEASER_MODEL', 'gemini-3.5-flash-lite'), env('GEMINI_MODEL', 'gemini-3.8-flash')])];
   let last: unknown = null;
   for (const model of models) {
@@ -63,6 +66,7 @@ ${JSON.stringify(data)}`;
       const j = JSON.parse(res.text ?? '') as { care?: boolean; readings?: unknown[]; bridge?: unknown };
       if (j.care === true && question) return { readings: [], bridge: '', care: true };
       const readings = (j.readings ?? []).map((r) => trim(String(r), 900)).filter((r) => r.length > 40);
+      if (!rightScript(lang, readings.join(' '))) throw new Error('wrong script');
       if (readings.length === 3) return { readings, bridge: trim(String(j.bridge ?? ''), 320) };
       last = new Error('incomplete');
     } catch (e) { last = e; console.warn(`[gemini-tarot] ${model} failed:`, (e as Error).message); }

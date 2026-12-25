@@ -1,4 +1,5 @@
 // server/report/prompts.ts — Gemini instructions. Gemini only WRITES; every number/date comes from the engine data.
+import { scriptRule } from '../script.js';
 import { REGIONAL } from '../regional.js';
 import type { Lang, ProductId } from '../config.js';
 
@@ -119,7 +120,7 @@ TONE AND SAFETY
 ${product === 'mind' ? MIND_RULES : ''}
 
 LANGUAGE
-- Write the ENTIRE report in ${LANG_NAME[lang]}. Keep astrology terms natural for Indian readers (for Indian-script languages you may add the English term in brackets once). Use simple words.
+- Write the ENTIRE report in ${LANG_NAME[lang]}. ${scriptRule(lang)} Keep astrology terms natural for Indian readers (for Indian-script languages you may add the English term in brackets once). Use simple words.
 - Total length 1,400–2,200 words. Paragraphs in "body" separated by a blank line. No markdown symbols (#, *, **).
 Return JSON matching the response schema exactly, with the sections in the given order and the given ids.`;
 }
