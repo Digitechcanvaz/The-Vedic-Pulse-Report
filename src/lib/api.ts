@@ -1,6 +1,6 @@
 // src/lib/api.ts — typed client for the backend. Do not call any other API from the browser.
 export type Lang = 'hn' | 'en' | 'hi' | 'bn' | 'mr' | 'gu' | 'ta' | 'te';
-export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot';
+export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot' | 'manifest';
 export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant' | 'serious' | 'meet_someone';
 export type Gender = 'male' | 'female' | 'other';
 export type TimeBucket = 'late_night' | 'early_morning' | 'morning' | 'afternoon' | 'evening' | 'night' | 'unknown';
@@ -15,10 +15,16 @@ export type ReportInput =
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: 'dating' | 'engaged' | 'married' | 'interested' | 'other' }
   | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
   | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; about?: 'he' | 'she'; question: MindQuestion; teaser?: { title: string; body: string }[] }
-  | { product: 'tarot'; person: { name: string }; seal: string };
+  | { product: 'tarot'; person: { name: string }; seal: string }
+  | { product: 'manifest'; person: { name: string }; seal: string; remind: boolean };
 export type TarotTopic = 'love' | 'crush' | 'ex' | 'marriage' | 'career' | 'life';
 export interface TarotCardInfo { id: number; name: string; arcana: 'major' | 'minor'; suit: 'cups' | 'swords' | 'wands' | 'pentacles' | null; number: number }
 export interface TarotDraw { open: { title: string; card: TarotCardInfo; reading: string }[]; closed: { title: string; major: boolean; suit: TarotCardInfo['suit'] }[]; bridge: string; seal: string }
+export type ManifestGoal = 'love' | 'someone' | 'marriage' | 'career' | 'money' | 'confidence' | 'peace';
+export type ManifestBlock = 'doubt' | 'fear' | 'past' | 'time';
+export interface PlanDayInfo { n: number; date: string; weekday: string; tithi: string; moonSign: string }
+export interface ManifestPlan { language: Lang; wish: string; seal: string; days: (PlanDayInfo & { title: string; affirmation?: string; practice?: string; step?: string; write?: string })[] }
+export interface ManifestData { goal: ManifestGoal; wish: string; startDate: string; minutes: number; moment: 'morning' | 'night'; days: PlanDayInfo[] }
 export interface TarotData { topic: TarotTopic; question: string; cards: TarotCardInfo[] }
 export interface KundliFacts {
   timeKnown: boolean; birthLocal: string; place: string;
@@ -75,9 +81,9 @@ export interface MuhuratData {
     windows: { date: string; weekday: string; fromISO: string; toISO: string; minutes: number; nakshatra: string; tithi: string; paksha: string; yoga: string; taraBalaOk: boolean | null; chandraBalaOk: boolean | null; score: number }[] };
 }
 export interface AiReport { headline: string; summary: string; sections: { id: string; title: string; body: string; keyPoints: string[] }[]; closing: string }
-export interface ReportDoc { version: number; product: ProductId; language: Lang; generatedAt: string; model: string; data: VarshphalData | LoveData | MuhuratData | TarotData | MindData; ai: AiReport }
+export interface ReportDoc { version: number; product: ProductId; language: Lang; generatedAt: string; model: string; data: VarshphalData | LoveData | MuhuratData | TarotData | MindData | ManifestData; ai: AiReport }
 export interface PublicOrder { id: string; product: ProductId; productName: string; status: string; amount: number; language: Lang; customerName: string; email: string; createdAt: string; paidAt?: string; paymentId?: string; attempts: number }
-export interface ReportResponse { status: 'unpaid' | 'generating' | 'ready' | 'failed' | 'refunded'; order: PublicOrder; report?: ReportDoc }
+export interface ReportResponse { status: 'unpaid' | 'generating' | 'ready' | 'failed' | 'refunded'; order: PublicOrder; report?: ReportDoc; ticks?: number[] }
 export type Teaser =
   | { year: number; lagna: { sign: string; nakshatra: string } | null; rashi: string; nakshatra: string; pada: number; dasha: { md: Planet; ad: Planet }; lagnaWindow: { fromISO: string; toISO: string } | null; warnings: string[]; periodsInYear: number }
   | { me: { rashi: string; nakshatra: string; lagna: string | null }; partnerMoonCertain: boolean; partnerMoonOptions: { moon: string; share: number }[]; band: 'excellent' | 'good' | 'average' | 'low'; warnings: string[] }
@@ -110,6 +116,8 @@ export const api = {
   preview: (input: ReportInput) => call<{ teaser: Teaser }>('/api/preview', { method: 'POST', body: JSON.stringify({ input }) }),
   mindTeaser: (input: ReportInput, language: Lang) => call<MindTeaser>('/api/mind/teaser', { method: 'POST', body: JSON.stringify({ input, language }) }),
   tarotDraw: (body: { name: string; topic: TarotTopic; question: string; picks: number[]; language: Lang }) => call<TarotDraw | { care: true }>('/api/tarot/draw', { method: 'POST', body: JSON.stringify(body) }),
+  manifestPlan: (body: { name: string; goal: ManifestGoal; wish: string; block: ManifestBlock; minutes: 5 | 10 | 20; moment: 'morning' | 'night'; start: 'today' | 'tomorrow'; language: Lang }) => call<ManifestPlan | { care: true }>('/api/manifest/plan', { method: 'POST', body: JSON.stringify(body) }),
+  tick: (id: string, k: string, day: number, done: boolean) => call<{ ticks: number[] }>(`/api/reports/${encodeURIComponent(id)}/tick`, { method: 'POST', body: JSON.stringify({ k, day, done }) }),
   lead: (body: { product: ProductId; name: string; email: string; phone: string; language: Lang }) => call<{ ok: boolean }>('/api/lead', { method: 'POST', body: JSON.stringify(body) }),
   createOrder: (body: { input: ReportInput; customer: { name: string; email: string; phone: string }; language: Lang; consent: { terms: true; age18: true }; shownPrice?: number; addonOf?: { orderId: string; k: string } | null; tracking?: { fbp?: string; fbc?: string; utm?: Record<string, string> } }) =>
     call<OrderResponse>('/api/orders', { method: 'POST', body: JSON.stringify(body) }),

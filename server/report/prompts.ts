@@ -44,6 +44,7 @@ export const SECTION_PLAN: Record<ProductId, { id: string; title: string; guide:
     { id: 'together', title: 'All six cards together', guide: '120-160 words. The single story the six cards tell for this question: what repeats (suits, major cards), what changes from card 1 to card 6.' },
     { id: 'next_steps', title: 'What you can do now', guide: 'body: 1-2 sentences. keyPoints: exactly 4 kind, practical steps drawn from the cards. No remedies.' },
   ],
+  manifest: [], // written day by day in server/manifest/plan.ts
   muhurat: [
     { id: 'about_event', title: 'About your muhurat', guide: 'Explain how the dates were selected: panchang (tithi, nakshatra, yoga, karana), weekday, Rahu Kaal avoided, and the person\'s Tara Bala and Chandra Bala when available. Lahiri (Chitrapaksha) ayanamsa is used for panchang, as Indian panchangs do.' },
     { id: 'best_dates', title: 'Your best dates', guide: 'For EACH window in the data (and only those), one keyPoint: "Weekday, DD Month YYYY, HH:MM–HH:MM — why it is good" using its nakshatra/tithi/yoga. Use the exact times given. Then 1 paragraph on how to choose between them.' },

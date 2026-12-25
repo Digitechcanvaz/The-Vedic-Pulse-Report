@@ -37,8 +37,10 @@ const NEEDS_CARE = /\b(scared of (him|her|my)|afraid of (him|her|my)|hits? me|be
 /** The same signs in Indian scripts (word boundaries do not work there). */
 const NEEDS_CARE_INDIC = /(मुझे मारता|मारपीट|मारहाण|मला मारतो|पीटता|पीटते|धमकी|धमका|उससे डर|त्याची भीती|मरना चाहती|मर जाऊ|मरायचं|मरावंसं|आत्महत्या|खुदकुशी|আমাকে মারে|মারধর|হুমকি|ওকে ভয়|তাকে ভয়|মরতে চাই|মরে যেতে|আত্মহত্যা|મને મારે|મારપીટ|ધમકી|એનાથી ડર|એનો ડર|મરી જવું|મરવું છે|આત્મહત્યા|என்னை அடிக்|அடிக்கிறார்|அடிக்கிறான்|மிரட்ட|அவரிடம் பய|அவரைப் பார்த்தால் பய|தற்கொலை|சாக வேண்டும்|నన్ను కొట|కొడుతున్నా|బెదిరి|అతనంటే భయ|ఆత్మహత్య|చనిపోవాల|చావాల)/;
 
+export const soundsUnsafe = (text: string): boolean => NEEDS_CARE.test(text) || NEEDS_CARE_INDIC.test(text);
+
 export async function readOpenCards(lang: Lang, name: string, topic: TarotTopic, question: string, open: TarotCard[]): Promise<{ readings: string[]; bridge: string; care?: boolean }> {
-  if (NEEDS_CARE.test(question) || NEEDS_CARE_INDIC.test(question)) return { readings: [], bridge: '', care: true };
+  if (soundsUnsafe(question)) return { readings: [], bridge: '', care: true };
   const key = env('GEMINI_API_KEY');
   if (!key) {
     if (IS_PROD) throw new Error('GEMINI_API_KEY missing');

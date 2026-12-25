@@ -25,6 +25,7 @@ import { downloadReportPdf } from '../lib/pdf';
 import { track } from '../lib/pixel';
 import { useConfig } from '../context/ConfigContext';
 import { pack, useI18n } from '../i18n';
+import { manifestCopy } from '../i18n/manifestCopy';
 import type { Lang } from '../lib/api';
 import { ReportView } from '../components/ReportView';
 
@@ -199,7 +200,8 @@ export default function ReportPage() {
   }
 
   if (!resp || resp.status === 'generating') {
-    const progressSteps = resp?.order.product === 'tarot'
+    const mc = manifestCopy(resp?.order.language ?? 'hn');
+    const progressSteps = resp?.order.product === 'manifest' ? [mc.gen1, mc.gen2, mc.gen3] : resp?.order.product === 'tarot'
       ? pack(resp.order.language as Lang)?.tarotSteps ?? (resp.order.language === 'en' ? ['Opening your three closed cards', 'Reading all six cards together', 'Writing your answer (30–90 seconds)'] : ['Aapke 3 band cards khul rahe hain', 'Chhe cards ko ek saath padha ja raha hai', 'Aapka jawab likha ja raha hai (30–90 seconds)'])
       : [t('report.step1'), t('report.step2'), t('report.step3')];
     return (
@@ -208,7 +210,7 @@ export default function ReportPage() {
           <div className="flex items-center gap-3">
             <Loader2 className="w-7 h-7 text-indigo animate-spin shrink-0" />
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-night">
-              {resp?.order.productName ?? 'Preparing your report'}
+              {resp?.order.product === 'manifest' ? mc.title : resp?.order.productName ?? 'Preparing your report'}
             </h1>
           </div>
 
@@ -365,7 +367,7 @@ export default function ReportPage() {
 
       {/* Main report content */}
       <div className="max-w-[900px] mx-auto px-4 sm:px-6 pt-6 space-y-8">
-        <ReportView order={resp.order} report={resp.report} config={config} />
+        <ReportView order={resp.order} report={resp.report} config={config} ticks={resp.ticks} k={k} />
 
         {/* Add-on card */}
         <section className="vp-glass-card rounded-2xl border-gold/25 p-5 sm:p-6 space-y-3">

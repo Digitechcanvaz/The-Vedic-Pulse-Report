@@ -38,6 +38,15 @@ export async function sendEmail(to: string, subject: string, html: string): Prom
   } catch (e) { console.warn('[email] error', e); return false; }
 }
 
+export function reminderHtml(m: { title: string; line: string; button: string; why: string; stop: string; link: string; stopLink: string }): string {
+  const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+  return `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#2a1230">
+  <h2 style="color:#5b2a5e">${esc(m.title)}</h2>
+  <p style="font-size:18px;line-height:1.6">${esc(m.line)}</p>
+  <p><a href="${esc(m.link)}" style="background:#f3b27a;color:#2a1230;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(m.button)}</a></p>
+  <p style="font-size:12px;color:#777">${esc(BUSINESS.brand)}, ${esc(BUSINESS.address)}. ${esc(m.why)} <a href="${esc(m.stopLink)}" style="color:#777">${esc(m.stop)}</a></p></div>`;
+}
+
 export function reportEmailHtml(name: string, productName: string, link: string): string {
   const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
   return `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1f1d3a">

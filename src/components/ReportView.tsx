@@ -13,6 +13,9 @@ import type {
 import { KundliCard } from './KundliCard';
 import { TarotFace } from './TarotCard';
 import { phrase, term } from '../i18n/astroTerms';
+import { manifestCopy } from '../i18n/manifestCopy';
+import { ManifestReport } from './ManifestReport';
+import type { ManifestData } from '../lib/api';
 import { formatMonthYear, formatWallDate, formatWallDateTime, formatWallTime, pack, translateIn } from '../i18n';
 
 interface Props {
@@ -20,6 +23,9 @@ interface Props {
   report: ReportDoc;
   config: PublicConfig;
   isPdf?: boolean;
+  /** 21-day plan only: ticked days, and the key that lets her tick more. */
+  ticks?: number[];
+  k?: string;
 }
 
 function MobileDataCards({
@@ -268,7 +274,7 @@ function PlanetAndCuspTables({
   );
 }
 
-export function ReportView({ order, report, config, isPdf = false }: Props) {
+export function ReportView({ order, report, config, isPdf = false, ticks, k }: Props) {
   const rLang = report.language || order.language || 'en';
   const t = (k: string, v?: Record<string, string | number>) => translateIn(rLang, k, v);
   const { ai, data } = report;
@@ -286,7 +292,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
       >
         <div className="text-xs uppercase tracking-[0.2em] text-gold font-semibold">{config.brand}</div>
         <h1 className={`font-display text-3xl sm:text-4xl font-semibold leading-tight ${isPdf ? 'text-[#F4F1FF]' : 'text-cosmic-text'}`}>
-          {order.product === 'mind' && rLang !== 'en' ? pack(rLang)?.mindName ?? 'Partner Reading' : order.productName}
+          {order.product === 'mind' && rLang !== 'en' ? pack(rLang)?.mindName ?? 'Partner Reading' : order.product === 'manifest' ? manifestCopy(rLang).title : order.productName}
         </h1>
         <div className={`pt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm ${isPdf ? 'border-white/20' : 'border-cosmic-text/15'}`}>
           <div>
@@ -295,7 +301,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
           </div>
           <div>
             <div className={`text-xs ${isPdf ? 'text-white/70' : 'text-muted'}`}>{t('report.preparedOn')}</div>
-            <div className="font-semibold">{formatWallDate(report.generatedAt, rLang)}</div>
+            <div className="font-semibold">{formatWallDate(new Date(Date.parse(report.generatedAt) + 330 * 60000).toISOString(), rLang)}</div>
           </div>
           <div className="min-w-0">
             <div className={`text-xs ${isPdf ? 'text-white/70' : 'text-muted'}`}>{t('report.orderId')}</div>
@@ -854,7 +860,8 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
       )}
 
       {/* 5. AI Sections */}
-      {ai.sections.map((sec) => (
+      {order.product === 'manifest' && <ManifestReport ai={ai} data={data as ManifestData} rLang={rLang} isPdf={isPdf} ticks={ticks} orderId={order.id} k={k} />}
+      {order.product !== 'manifest' && ai.sections.map((sec) => (
         <section key={sec.id} className="avoid-break rounded-2xl border border-night/10 bg-card p-5 sm:p-6 space-y-3">
           {order.product === 'tarot' && /^card[1-6]$/.test(sec.id) && (
             <TarotFace card={(data as TarotData).cards[Number(sec.id.slice(4)) - 1]} className="w-28 h-auto block" />
@@ -892,7 +899,7 @@ export function ReportView({ order, report, config, isPdf = false }: Props) {
       {/* 7. About this report */}
       <section className="avoid-break rounded-2xl border border-night/10 bg-card p-5 space-y-2 text-xs sm:text-sm text-muted">
         <h3 className="font-display text-xl font-semibold text-night">{t('report.aboutReportTitle')}</h3>
-        <p>{order.product === 'tarot' ? (pack(rLang) ? `${pack(rLang)!.tarot.faq[0][1]} ${pack(rLang)!.tarot.disc}` : rLang === 'en' ? 'Your cards were drawn at random from a full 78-card deck at the moment you picked them. This reading is for guidance and reflection. It does not guarantee any event or another person’s feelings, and is not medical, legal or financial advice.' : 'Aapke cards 78 cards ki poori deck se usi waqt random nikale gaye jab aapne unhe chuna. Yeh reading guidance aur sochne ke liye hai. Yeh kisi ghatna ya kisi aur ki feelings ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.') : t('report.aboutReportBody')}</p>
+        <p>{order.product === 'manifest' ? manifestCopy(rLang).disc : order.product === 'tarot' ? (pack(rLang) ? `${pack(rLang)!.tarot.faq[0][1]} ${pack(rLang)!.tarot.disc}` : rLang === 'en' ? 'Your cards were drawn at random from a full 78-card deck at the moment you picked them. This reading is for guidance and reflection. It does not guarantee any event or another person’s feelings, and is not medical, legal or financial advice.' : 'Aapke cards 78 cards ki poori deck se usi waqt random nikale gaye jab aapne unhe chuna. Yeh reading guidance aur sochne ke liye hai. Yeh kisi ghatna ya kisi aur ki feelings ki guarantee nahi deti, aur medical, legal ya financial salah nahi hai.') : t('report.aboutReportBody')}</p>
       </section>
 
       {/* 8. Receipt */}

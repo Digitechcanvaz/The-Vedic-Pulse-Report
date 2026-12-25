@@ -152,6 +152,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link to="/tarot" className="min-h-[48px] inline-flex items-center font-semibold text-gold-light underline-offset-4 hover:underline">
               Tarot Reading
             </Link>
+            <Link to="/manifest" className="min-h-[48px] inline-flex items-center font-semibold text-gold-light underline-offset-4 hover:underline">
+              21-Day Manifestation
+            </Link>
             <Link to="/varshphal" className="min-h-[48px] inline-flex items-center hover:text-gold-light underline-offset-4 hover:underline">
               Varshphal {config.forecastYear}
             </Link>

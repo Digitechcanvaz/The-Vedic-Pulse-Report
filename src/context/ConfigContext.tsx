@@ -28,6 +28,7 @@ const EMPTY_CONFIG: PublicConfig = {
     muhurat: { name: 'Personal Shubh Muhurat Finder', price: 0 },
     mind: { name: 'Partner Mind Reading', price: 0 },
     tarot: { name: 'Tarot Reading — 6 Card Spread', price: 0 },
+    manifest: { name: '21-Day Manifestation Plan', price: 0 },
   },
 };
 

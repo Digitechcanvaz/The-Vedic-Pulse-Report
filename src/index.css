@@ -988,3 +988,30 @@ main textarea:focus {
 [lang="ta"] :is(h1, h2, h3, .font-display) { line-height: 1.35; }
 :is([lang="ta"], [lang="te"]) h1 { font-size: 1.7rem; }
 @media (min-width: 640px) { :is([lang="ta"], [lang="te"]) h1 { font-size: 2.4rem; } }
+
+/* ---------- 21-day manifestation plan: night turning into dawn ---------- */
+.mnf-stage { background: #1b1434; color: #fdf3e7; }
+.mnf-dawn { background: radial-gradient(70% 46% at 50% 26%, rgba(243,178,122,.5) 0%, rgba(214,109,117,.34) 38%, rgba(214,109,117,0) 78%), linear-gradient(180deg, #221847 0%, #4a2358 46%, #1b1434 100%); }
+.mnf-soft { color: rgba(253,243,231,.82); }
+.mnf-accent { color: #f7c391; }
+.mnf-panel { background: #271c48; border: 1px solid rgba(247,195,145,.2); }
+.mnf-offer { background: linear-gradient(165deg, #57285f, #32204f 62%); border: 1px solid rgba(247,195,145,.55); }
+.mnf-lines > * + * { border-top: 1px solid rgba(253,243,231,.16); }
+.mnf-aff { font-family: "Cormorant Garamond", "Cormorant Fallback", Georgia, serif; font-weight: 600; font-size: 1.6rem; line-height: 1.28; color: #f7c391; text-wrap: balance; }
+:is([lang="hi"], [lang="bn"], [lang="mr"], [lang="gu"], [lang="ta"], [lang="te"]) .mnf-aff { font-size: 1.3rem; line-height: 1.5; }
+.mnf-cta { background: linear-gradient(100deg, #f3a77a, #fbdcae 50%, #ee9a86); color: #2a1230; box-shadow: 0 12px 34px -12px rgba(243,167,122,.75); transition: transform .15s; }
+.mnf-cta:active { transform: scale(.98); }
+.mnf-input { background: #140e2a; border: 1px solid rgba(247,195,145,.4); color: #fdf3e7; }
+.mnf-input::placeholder { color: rgba(253,243,231,.55); }
+.mnf-input:focus { border-color: #f7c391; box-shadow: 0 0 0 3px rgba(247,195,145,.25); }
+.mnf-chip { background: #271c48; border: 1px solid rgba(247,195,145,.35); color: #fdf3e7; }
+.mnf-chip.is-on { background: #f7c391; border-color: #f7c391; color: #2a1230; }
+.mnf-bar { background: rgba(27,20,52,.96); border-top: 1px solid rgba(247,195,145,.25); }
+.mnf-petal { fill: rgba(253,243,231,.13); transition: fill .5s; }
+.mnf-petal.is-lit { fill: #f7c391; }
+.mnf-petal.is-rising { animation: mnf-rise .6s ease-out backwards; }
+@keyframes mnf-rise { from { fill: rgba(253,243,231,.13); } }
+.mnf-num { fill: #fdf3e7; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 46px; }
+.mnf-breathe { animation: mnf-breathe 5s ease-in-out infinite; }
+@keyframes mnf-breathe { 50% { transform: scale(1.07) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .mnf-petal.is-rising, .mnf-breathe { animation: none; } }

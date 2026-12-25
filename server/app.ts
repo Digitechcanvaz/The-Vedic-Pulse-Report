@@ -4,11 +4,13 @@ import { z } from 'zod';
 import { ADDON_PRICE_PAISE, ADDON_PRODUCTS, BUSINESS, PRODUCTS, REGULAR_PRICE_PAISE, SITE_URL, env, forecastYear, paymentMode, priceFor, type ProductId, LANGS } from './config.js';
 import { getStore, type OrderDoc } from './db.js';
 import { createRazorpayOrder, fetchOrderPayments, fetchPayment, newAccessKey, newOrderId, refundPayment, safeEqualHex, sha256, verifyCheckoutSignature, verifyWebhookSignature } from './payments.js';
-import { reportEmailHtml, sendEmail, sendMetaPurchase } from './integrations.js';
+import { reminderHtml, reportEmailHtml, sendEmail, sendMetaPurchase } from './integrations.js';
 import { InputError, buildReportData, finishTarot, writeMindTeaser, writeReport, type ReportInput } from './report/generate.js';
 import { SECTION_PLAN, mindTitle } from './report/prompts.js';
-import { DECK, TAROT_TOPICS, drawCards, openSeal, positionTitle, publicCard, sealSpread, type TarotTopic } from './tarot/deck.js';
+import { DECK, TAROT_TOPICS, drawCards, openSeal, positionTitle, publicCard, sealSpread, openJson, sealJson, type TarotTopic } from './tarot/deck.js';
 import { readOpenCards } from './tarot/reading.js';
+import { BLOCKS, GOALS, calendar, freeDays, writePlan, type Block, type Goal, type ManifestInput, type SealedPlan } from './manifest/plan.js';
+import { DAY_TITLES, MAIL } from './manifest/titles.js';
 import { searchPlaces } from './astro/places.js';
 import { TIME_BUCKETS } from './astro/core.js';
 
@@ -24,6 +26,7 @@ const inputSchema = z.discriminatedUnion('product', [
   z.object({ product: z.literal('love'), person, partner, relationship: z.enum(['dating', 'engaged', 'married', 'interested', 'other']) }),
   z.object({ product: z.literal('mind'), person, status: z.enum(['relationship', 'single']), duration: z.object({ years: z.number().int().min(0).max(80), months: z.number().int().min(0).max(11), days: z.number().int().min(0).max(31) }).optional(), crush: z.boolean().optional(), about: z.enum(['he', 'she']).optional(), question: z.enum(['thinking_of_me', 'loves_me', 'will_marry', 'will_unite', 'why_distant', 'serious', 'meet_someone']), teaser: z.array(z.object({ title: z.string().max(160), body: z.string().max(1300) })).max(2).optional() }),
   z.object({ product: z.literal('tarot'), person: z.object({ name: z.string().trim().min(2).max(60) }), seal: z.string().min(40).max(12000) }),
+  z.object({ product: z.literal('manifest'), person: z.object({ name: z.string().trim().min(2).max(60) }), seal: z.string().min(40).max(24000), remind: z.boolean().default(false) }),
   z.object({ product: z.literal('muhurat'), person, event: z.enum(['griha_pravesh', 'vehicle', 'business', 'engagement', 'marriage']), eventPlaceId: z.string().min(1).max(20), fromDate: date, toDate: date }),
 ]);
 const orderSchema = z.object({
@@ -53,6 +56,10 @@ function keyOk(o: OrderDoc, k: unknown): boolean {
   const h = sha256(k);
   return safeEqualHex(h, o.accessKeyHash) || (o.extraKeyHashes ?? []).some((x) => safeEqualHex(h, x));
 }
+const istNow = (): Date => new Date(Date.now() + 330 * 60000);
+const istDate = (d: Date): string => new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 10);
+const istToday = (): string => istDate(new Date());
+const addDays = (d: string, n: number): string => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const baseUrl = (req?: Request): string => (env('SITE_URL') || !req ? SITE_URL : `${req.protocol}://${req.get('host')}`);
 const reportLink = (base: string, id: string, k: string): string => `${base}/report/${encodeURIComponent(id)}?k=${encodeURIComponent(k)}`;
 const timeout = <T>(p: Promise<T>, ms: number): Promise<T | null> => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
@@ -89,7 +96,7 @@ async function generate(o: OrderDoc): Promise<void> {
   try {
     const data = await buildReportData(o.input as unknown as ReportInput);
     const name = (o.input as { person: { name: string } }).person.name;
-    const written = await writeReport(o.product, o.language, name, data.ai);
+    const written = o.product === 'manifest' ? await writePlan(o.language, (o.input as unknown as ManifestInput).plan) : await writeReport(o.product, o.language, name, data.ai);
     if (o.product === 'tarot') written.ai = finishTarot(written.ai, o.language, o.input as unknown as Extract<ReportInput, { product: 'tarot' }>);
     await store.updateOrder(o.id, { status: 'ready', readyAt: new Date().toISOString(), error: '', report: { version: 1, product: o.product, language: o.language, generatedAt: new Date().toISOString(), model: written.model, data: data.display, ai: written.ai } });
     await store.incrementDelivered();
@@ -158,7 +165,7 @@ export function createApp(): express.Express {
   app.post('/api/preview', wrap(async (req, res) => {
     if (limited(req, 'preview', 30, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
     const parsed = inputSchema.safeParse(req.body?.input);
-    if (!parsed.success || parsed.data.product === 'mind' || parsed.data.product === 'tarot') return res.status(400).json({ error: 'Please check the details you entered.' });
+    if (!parsed.success || parsed.data.product === 'mind' || parsed.data.product === 'tarot' || parsed.data.product === 'manifest') return res.status(400).json({ error: 'Please check the details you entered.' });
     const data = await buildReportData(parsed.data as ReportInput);
     res.json({ teaser: teaser(parsed.data.product, data.display) });
   }));
@@ -200,6 +207,23 @@ export function createApp(): express.Express {
     });
   }));
 
+  // 21-day plan: days 1–3 in full and the affirmations of days 4–9. The other texts are only written after payment.
+  app.post('/api/manifest/plan', wrap(async (req, res) => {
+    if (limited(req, 'manifest', 6, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
+    const today = istToday();
+    const parsed = z.object({
+      name: z.string().trim().min(2).max(60), goal: z.enum(Object.keys(GOALS) as [Goal, ...Goal[]]), wish: z.string().trim().min(8).max(200), block: z.enum(Object.keys(BLOCKS) as [Block, ...Block[]]),
+      minutes: z.union([z.literal(5), z.literal(10), z.literal(20)]), moment: z.enum(['morning', 'night']), start: z.enum(['today', 'tomorrow']), language: z.enum(LANGS).default('hn'),
+    }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Please check the details you entered.' });
+    const { language, start, ...rest } = parsed.data, ask = { ...rest, startDate: start === 'today' ? today : addDays(today, 1) };
+    const [r, days] = await Promise.all([freeDays(language, ask), calendar(ask.startDate)]);
+    res.set('Cache-Control', 'no-store');
+    if ('care' in r) return res.json({ care: true });
+    const plan: SealedPlan = { ...ask, language, ...r };
+    res.json({ language, wish: ask.wish, days: days.map((d) => ({ ...d, title: DAY_TITLES[language][d.n - 1], ...(r.free.find((f) => f.n === d.n) ?? r.half.find((h) => h.n === d.n) ?? {}) })), seal: sealJson(plan) });
+  }));
+
   app.post('/api/orders', wrap(async (req, res) => {
     if (limited(req, 'orders', 10, 60000)) return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
     const parsed = orderSchema.safeParse(req.body);
@@ -210,6 +234,14 @@ export function createApp(): express.Express {
       const spread = openSeal(b.input.seal);
       if (!spread) return res.status(400).json({ error: 'Your cards could not be read. Please draw them again.' });
       input = { product: 'tarot', person: b.input.person, ...spread };
+    }
+    let language = b.language, plan: SealedPlan | null = null;
+    if (b.input.product === 'manifest') {
+      plan = openJson<SealedPlan>(b.input.seal);
+      if (!plan?.free || !plan.startDate) return res.status(400).json({ error: 'Your plan could not be read. Please make it again.' });
+      if (plan.startDate < istToday()) plan.startDate = istToday(); // paid on a later day: the 21 days begin now
+      language = plan.language;
+      input = { product: 'manifest', person: b.input.person, plan };
     }
     await buildReportData(input); // validates the birth data can be calculated before taking money
     const store = await getStore();
@@ -226,10 +258,11 @@ export function createApp(): express.Express {
     const phone = b.customer.phone.replace(/\D/g, '').slice(-10);
     const doc: OrderDoc = {
       id, product, amountPaise, status: 'created', razorpayOrderId: rzp.id, accessKeyHash: sha256(k),
-      customer: { name: b.customer.name, email: b.customer.email, phone }, language: b.language, input: input as unknown as Record<string, unknown>,
+      customer: { name: b.customer.name, email: b.customer.email, phone }, language, input: input as unknown as Record<string, unknown>,
       createdAt: new Date().toISOString(), addonOf, consent: { terms: true, age18: true, at: new Date().toISOString() },
       tracking: { fbp: b.tracking?.fbp, fbc: b.tracking?.fbc, utm: b.tracking?.utm, ip: ipOf(req), ua: String(req.headers['user-agent'] ?? '').slice(0, 300) },
     };
+    if (plan && b.input.product === 'manifest' && b.input.remind) { doc.remindUntil = addDays(plan.startDate, 20); doc.linkSeal = sealJson({ k }); }
     await store.createOrder(doc);
     let mode: string; try { mode = paymentMode(); } catch { mode = 'misconfigured'; }
     res.json({
@@ -279,10 +312,54 @@ export function createApp(): express.Express {
       await generate(order);
       order = (await store.getOrder(order.id)) as OrderDoc;
     }
-    if (order.status === 'ready') return res.json({ status: 'ready', order: publicOrder(order), report: order.report });
+    if (order.status === 'ready') return res.json({ status: 'ready', order: publicOrder(order), report: order.report, ticks: order.ticks ?? [] });
     if (order.status === 'failed' && (order.attempts ?? 0) >= 4) return res.json({ status: 'failed', order: publicOrder(order) });
     return res.json({ status: 'generating', order: publicOrder(order) });
   }));
+
+  app.post('/api/reports/:id/tick', wrap(async (req, res) => {
+    if (limited(req, 'tick', 60, 60000)) return res.status(429).json({ error: 'Too many requests' });
+    const s = z.object({ k: z.string().max(80), day: z.number().int().min(1).max(21), done: z.boolean() }).safeParse(req.body);
+    const store = await getStore(), o = s.success ? await store.getOrder(String(req.params.id)) : null;
+    if (!s.success || !o || !keyOk(o, s.data.k) || o.product !== 'manifest' || o.status !== 'ready') return res.status(404).json({ error: 'Not found' });
+    const ticks = [...new Set([...(o.ticks ?? []).filter((d) => d !== s.data.day), ...(s.data.done ? [s.data.day] : [])])].sort((a, b) => a - b);
+    await store.updateOrder(o.id, { ticks });
+    res.json({ ticks });
+  }));
+
+  // Daily reminder of the 21-day plan, called once each morning by Vercel Cron. Each order gets at most one mail a day, so calling it again does nothing.
+  app.get('/api/cron/reminders', wrap(async (req, res) => {
+    const secret = env('CRON_SECRET');
+    if (secret && req.headers.authorization !== `Bearer ${secret}`) return res.status(404).json({ error: 'Not found' });
+    if (Number(istNow().toISOString().slice(11, 13)) < 5) return res.json({ sent: 0 }); // never at night
+    const store = await getStore(), today = istToday();
+    let sent = 0;
+    for (const o of await store.listReminders(today)) {
+      const start = (o.input as unknown as ManifestInput).plan?.startDate;
+      if (o.status !== 'ready' || !o.linkSeal || !start || o.lastReminded === today) continue;
+      const n = Math.round((Date.parse(today) - Date.parse(start)) / 86400000) + 1;
+      if (n < 1 || n > 21 || (o.readyAt && istDate(new Date(o.readyAt)) === today)) continue; // not on the day it was bought
+      const k = openJson<{ k: string }>(o.linkSeal)?.k;
+      if (!k) continue;
+      await store.updateOrder(o.id, { lastReminded: today });
+      const section = ((o.report?.ai as { sections?: { id: string; keyPoints: string[] }[] } | undefined)?.sections ?? []).find((x) => x.id === `day${n}`);
+      const [subject, button, why, stop] = MAIL[o.language], title = subject.replace('{n}', String(n)).replace('{title}', DAY_TITLES[o.language][n - 1]);
+      const q = `o=${encodeURIComponent(o.id)}&k=${encodeURIComponent(k)}`;
+      if (await sendEmail(o.customer.email, title, reminderHtml({ title, line: section?.keyPoints[0] ?? '', button, why, stop, link: `${reportLink(SITE_URL, o.id, k)}#day${n}`, stopLink: `${SITE_URL}/api/reminders/stop?${q}` }))) sent++;
+      await new Promise((r) => setTimeout(r, 600)); // stay under the mail provider's rate limit
+    }
+    res.json({ sent });
+  }));
+  // Opening the link shows a button; only pressing it stops the mails (mail scanners open links by themselves).
+  const stopPage = (o: OrderDoc, done: boolean): string => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:Arial,sans-serif;background:#14102b;color:#fdf3e7;display:grid;place-items:center;min-height:90vh;text-align:center;padding:20px">${done ? `<p style="font-size:18px">${MAIL[o.language][4]}</p>` : `<form method="post"><button style="font-size:18px;padding:14px 26px;border:0;border-radius:999px;background:#f3b27a;color:#2a1230;font-weight:bold">${MAIL[o.language][3]}</button></form>`}</body>`;
+  const stopHandler = (done: boolean): Handler => async (req, res) => {
+    const store = await getStore(), o = await store.getOrder(String(req.query.o ?? 'x'));
+    if (!o || !keyOk(o, req.query.k)) return res.status(404).send('Not found');
+    if (done) await store.updateOrder(o.id, { remindUntil: '', linkSeal: '' });
+    res.set('Cache-Control', 'no-store').type('html').send(stopPage(o, done));
+  };
+  app.get('/api/reminders/stop', wrap(stopHandler(false)));
+  app.post('/api/reminders/stop', wrap(stopHandler(true)));
 
   app.post('/api/reports/recover', wrap(async (req, res) => {
     if (limited(req, 'recover', 6, 10 * 60000)) return res.status(429).json({ error: 'Too many attempts. Please try again in 10 minutes.' });
@@ -308,7 +385,7 @@ export function createApp(): express.Express {
   app.post('/api/lead', wrap(async (req, res) => {
     if (limited(req, 'lead', 20, 60000)) return res.status(429).json({ error: 'Too many requests' });
     const s = z.object({
-      product: z.enum(['varshphal', 'love', 'muhurat', 'mind', 'tarot']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
+      product: z.enum(['varshphal', 'love', 'muhurat', 'mind', 'tarot', 'manifest']), name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email().max(120),
       phone: z.string().regex(/^[6-9]\d{9}$/), language: z.enum(LANGS).default('hn'),
     }).safeParse(req.body);
     if (!s.success) return res.status(400).json({ error: 'Invalid' });

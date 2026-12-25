@@ -10,6 +10,7 @@ import MindPage from './pages/MindPage';
 
 const SeoHead = lazy(() => import('./components/SeoHead').then((m) => ({ default: m.SeoHead })));
 const TarotPage = lazy(() => import('./pages/TarotPage'));
+const ManifestPage = lazy(() => import('./pages/ManifestPage'));
 const ProductFlow = lazy(() => import('./pages/ProductFlow'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
 const FindReportPage = lazy(() => import('./pages/FindReportPage'));
@@ -95,6 +96,7 @@ export default function App() {
                 <Route path="/" element={<MindPage />} />
                 <Route path="/mind" element={<MindPage />} />
                 <Route path="/tarot" element={<TarotPage />} />
+                <Route path="/manifest" element={<ManifestPage />} />
                 <Route path="/reports" element={<Home />} />
                 <Route path="/varshphal" element={<ProductFlow key="varshphal" product="varshphal" />} />
                 <Route path="/love" element={<ProductFlow key="love" product="love" />} />

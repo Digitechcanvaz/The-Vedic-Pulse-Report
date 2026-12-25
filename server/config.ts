@@ -1,5 +1,5 @@
 // server/config.ts — single source of truth for products, prices and environment.
-export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot';
+export type ProductId = 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot' | 'manifest';
 export const LANGS = ['hn', 'en', 'hi', 'bn', 'mr', 'gu', 'ta', 'te'] as const;
 export type Lang = (typeof LANGS)[number];
 
@@ -15,12 +15,13 @@ export const PRODUCTS: Record<ProductId, { id: ProductId; name: string; pricePai
   muhurat: { id: 'muhurat', name: 'Personal Shubh Muhurat Finder', pricePaise: 2100 },
   mind: { id: 'mind', name: 'Partner Mind Reading — What Are They Thinking About You?', pricePaise: 2100 },
   tarot: { id: 'tarot', name: 'Tarot Reading — 6 Card Spread', pricePaise: 9900 },
+  manifest: { id: 'manifest', name: '21-Day Manifestation Plan', pricePaise: 3300 },
 };
 /**
  * Flat permanent prices (no launch offer, no strikethrough "regular" price). Enforced on the server.
  * REGULAR_PRICE_PAISE equals the charged price on purpose, so the UI never shows a fake discount.
  */
-export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 1200, love: 1200, muhurat: 2100, mind: 2100, tarot: 9900 };
+export const REGULAR_PRICE_PAISE: Record<ProductId, number> = { varshphal: 1200, love: 1200, muhurat: 2100, mind: 2100, tarot: 9900, manifest: 3300 };
 export const OFFER_END_ISO = '';
 export const offerActive = (_now = new Date()): boolean => false;
 export const priceFor = (id: ProductId, _now = new Date()): number => PRODUCTS[id].pricePaise;

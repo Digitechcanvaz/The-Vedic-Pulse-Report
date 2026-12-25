@@ -95,7 +95,7 @@ function Shuffling({ lines }: { lines: string[] }) {
   );
 }
 
-function copyFor(lang: Lang): (typeof COPY)['hn'] {
+export function copyFor(lang: Lang): (typeof COPY)['hn'] {
   const r = lang === 'en' ? undefined : pack(lang)?.tarot;
   if (!r) return lang === 'en' ? COPY.en : COPY.hn;
   return {

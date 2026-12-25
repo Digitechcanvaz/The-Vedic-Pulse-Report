@@ -134,6 +134,11 @@ function buildSchemas(page, canonical, ogImage) {
 
 // First screen for the two ad landing pages: the real design with a working button, visible before the app has loaded.
 const HERO = {
+  '/manifest': {
+    wrap: 'min-height:78vh', stage: 'mnf-stage mnf-dawn', h1: "Jo dil chahta hai, uske liye 21 din",
+    sub: "Apni ek wish likhiye. Aapki wish, aapke waqt aur aapke mann ke hisaab se 21 din ka personal manifestation plan banega. Roz bas 5 se 20 minute.",
+    cta: "Mera plan banaiye", btn: 'mnf-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: "Pehle 3 din poore free",
+  },
   '/': {
     wrap: 'background:radial-gradient(120% 80% at 50% 0%, rgba(236,72,153,.34), rgba(190,24,93,.18) 45%, transparent 75%)',
     h1: 'Jaaniye chupke se — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">woh aapke baare mein sach mein kya sochta hai?</span>',
@@ -167,6 +172,8 @@ function buildStaticBody(page) {
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/varshphal', label: 'Varshphal 2027' },
+    { href: '/tarot', label: 'Tarot Reading' },
+    { href: '/manifest', label: '21 Din ka Manifestation Plan' },
     { href: '/love', label: 'Love Compatibility' },
     { href: '/muhurat', label: 'Shubh Muhurat' },
     { href: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
@@ -224,6 +231,7 @@ function buildStaticBody(page) {
           <tr><td>Personal Shubh Muhurat Finder</td><td>₹21</td></tr>
           <tr><td>Partner Mind Reading</td><td>₹21</td></tr>
           <tr><td>Tarot Reading — 6 Card Spread (first 3 cards free)</td><td>₹99</td></tr>
+          <tr><td>21-Day Manifestation Plan (first 3 days free)</td><td>₹33</td></tr>
           <tr><td>Add-on second report (within 7 days)</td><td>₹12</td></tr>
         </tbody>
       </table>
@@ -403,6 +411,10 @@ function injectPageHtml(baseHtml, rawPage) {
     .join('\n');
   html = html.replace('</head>', `${jsonLdTags}\n  </head>`);
 
+  if (page.path === '/manifest') {
+    const chunks = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => /^ManifestPage-.*\.js$/.test(f));
+    html = html.replace('</head>', `${chunks.map((f) => `    <link rel="modulepreload" href="/assets/${f}" />`).join('\n')}\n  </head>`);
+  }
   if (page.path === '/tarot') {
     // Fetch the page's own code at the same time as the app, not after it.
     const chunks = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => /^Tarot(Page|Card)-.*\.js$/.test(f));

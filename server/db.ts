@@ -3,7 +3,7 @@ import { IS_PROD, env } from './config.js';
 
 export type OrderStatus = 'created' | 'paid' | 'generating' | 'ready' | 'failed' | 'refunded';
 export interface OrderDoc {
-  id: string; product: 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot'; amountPaise: number; status: OrderStatus;
+  id: string; product: 'varshphal' | 'love' | 'muhurat' | 'mind' | 'tarot' | 'manifest'; amountPaise: number; status: OrderStatus;
   razorpayOrderId: string; razorpayPaymentId?: string; accessKeyHash: string; extraKeyHashes?: string[];
   customer: { name: string; email: string; phone: string };
   language: 'hn' | 'en' | 'hi' | 'bn' | 'mr' | 'gu' | 'ta' | 'te';
@@ -14,6 +14,8 @@ export interface OrderDoc {
   addonOf?: string; tracking?: { fbp?: string; fbc?: string; ip?: string; ua?: string; utm?: Record<string, string> };
   consent: { terms: boolean; age18: boolean; at: string };
   emailSent?: boolean; capiSent?: boolean;
+  /** 21-day plan: days ticked off, and the daily reminder (only if she asked for it). remindUntil is removed when it stops. */
+  ticks?: number[]; remindUntil?: string; lastReminded?: string; linkSeal?: string;
 }
 export interface ReviewDoc { id: string; orderId: string; product: string; rating: number; text: string; displayName: string; city: string; approved: boolean; createdAt: string }
 
@@ -30,6 +32,8 @@ export interface Store {
   /** Atomically move paid/failed (or stale generating) -> generating. Returns true if this caller owns generation. */
   claimGeneration(id: string): Promise<boolean>;
   listOrders(limit: number): Promise<OrderDoc[]>;
+  /** Orders whose daily reminder is still running on this date (YYYY-MM-DD). */
+  listReminders(today: string): Promise<OrderDoc[]>;
   addReview(r: ReviewDoc): Promise<void>;
   listReviews(approvedOnly: boolean, limit: number): Promise<ReviewDoc[]>;
   approveReview(id: string, approved: boolean): Promise<void>;
@@ -56,6 +60,7 @@ class MemoryStore implements Store {
   async findByPaymentId(pid: string) { return [...this.orders.values()].find((o) => o.razorpayPaymentId === pid) ?? null; }
   async claimGeneration(id: string) { const o = this.orders.get(id); if (!o || !canClaim(o)) return false; o.status = 'generating'; o.generatingSince = new Date().toISOString(); return true; }
   async listOrders(limit: number) { return [...this.orders.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit); }
+  async listReminders(today: string) { return structuredClone([...this.orders.values()].filter((o) => (o.remindUntil ?? '') >= today)); }
   async addReview(r: ReviewDoc) { this.reviews.set(r.id, r); }
   async listReviews(approvedOnly: boolean, limit: number) { return [...this.reviews.values()].filter((r) => !approvedOnly || r.approved).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit); }
   async approveReview(id: string, approved: boolean) { const r = this.reviews.get(id); if (r) r.approved = approved; }
@@ -90,6 +95,7 @@ class FirestoreStore implements Store {
     });
   }
   async listOrders(limit: number) { const q = await this.orders().orderBy('createdAt', 'desc').limit(limit).get(); return q.docs.map((d: { data: () => OrderDoc }) => d.data()); }
+  async listReminders(today: string) { const q = await this.orders().where('remindUntil', '>=', today).limit(400).get(); return q.docs.map((d: { data: () => OrderDoc }) => d.data()); }
   async addLead(l: LeadDoc) { await this.db.collection('leads').doc(l.id).set(l, { merge: true }); }
   async addReview(r: ReviewDoc) { await this.db.collection('reviews').doc(r.id).set(r); }
   async listReviews(approvedOnly: boolean, limit: number) {

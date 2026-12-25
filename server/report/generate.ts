@@ -9,6 +9,7 @@ import { findMuhurats, type MuhuratEvent } from '../astro/muhurat.js';
 import { placeById } from '../astro/places.js';
 import { chartLines, partnerProfile, withChartLine } from './partnerProfile.js';
 import { DECK, TAROT_TOPICS, positionTitle, publicCard, type TarotTopic } from '../tarot/deck.js';
+import { calendar, type ManifestInput } from '../manifest/plan.js';
 import { REPORT_SCHEMA, SECTION_PLAN, mindTitle, systemInstruction, userPrompt, type AiReport } from './prompts.js';
 
 export type Gender = 'male' | 'female' | 'other';
@@ -19,7 +20,8 @@ export type ReportInput =
   | { product: 'love'; person: PersonIn; partner: PartnerIn; relationship: string }
   | { product: 'muhurat'; person: PersonIn; event: MuhuratEvent; eventPlaceId: string; fromDate: string; toDate: string }
   | { product: 'mind'; person: PersonIn; status: 'relationship' | 'single'; duration?: { years: number; months: number; days: number }; crush?: boolean; about?: 'he' | 'she'; question: MindQuestion; teaser?: { title: string; body: string }[] }
-  | { product: 'tarot'; person: { name: string }; topic: TarotTopic; question: string; cards: number[]; readings: string[] };
+  | { product: 'tarot'; person: { name: string }; topic: TarotTopic; question: string; cards: number[]; readings: string[] }
+  | ManifestInput;
 export type MindQuestion = 'thinking_of_me' | 'loves_me' | 'will_marry' | 'will_unite' | 'why_distant' | 'serious' | 'meet_someone';
 const QUESTION_TEXT: Record<MindQuestion, string> = { thinking_of_me: 'Is my partner/crush thinking about me?', loves_me: 'Do they truly love me?', will_marry: 'Will we end up together in marriage?', will_unite: 'Will we get together (or reconcile)?', why_distant: 'Why do they feel distant?', serious: 'Are they serious about me?', meet_someone: 'When could love come into my life?' };
 
@@ -185,6 +187,7 @@ export async function buildReportData(input: ReportInput): Promise<{ display: Re
     if (input.product === 'love') return await loveData(input);
     if (input.product === 'mind') return await mindData(input);
     if (input.product === 'tarot') return tarotData(input);
+    if (input.product === 'manifest') { const p = input.plan; return { display: { goal: p.goal, wish: p.wish, startDate: p.startDate, minutes: p.minutes, moment: p.moment, days: await calendar(p.startDate) }, ai: {} }; }
     return await muhuratData(input);
   } catch (e) {
     if (e instanceof InputError) throw e;

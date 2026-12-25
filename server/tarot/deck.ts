@@ -63,15 +63,17 @@ function sealKey(): Buffer {
   return createHmac('sha256', secret || 'local-dev-only').update('tarot-seal-v1').digest();
 }
 /** Encrypted so the visitor's browser can carry the spread to checkout without being able to read the closed cards. */
-export function sealSpread(s: SealedSpread): string {
+export const sealSpread = (s: SealedSpread): string => sealJson(s);
+export const openSeal = (token: string): SealedSpread | null => openJson<SealedSpread>(token);
+export function sealJson(s: unknown): string {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', sealKey(), iv);
   const body = Buffer.concat([c.update(JSON.stringify(s), 'utf8'), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), body]).toString('base64url');
 }
-export function openSeal(token: string): SealedSpread | null {
+export function openJson<T>(token: string): T | null {
   try {
     const b = Buffer.from(token, 'base64url'), d = createDecipheriv('aes-256-gcm', sealKey(), b.subarray(0, 12), { authTagLength: 16 });
     d.setAuthTag(b.subarray(12, 28));
-    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')) as SealedSpread;
+    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')) as T;
   } catch { return null; }
 }

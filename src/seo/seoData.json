@@ -263,6 +263,63 @@
       ]
     },
     {
+      "path": "/manifest",
+      "type": "product",
+      "priority": "0.9",
+      "changefreq": "weekly",
+      "title": "21 Din ka Manifestation Plan | The Vedic Pulse",
+      "description": "Apni wish likhiye aur 21 din ka personal manifestation plan paaiye: roz ka affirmation, abhyas aur ek chhota kadam. Pehle 3 din free.",
+      "breadcrumbLabel": "21 Din ka Manifestation",
+      "product": {
+        "id": "manifest",
+        "name": "21-Day Manifestation Plan",
+        "price": "33",
+        "currency": "INR",
+        "availability": "https://schema.org/InStock",
+        "category": "Self-growth plan (PDF)"
+      },
+      "h1": "Jo dil chahta hai, uske liye 21 din",
+      "intro": "Apni ek wish likhiye. Aapki wish, aapke waqt aur aapke mann ke hisaab se 21 din ka personal manifestation plan banega. Roz bas 5 se 20 minute.",
+      "sections": [
+        {
+          "h2": "21 din, teen hisse",
+          "paragraphs": [
+            "Mann saaf kijiye: Wish ko saaf likhna, purana bojh utaarna, thodi jagah banana.",
+            "Yakeen banaiye: 3-6-9 writing, visualisation, shukriya aur apni himmat ko yaad karna.",
+            "Kadam uthaiye: Roz ek asli kadam, aur aakhri din apne naam ek chitthi."
+          ]
+        },
+        {
+          "h2": "Har din mein kya milega",
+          "paragraphs": [],
+          "bullets": [
+            "Affirmation: Ek line jo aap din bhar yaad rakh sakein",
+            "Aaj ka abhyas: Likhne, saans ya visualisation ka seedha tareeka",
+            "Ek chhota kadam: Asli zindagi mein ek kaam",
+            "Likhiye: Apni notebook ke liye ek sawaal"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Kya meri wish pakka poori hogi?",
+          "a": "Koi bhi yeh vaada nahi kar sakta. Yeh plan aapka mann saaf karta hai, yakeen badhata hai aur roz ek asli kadam uthane mein madad karta hai."
+        },
+        {
+          "q": "Free mein kya milta hai?",
+          "a": "Din 1 se 3 poore, aur din 4 se 9 ke affirmations. Baaki ek baar ke payment ke baad khulta hai. Price pehle saaf dikhega."
+        },
+        {
+          "q": "Agar ek din chhoot jaaye?",
+          "a": "Koi baat nahi. Jahan ruki thi, wahin se shuru kijiye. Isse kuch bigadta nahi."
+        },
+        {
+          "q": "Kya yeh kisi ko mere paas la sakta hai?",
+          "a": "Nahi, yeh kisi aur ke mann ko control nahi karta. Yeh aap par, aapki clarity aur aapke kadam par kaam karta hai."
+        }
+      ]
+    },
+    {
       "path": "/about",
       "type": "info",
       "priority": "0.6",

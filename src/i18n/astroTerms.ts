@@ -42,7 +42,27 @@ const WEEKDAYS: Dict = {
   Wednesday: { en: 'Wednesday', hi: 'बुधवार', bn: 'বুধবার' }, Thursday: { en: 'Thursday', hi: 'गुरुवार', bn: 'বৃহস্পতিবার' }, Friday: { en: 'Friday', hi: 'शुक्रवार', bn: 'শুক্রবার' },
   Saturday: { en: 'Saturday', hi: 'शनिवार', bn: 'শনিবার' },
 };
-const ALL: Dict = { ...SIGNS, ...NAKSHATRAS, ...PLANETS, ...KOOTAS, ...EVENTS, ...WEEKDAYS };
+const TITHIS: Dict = {
+  Pratipada: { en: 'Pratipada', hi: 'प्रतिपदा', bn: 'প্রতিপদ' },
+  Dwitiya: { en: 'Dwitiya', hi: 'द्वितीया', bn: 'দ্বিতীয়া' },
+  Tritiya: { en: 'Tritiya', hi: 'तृतीया', bn: 'তৃতীয়া' },
+  Chaturthi: { en: 'Chaturthi', hi: 'चतुर्थी', bn: 'চতুর্থী' },
+  Panchami: { en: 'Panchami', hi: 'पंचमी', bn: 'পঞ্চমী' },
+  Shashthi: { en: 'Shashthi', hi: 'षष्ठी', bn: 'ষষ্ঠী' },
+  Saptami: { en: 'Saptami', hi: 'सप्तमी', bn: 'সপ্তমী' },
+  Ashtami: { en: 'Ashtami', hi: 'अष्टमी', bn: 'অষ্টমী' },
+  Navami: { en: 'Navami', hi: 'नवमी', bn: 'নবমী' },
+  Dashami: { en: 'Dashami', hi: 'दशमी', bn: 'দশমী' },
+  Ekadashi: { en: 'Ekadashi', hi: 'एकादशी', bn: 'একাদশী' },
+  Dwadashi: { en: 'Dwadashi', hi: 'द्वादशी', bn: 'দ্বাদশী' },
+  Trayodashi: { en: 'Trayodashi', hi: 'त्रयोदशी', bn: 'ত্রয়োদশী' },
+  Chaturdashi: { en: 'Chaturdashi', hi: 'चतुर्दशी', bn: 'চতুর্দশী' },
+  Purnima: { en: 'Purnima', hi: 'पूर्णिमा', bn: 'পূর্ণিমা' },
+  Amavasya: { en: 'Amavasya', hi: 'अमावस्या', bn: 'অমাবস্যা' },
+  Shukla: { en: 'Shukla', hi: 'शुक्ल', bn: 'শুক্লা' },
+  Krishna: { en: 'Krishna', hi: 'कृष्ण', bn: 'কৃষ্ণা' },
+};
+const ALL: Dict = { ...TITHIS, ...SIGNS, ...NAKSHATRAS, ...PLANETS, ...KOOTAS, ...EVENTS, ...WEEKDAYS };
 /** One word in a language, or undefined if we do not have it. */
 const word = (s: string, lang: Lang): string | undefined => (lang === 'hi' || lang === 'bn' || lang === 'en' ? ALL[s]?.[lang] : lang === 'hn' ? ALL[s]?.en : (pack(lang)?.terms as Record<string, string> | undefined)?.[s] ?? ALL[s]?.en);
 /** Translate an API term; unknown strings are returned unchanged. */

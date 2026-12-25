@@ -12,6 +12,7 @@ function istDate(offsetDays = 0): string {
 }
 
 const SAMPLE_COPY: Record<ProductId, string[]> = {
+  manifest: [],
   tarot: ['Draw your own cards on the Tarot page: the first three open free, with a full reading for each.'],
   mind: [
     'This fictional sample shows how a partner-mind reading works: your 5th, 7th and 11th house sub lords and Venus describe how attraction and attachment tend to feel, and the running dasha shows the mood of the period.',
