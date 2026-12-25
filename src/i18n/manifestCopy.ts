@@ -3,6 +3,20 @@ import type { Lang } from '../lib/api';
 import { pack } from './index';
 
 const hn = {
+ "pathT": "Aapka 21 din ka raasta",
+ "pathS": "Kisi din par tap karke wahan jaaiye",
+ "kitT": "Bas yeh chahiye",
+ "kit": "Ek notebook, ek pen aur ek shaant jagah",
+ "doT": "Roz aise kijiye",
+ "do1": "Affirmation 3 baar boliye",
+ "do2": "Abhyas ke steps ek-ek karke kijiye",
+ "do3": "Din mein ek chhota kadam uthaiye",
+ "do4": "Notebook mein sawaal ka jawab likhiye",
+ "say": "Zor se 3 baar boliye",
+ "minS": "{n} min",
+ "pdfBtn": "Complete PDF download · ₹{p}",
+ "pdfS": "Poore 21 din, picture steps ke saath, print ke liye taiyaar",
+ "todayS": "Aaj",
  "safe": "Plan na mile, to 24 ghante mein theek karenge ya poora refund denge.",
  "h1": "Jo dil chahta hai, uske liye 21 din",
  "sub": "Apni ek wish likhiye. Aapki wish, aapke waqt aur aapke mann ke hisaab se 21 din ka personal manifestation plan banega. Roz bas 5 se 20 minute.",
@@ -110,6 +124,20 @@ const hn = {
 };
 export type ManifestCopy = typeof hn;
 const en: ManifestCopy = {
+ "pathT": "Your 21-day path",
+ "pathS": "Tap a day to go to it",
+ "kitT": "You only need",
+ "kit": "A notebook, a pen and a quiet corner",
+ "doT": "Do this every day",
+ "do1": "Say the affirmation 3 times",
+ "do2": "Follow the practice, one step at a time",
+ "do3": "Take one small step during the day",
+ "do4": "Answer the question in your notebook",
+ "say": "Say it aloud 3 times",
+ "minS": "{n} min",
+ "pdfBtn": "Download the complete PDF · ₹{p}",
+ "pdfS": "All 21 days with picture steps, ready to print",
+ "todayS": "Today",
  "safe": "If your plan does not arrive, we fix it within 24 hours or refund you in full.",
  "h1": "21 days for what your heart wants",
  "sub": "Write one wish. We turn it into a personal 21-day manifestation plan that fits your wish, your time and your mood. Just 5 to 20 minutes a day.",

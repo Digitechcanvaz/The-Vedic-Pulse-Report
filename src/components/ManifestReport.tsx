@@ -7,6 +7,7 @@ import { formatWallDate, useI18n } from '../i18n';
 import { fill, manifestCopy } from '../i18n/manifestCopy';
 import { phrase } from '../i18n/astroTerms';
 import { PetalRing } from './PetalRing';
+import { DailyRoutine, DaySteps, JourneyPath } from './PlanGraphics';
 
 export function ManifestReport({ ai, data, rLang, isPdf, ticks: saved = [], orderId, k }: { ai: AiReport; data: ManifestData; rLang: Lang; isPdf: boolean; ticks?: number[]; orderId: string; k?: string }) {
   useI18n(); // re-draw when the report language finishes loading
@@ -35,6 +36,12 @@ export function ManifestReport({ ai, data, rLang, isPdf, ticks: saved = [], orde
           {ticks.length >= 21 && <p className="text-sm text-muted mt-1">{m.doneS}</p>}
         </section>
       )}
+      <section className={`avoid-break ${box} p-5 text-night`}>
+        <h2 className="font-display text-2xl font-semibold">{m.pathT}</h2>
+        {!isPdf && <p className="text-sm text-muted mb-2">{m.pathS}</p>}
+        <JourneyPath m={m} today={isPdf ? undefined : nowN || undefined} state={(n) => (!isPdf && ticks.includes(n) ? 'done' : 'open')} onDay={isPdf ? undefined : (n) => { const el = document.getElementById(`day${n}`) as HTMLDetailsElement | null; if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth' }); } }} />
+      </section>
+      <section className={`avoid-break ${box} p-5 text-night`}><DailyRoutine m={m} /></section>
       {ai.sections.map((sec) => {
         const n = Number(sec.id.slice(3)), d = data.days[n - 1], done = ticks.includes(n), [aff, step, write] = sec.keyPoints;
         const head = (
@@ -45,12 +52,7 @@ export function ManifestReport({ ai, data, rLang, isPdf, ticks: saved = [], orde
           </span>
         );
         const body = (
-          <div className="space-y-4 text-ink leading-relaxed">
-            <p className="font-display text-2xl leading-snug text-gold-light">{aff}</p>
-            <div><h3 className="font-bold text-night">{m.practice}</h3><p>{sec.body}</p></div>
-            <div><h3 className="font-bold text-night">{m.step}</h3><p>{step}</p></div>
-            <div><h3 className="font-bold text-night">{m.write}</h3><p>{write}</p></div>
-          </div>
+          <div className="text-ink"><DaySteps d={{ affirmation: aff, practice: sec.body, steps: sec.steps, step, write }} m={m} lines={isPdf ? 9 : 2} /></div>
         );
         if (isPdf) return <section key={sec.id} className={`avoid-break ${box} p-5 space-y-3`}><div className="flex gap-3 items-start">{head}<span aria-hidden className="w-6 h-6 shrink-0 rounded border-2 border-gold/60" /></div>{body}</section>;
         return (

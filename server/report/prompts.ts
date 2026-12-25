@@ -178,4 +178,4 @@ export const REPORT_SCHEMA = {
   required: ['headline', 'summary', 'sections', 'closing'],
 } as const;
 
-export interface AiReport { headline: string; summary: string; sections: { id: string; title: string; body: string; keyPoints: string[] }[]; closing: string }
+export interface AiReport { headline: string; summary: string; sections: { id: string; title: string; body: string; keyPoints: string[]; steps?: { icon: string; min: number; text: string }[] }[]; closing: string }

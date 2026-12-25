@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { ChevronRight, Loader2, Lock, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Download, Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { api, ApiError, type ManifestBlock, type ManifestGoal, type ManifestPlan } from '../lib/api';
 import { clearEarlyTap, store, tappedEarly, trackingForOrder } from '../lib/browser';
 import { track, trackLeadOnce } from '../lib/pixel';
@@ -11,6 +11,7 @@ import { phrase } from '../i18n/astroTerms';
 import { TAROT_EXTRA } from '../i18n/tarotExtra';
 import { useConfig } from '../context/ConfigContext';
 import { Field, useFlag } from '../components/Field';
+import { DailyRoutine, DaySteps, JourneyPath } from '../components/PlanGraphics';
 import { PetalRing } from '../components/PetalRing';
 import { PolicyModal, type PolicyType } from '../components/PolicyModal';
 import { Reviews } from '../components/Reviews';
@@ -140,12 +141,7 @@ export default function ManifestPage() {
             ))}
           </ol>
         </section>
-        <section>
-          <h2 className="font-display text-3xl font-semibold">{m.dayT}</h2>
-          <dl className="mt-4 mnf-panel rounded-3xl px-5 py-2 mnf-lines">
-            {([[m.aff, m.affD], [m.practice, m.practiceD], [m.step, m.stepD], [m.write, m.writeD]] as const).map(([t, d]) => <div key={t} className="py-3.5"><dt className="font-bold">{t}</dt><dd className="m-0 text-sm mnf-soft">{d}</dd></div>)}
-          </dl>
-        </section>
+        <section className="mnf-panel rounded-3xl p-5"><DailyRoutine m={m} /></section>
         <section>
           <h2 className="font-display text-3xl font-semibold">{m.howT}</h2>
           <ol className="mt-3 mnf-lines">
@@ -219,15 +215,20 @@ export default function ManifestPage() {
       </header>
       <div className="max-w-[520px] mx-auto px-5 pt-6 pb-32 space-y-6">
         {failed}
+        <section className="mnf-panel rounded-3xl p-5">
+          <h2 className="font-display text-2xl font-semibold">{m.pathT}</h2>
+          <p className="text-sm mnf-soft mb-2">{m.pathS}</p>
+          <JourneyPath m={m} state={(n) => (n <= 3 ? 'open' : n <= 9 ? 'half' : 'locked')} onDay={(n) => (n <= 9 ? document.getElementById(`day${n}`)?.scrollIntoView({ behavior: 'smooth' }) : openPay())} />
+          <button type="button" onClick={openPay} className="mnf-ghost mt-5 w-full min-h-[54px] px-4 py-2 rounded-full font-bold inline-flex items-center justify-center gap-2 cursor-pointer"><Download className="w-5 h-5 shrink-0" />{fill(m.pdfBtn, { p: price })}</button>
+          <p className="mt-2 text-xs mnf-soft text-center">{m.pdfS}</p>
+        </section>
+        <section className="mnf-panel rounded-3xl p-5"><DailyRoutine m={m} /></section>
         {p.days.slice(0, 3).map((d) => (
-          <article key={d.n} className="mnf-panel rounded-3xl p-5">
+          <article key={d.n} id={`day${d.n}`} className="mnf-panel rounded-3xl p-5 scroll-mt-20">
             <p className="text-sm mnf-accent font-semibold">{fill(m.dayN, { n: d.n })} · {m.openBadge}</p>
             <h2 className="font-display text-2xl font-semibold mt-0.5">{d.title}</h2>
             <p className="text-xs mnf-soft mt-1">{when(d)}</p>
-            <p className="mnf-aff mt-4">{d.affirmation}</p>
-            <h3 className="mt-4 font-bold">{m.practice}</h3><p className="mt-1 leading-relaxed">{d.practice}</p>
-            <h3 className="mt-4 font-bold">{m.step}</h3><p className="mt-1 leading-relaxed">{d.step}</p>
-            <h3 className="mt-4 font-bold">{m.write}</h3><p className="mt-1 leading-relaxed">{d.write}</p>
+            <div className="mt-4"><DaySteps d={{ affirmation: d.affirmation ?? '', practice: d.practice ?? '', steps: d.steps, step: d.step ?? '', write: d.write ?? '' }} m={m} /></div>
           </article>
         ))}
 
@@ -237,12 +238,13 @@ export default function ManifestPage() {
           <h3 className="mt-5 font-bold text-left">{fill(m.getT, { p: price })}</h3>
           <ul className="mt-2 space-y-1.5 text-left text-sm">{[m.get1, m.get2, m.get3, m.get4, m.get5].map((g) => <li key={g} className="flex gap-2"><span aria-hidden className="mnf-accent">✦</span>{g}</li>)}</ul>
           <button type="button" onClick={openPay} className={`${cta} mt-5`}>{fill(m.unlock, { p: price })}</button>
+          <button type="button" onClick={openPay} className="mnf-ghost mt-3 w-full min-h-[54px] px-4 py-2 rounded-full font-bold inline-flex items-center justify-center gap-2 cursor-pointer"><Download className="w-5 h-5 shrink-0" />{fill(m.pdfBtn, { p: price })}</button>
           <p className="mt-2 text-xs mnf-soft">{c.once}</p>
           <p className="mt-1 text-xs mnf-soft flex items-center justify-center gap-1.5"><ShieldCheck className="w-4 h-4 shrink-0" />{m.safe}</p>
         </section>
 
         {p.days.slice(3, 9).map((d) => (
-          <article key={d.n} className="mnf-panel rounded-3xl p-5">
+          <article key={d.n} id={`day${d.n}`} className="mnf-panel rounded-3xl p-5 scroll-mt-20">
             <p className="text-sm mnf-accent font-semibold">{fill(m.dayN, { n: d.n })} · {m.halfBadge}</p>
             <h2 className="font-display text-2xl font-semibold mt-0.5">{d.title}</h2>
             <p className="text-xs mnf-soft mt-1">{when(d)}</p>

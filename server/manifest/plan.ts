@@ -12,7 +12,9 @@ export const GOALS = { love: 'finding love', someone: 'their bond with someone s
 export const BLOCKS = { doubt: 'self-doubt', fear: 'fear', past: 'hurt from the past', time: 'no time and little routine' } as const;
 export type Goal = keyof typeof GOALS;
 export type Block = keyof typeof BLOCKS;
-export interface PlanDay { n: number; affirmation: string; practice: string; step: string; write: string }
+export interface PlanDay { n: number; affirmation: string; practice: string; steps?: PlanStep[]; step: string; write: string }
+const ICONS = ['sit', 'breathe', 'write', 'speak', 'imagine', 'tear', 'read', 'walk', 'listen', 'tidy', 'thank', 'feel', 'call'] as const;
+export interface PlanStep { icon: string; min: number; text: string }
 export interface PlanAsk { name: string; goal: Goal; wish: string; block: Block; minutes: 5 | 10 | 20; moment: 'morning' | 'night'; startDate: string }
 /** Days 1–3 complete and the affirmations of days 4–9: exactly what the person saw for free. */
 export interface SealedPlan extends PlanAsk { language: Lang; free: PlanDay[]; half: { n: number; affirmation: string }[] }
@@ -60,11 +62,13 @@ function system(lang: Lang): string {
 RULES
 - The day list is fixed. For each requested day write its four fields, true to that day's purpose, and fit them to THIS person: their wish, what holds them back, the minutes they have and the time of day.
 - affirmation: one sentence, first person, present tense, under 16 words, believable and about the person ("I speak my truth calmly"), never about what somebody else feels or does, and never that a person, money or a job is already coming. Use the feeling behind the wish. No two affirmations may start the same way.
-- practice: the main exercise, 45-75 words, as clear steps the person can follow without any other source. It must fit the minutes given. Simple things only: writing, breathing, visualising, speaking, walking.
+- steps: the main exercise as 3 or 4 steps that someone who has never done this can follow. Each step is ONE action in 8-20 words, starts with the action, and says exactly what to do, how many times or how long, and with what.
+  Never vague ("connect with your feeling", "make it clear"): if they should write or say something, give the exact example sentence in quotes, made from their own wish.
+  "min" is whole minutes for the step (at least 1); together they equal the minutes given. "icon" is the picture that fits the action: sit, breathe, write, speak, imagine, tear, read, walk, listen, tidy, thank, feel, call.
 - step: one small real-life action for the day, 12-25 words, concrete and doable by an ordinary person at home or work.
-- step: must be a different action from the practice, out in ordinary life (a call, a message to a friend, a walk, a form, a chore), never the same exercise again.
+- step: must be a different action from the steps, out in ordinary life (a call, a message to a friend, a walk, a form, a chore), never the same exercise again.
 - write: one question to answer in a notebook, under 18 words.
-- Make it unmistakably THIS person's plan: every practice names something concrete from their wish or from what holds them back. A plan that would fit any stranger is wrong.
+- Make it unmistakably THIS person's plan: the steps name something concrete from their wish or from what holds them back. A plan that would fit any stranger is wrong.
 - Never promise that the wish will come true, never give a date for it, never say that doubts or bad thoughts ruin it, never blame the person.
 - If the wish is about another person: the plan works only on the person's own heart, clarity and conduct. Never on controlling, attracting back, influencing or testing the other person, never repeated messaging. If the wish would hurt someone or break someone's relationship, quietly turn it into the need underneath it (to be loved, respected, at peace).
 - Money or career: skills, applications, saving, talking to people. Never investments, loans, trading or gambling. Health: calm and routine only, and once say to see a doctor.
@@ -78,9 +82,18 @@ LANGUAGE
 - Write everything in ${LANG_NAME[lang]}. ${scriptRule(lang)}`;
 }
 
-const ok = (d: PlanDay | undefined): boolean => !!d && [d.affirmation, d.practice, d.step, d.write].every((x) => typeof x === 'string' && x.trim().length > 5);
 const clean = (s: unknown): string => String(s ?? '').replace(/[*#]{1,3}/g, '').replace(/^["“]+|["”]+$/g, '').trim();
-const dayOf = (d: PlanDay): PlanDay => ({ n: Number(d.n), affirmation: clean(d.affirmation), practice: clean(d.practice), step: clean(d.step), write: clean(d.write) });
+const ok = (d: PlanDay | undefined): boolean => !!d && Array.isArray(d.steps) && d.steps.length >= 3 && d.steps.every((x) => clean(x?.text).length > 5) && [d.affirmation, d.step, d.write].every((x) => typeof x === 'string' && x.trim().length > 5);
+/** Whole minutes that always add up to the time she chose. */
+function timed(raw: PlanStep[], total: number): PlanStep[] {
+  const steps = raw.slice(0, 4).map((x) => ({ icon: (ICONS as readonly string[]).includes(x.icon) ? x.icon : 'feel', min: Math.max(1, Math.round(Number(x.min) || 1)), text: clean(x.text) }));
+  for (let sum = steps.reduce((a, x) => a + x.min, 0); sum !== total;) {
+    const big = steps.reduce((a, x) => (x.min > a.min ? x : a));
+    if (sum < total) { big.min += total - sum; sum = total; } else if (big.min > 1) { big.min--; sum--; } else break;
+  }
+  return steps;
+}
+const dayOf = (d: PlanDay, minutes: number): PlanDay => ({ n: Number(d.n), affirmation: clean(d.affirmation), practice: (d.steps ?? []).map((x) => clean(x.text)).join(' '), steps: timed(d.steps ?? [], minutes), step: clean(d.step), write: clean(d.write) });
 
 async function ask<T>(lang: Lang, user: string, schema: Record<string, unknown>, models: string[], ms: number, check: (j: Record<string, unknown>) => T): Promise<{ out: T; model: string }> {
   const { GoogleGenAI } = await import('@google/genai');
@@ -94,12 +107,12 @@ async function ask<T>(lang: Lang, user: string, schema: Record<string, unknown>,
   }
   throw new Error(`Manifestation plan failed: ${(last as Error)?.message ?? 'unknown'}`);
 }
-const str = { type: 'string' }, DAY_SCHEMA = { type: 'object', properties: { n: { type: 'integer' }, affirmation: str, practice: str, step: str, write: str }, required: ['n', 'affirmation', 'practice', 'step', 'write'] };
+const str = { type: 'string' }, DAY_SCHEMA = { type: 'object', properties: { n: { type: 'integer' }, affirmation: str, steps: { type: 'array', items: { type: 'object', properties: { icon: { type: 'string', enum: [...ICONS] }, min: { type: 'integer' }, text: str }, required: ['icon', 'min', 'text'] } }, step: str, write: str }, required: ['n', 'affirmation', 'steps', 'step', 'write'] };
 const about = (a: PlanAsk): Record<string, unknown> => ({ name: a.name.split(/\s+/)[0], wishIsAbout: GOALS[a.goal], wishInTheirWords: a.wish, holdsThemBack: BLOCKS[a.block], minutesPerDay: a.minutes, timeOfDay: a.moment });
 const list = (from: number, to: number): string => DAYS.slice(from - 1, to).map((d, i) => `Day ${from + i}: ${d}`).join('\n');
 const fast = (): string[] => { const m = env('GEMINI_TEASER_MODEL', 'gemini-3.5-flash-lite'); return [m, m, ...new Set([env('GEMINI_MODEL', 'gemini-3.8-flash'), 'gemini-3.8-flash'].filter((x) => x !== m))]; };
 
-const mockDay = (n: number): PlanDay => ({ n, affirmation: `Affirmation ${n}`, practice: `Practice text for day ${n}. Set GEMINI_API_KEY for the real plan.`, step: `Small step ${n}`, write: `Question ${n}?` });
+const mockDay = (n: number): PlanDay => ({ n, affirmation: `Affirmation ${n}`, practice: 'Sample', steps: [{ icon: 'sit', min: 1, text: 'Sit somewhere quiet and put your phone on silent.' }, { icon: 'write', min: 6, text: 'Write this 3 times: "I give myself peace every day."' }, { icon: 'speak', min: 3, text: 'Read it aloud slowly, 3 times, with a hand on your heart.' }], step: `Small step ${n}`, write: `Question ${n}?` });
 
 export async function freeDays(lang: Lang, a: PlanAsk): Promise<{ care: true } | { free: PlanDay[]; half: { n: number; affirmation: string }[] }> {
   if (soundsUnsafe(a.wish)) return { care: true };
@@ -111,7 +124,7 @@ export async function freeDays(lang: Lang, a: PlanAsk): Promise<{ care: true } |
 
 Return JSON {"care":boolean,"days":[...],"affirmations":[...]}.
 - care: true ONLY if the wish suggests the person may be unsafe with someone (fear, violence, threats) or may be thinking of harming themselves or someone else. Ordinary heartbreak, sadness or stress is false. If true, return empty lists.
-- days: days 1, 2 and 3 with n, affirmation, practice, step, write.
+- days: days 1, 2 and 3 with n, affirmation, steps, step, write.
 - affirmations: for days 4 to 9, only {"n","affirmation"}.
 
 DAYS
@@ -125,7 +138,7 @@ ${scriptRule(lang)}`;
     const free = [1, 2, 3].map((n) => days.find((d) => Number(d.n) === n));
     const half = [4, 5, 6, 7, 8, 9].map((n) => ({ n, affirmation: clean(aff.find((d) => Number(d.n) === n)?.affirmation) }));
     if (!free.every(ok) || half.some((h) => h.affirmation.length < 5)) throw new Error('incomplete');
-    const f = (free as PlanDay[]).map(dayOf);
+    const f = (free as PlanDay[]).map((d) => dayOf(d, a.minutes));
     if (!rightScript(lang, [...f.map((d) => `${d.affirmation} ${d.practice} ${d.step}`), ...half.map((h) => h.affirmation)].join(' '))) throw new Error('wrong script');
     return { free: f, half };
   })).out;
@@ -136,7 +149,7 @@ export async function writePlan(lang: Lang, p: SealedPlan): Promise<{ ai: AiRepo
   const titles = DAY_TITLES[lang];
   const toReport = (days: PlanDay[], summary: string, closing: string): AiReport => ({
     headline: p.wish, summary, closing,
-    sections: days.map((d) => ({ id: `day${d.n}`, title: titles[d.n - 1], body: d.practice, keyPoints: [d.affirmation, d.step, d.write] })),
+    sections: days.map((d) => ({ id: `day${d.n}`, title: titles[d.n - 1], body: d.practice, ...(d.steps ? { steps: d.steps } : {}), keyPoints: [d.affirmation, d.step, d.write] })),
   });
   if (!env('GEMINI_API_KEY')) {
     if (IS_PROD) throw new Error('GEMINI_API_KEY missing');
@@ -147,14 +160,14 @@ export async function writePlan(lang: Lang, p: SealedPlan): Promise<{ ai: AiRepo
 
 ALREADY GIVEN (never repeat these exercises or sentences): ${JSON.stringify(p.free.map((d) => [d.affirmation, d.practice]))}
 ${from < 10 ? `FIXED AFFIRMATIONS the person has already seen, use them unchanged and build the day around them: ${JSON.stringify(p.half)}\n` : ''}
-Return JSON {"days":[...]${props.map((x) => `,"${x}":string`).join('')}} with days ${from} to ${to}, each with n, affirmation, practice, step, write. Steps build on each other and get a little braver.${extra}
+Return JSON {"days":[...]${props.map((x) => `,"${x}":string`).join('')}} with days ${from} to ${to}, each with n, affirmation, steps, step, write. Steps build on each other and get a little braver.${extra}
 
 DAYS
 ${list(from, to)}
 
 ${scriptRule(lang)}`, { type: 'object', properties: { days: { type: 'array', items: DAY_SCHEMA }, ...Object.fromEntries(props.map((x) => [x, str])) }, required: ['days', ...props] }, models, 70000, (j) => {
     const raw = (j.days as PlanDay[]) ?? [], days: PlanDay[] = [];
-    for (let n = from; n <= to; n++) { const d = raw.find((x) => Number(x.n) === n); if (!ok(d)) throw new Error(`day ${n} missing`); days.push(dayOf(d!)); }
+    for (let n = from; n <= to; n++) { const d = raw.find((x) => Number(x.n) === n); if (!ok(d)) throw new Error(`day ${n} missing`); days.push(dayOf(d!, p.minutes)); }
     if (!rightScript(lang, days.map((d) => `${d.practice} ${d.step}`).join(' '))) throw new Error('wrong script');
     return { days, summary: clean(j.summary), closing: clean(j.closing) };
   });

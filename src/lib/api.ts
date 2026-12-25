@@ -22,8 +22,10 @@ export interface TarotCardInfo { id: number; name: string; arcana: 'major' | 'mi
 export interface TarotDraw { open: { title: string; card: TarotCardInfo; reading: string }[]; closed: { title: string; major: boolean; suit: TarotCardInfo['suit'] }[]; bridge: string; seal: string }
 export type ManifestGoal = 'love' | 'someone' | 'marriage' | 'career' | 'money' | 'confidence' | 'peace';
 export type ManifestBlock = 'doubt' | 'fear' | 'past' | 'time';
+export type StepIcon = 'sit' | 'breathe' | 'write' | 'speak' | 'imagine' | 'tear' | 'read' | 'walk' | 'listen' | 'tidy' | 'thank' | 'feel' | 'call';
+export interface PlanStep { icon: StepIcon; min: number; text: string }
 export interface PlanDayInfo { n: number; date: string; weekday: string; tithi: string; moonSign: string }
-export interface ManifestPlan { language: Lang; wish: string; seal: string; days: (PlanDayInfo & { title: string; affirmation?: string; practice?: string; step?: string; write?: string })[] }
+export interface ManifestPlan { language: Lang; wish: string; seal: string; days: (PlanDayInfo & { title: string; affirmation?: string; practice?: string; steps?: PlanStep[]; step?: string; write?: string })[] }
 export interface ManifestData { goal: ManifestGoal; wish: string; startDate: string; minutes: number; moment: 'morning' | 'night'; days: PlanDayInfo[] }
 export interface TarotData { topic: TarotTopic; question: string; cards: TarotCardInfo[] }
 export interface KundliFacts {
@@ -80,7 +82,7 @@ export interface MuhuratData {
   result: { event: MuhuratEvent; fromDate: string; toDate: string; daysChecked: number; blockedPeriods: { reason: string; fromDate: string; toDate: string }[];
     windows: { date: string; weekday: string; fromISO: string; toISO: string; minutes: number; nakshatra: string; tithi: string; paksha: string; yoga: string; taraBalaOk: boolean | null; chandraBalaOk: boolean | null; score: number }[] };
 }
-export interface AiReport { headline: string; summary: string; sections: { id: string; title: string; body: string; keyPoints: string[] }[]; closing: string }
+export interface AiReport { headline: string; summary: string; sections: { id: string; title: string; body: string; keyPoints: string[]; steps?: PlanStep[] }[]; closing: string }
 export interface ReportDoc { version: number; product: ProductId; language: Lang; generatedAt: string; model: string; data: VarshphalData | LoveData | MuhuratData | TarotData | MindData | ManifestData; ai: AiReport }
 export interface PublicOrder { id: string; product: ProductId; productName: string; status: string; amount: number; language: Lang; customerName: string; email: string; createdAt: string; paidAt?: string; paymentId?: string; attempts: number }
 export interface ReportResponse { status: 'unpaid' | 'generating' | 'ready' | 'failed' | 'refunded'; order: PublicOrder; report?: ReportDoc; ticks?: number[] }
