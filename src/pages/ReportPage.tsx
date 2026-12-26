@@ -201,7 +201,7 @@ export default function ReportPage() {
   }
 
   if (!resp || resp.status === 'generating') {
-    const mc = manifestCopy(resp?.order.language ?? 'hn');
+    const mc = manifestCopy(resp?.order.language ?? 'en');
     const progressSteps = resp?.order.product === 'manifest' ? [mc.gen1, mc.gen2, mc.gen3] : resp?.order.product === 'tarot'
       ? pack(resp.order.language as Lang)?.tarotSteps ?? (resp.order.language === 'en' ? ['Opening your three closed cards', 'Reading all six cards together', 'Writing your answer (30–90 seconds)'] : ['Aapke 3 band cards khul rahe hain', 'Chhe cards ko ek saath padha ja raha hai', 'Aapka jawab likha ja raha hai (30–90 seconds)'])
       : [t('report.step1'), t('report.step2'), t('report.step3')];

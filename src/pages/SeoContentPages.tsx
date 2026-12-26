@@ -64,9 +64,9 @@ const RELATED_MUHURAT_LINKS = [
 
 const RELATED_GUIDE_LINKS = [
   { to: '/varshphal-2027', label: 'Varshphal 2027 Guide' },
-  { to: '/guna-milan-kya-hai', label: 'Guna Milan Kya Hai?' },
+  { to: '/guna-milan-kya-hai', label: 'What Is Guna Milan?' },
   { to: '/love-compatibility-by-date-of-birth', label: 'Love Compatibility by DOB' },
-  { to: '/kp-astrology-kya-hai', label: 'KP Astrology Kya Hai?' },
+  { to: '/kp-astrology-kya-hai', label: 'What Is KP Astrology?' },
 ];
 
 const PRODUCT_LINKS = [

@@ -117,7 +117,7 @@ function initialDraft(uiLang: Lang): DraftState {
     toDate: isoToParts(istTodayISO(89)),
     email: '',
     phone: '',
-    reportLang: uiLang || 'hn',
+    reportLang: uiLang || 'en',
   };
 }
 

@@ -9,7 +9,7 @@ import type mrPack from './regional/mr.json';
 /** Everything a regional language adds: landing-page copy, and (for the newer languages) kundli words and a partial dictionary. */
 export type Pack = typeof hiPack & Partial<Pick<typeof mrPack, 'kundli' | 'short' | 'terms' | 'dict'>>;
 export const LANGS: { id: Lang; label: string }[] = [
-  { id: 'hn', label: 'Hinglish' }, { id: 'hi', label: 'हिन्दी' }, { id: 'bn', label: 'বাংলা' }, { id: 'mr', label: 'मराठी' }, { id: 'gu', label: 'ગુજરાતી' }, { id: 'ta', label: 'தமிழ்' }, { id: 'te', label: 'తెలుగు' }, { id: 'en', label: 'English' },
+  { id: 'en', label: 'English' }, { id: 'hn', label: 'Hinglish' }, { id: 'hi', label: 'हिन्दी' }, { id: 'bn', label: 'বাংলা' }, { id: 'mr', label: 'मराठी' }, { id: 'gu', label: 'ગુજરાતી' }, { id: 'ta', label: 'தமிழ்' }, { id: 'te', label: 'తెలుగు' },
 ];
 
 type DictNode = string | string[] | { [key: string]: unknown };
@@ -35,7 +35,7 @@ function dict(lang: Lang): Record<string, unknown> {
     loading.add(lang);
     LOADERS[lang]?.().then(([p, d]) => { PACKS[lang] = p; DICTS[lang] = d; listeners.forEach((f) => f()); }).catch(() => loading.delete(lang));
   }
-  return hn;
+  return en;
 }
 /** Text a language does not have yet: Hinglish for Hindi-belt neighbours, English for Tamil and Telugu. */
 function find(lang: Lang, key: string): unknown {
@@ -74,7 +74,7 @@ interface I18nCtx {
 }
 
 const Ctx = createContext<I18nCtx>({
-  lang: 'hn',
+  lang: 'en',
   setLang: () => undefined,
   t: (k) => k,
   tList: () => [],
@@ -87,7 +87,7 @@ export function translateIn(lang: Lang, key: string, vars?: Record<string, strin
 }
 
 const isLang = (v: unknown): v is Lang => LANGS.some((l) => l.id === v);
-/** Hinglish unless the visitor chose another language, or the link asks for one (?lang=mr, useful for regional ads). */
+/** English unless the visitor chose another language, or the link asks for one (?lang=mr, useful for regional ads). */
 function startLang(): Lang {
   const asked = new URLSearchParams(window.location.search).get('lang');
   if (isLang(asked)) { store.set('vp_lang2', asked); return asked; }
@@ -95,7 +95,7 @@ function startLang(): Lang {
   if (isLang(chosen)) return chosen;
   // The old key was saved for everyone, so 'hn' there only meant "the default". Hindi and Bengali were real choices.
   const old = store.get<string>('vp_lang', '');
-  return old === 'hi' || old === 'bn' ? old : 'hn';
+  return old === 'hi' || old === 'bn' ? old : 'en';
 }
 /** Resolves when the visitor's language is ready, so the page never flashes in another one first. Gives up after 2.5 s. */
 export function startReady(): Promise<unknown> | null {

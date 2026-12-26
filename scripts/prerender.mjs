@@ -8,9 +8,9 @@ const DIST = path.join(ROOT, 'dist');
 const PUBLIC = path.join(ROOT, 'public');
 
 const seoData = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/seo/seoData.json'), 'utf8'));
-const hn = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/hn.json'), 'utf8'));
+const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/en.json'), 'utf8'));
 const heroes = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/seo/heroes.json'), 'utf8'));
-const evergreen = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/seo/evergreenContent.hn.json'), 'utf8'));
+const evergreen = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/seo/evergreenContent.json'), 'utf8'));
 
 const DEFAULT_SITE_URL = 'https://www.thevedicpulse.in';
 const SITE_URL = (process.env.SITE_URL || seoData.defaultSiteUrl || DEFAULT_SITE_URL).trim().replace(/\/$/, '');
@@ -75,7 +75,7 @@ function buildSchemas(page, canonical, ogImage) {
         '@type': 'WebSite',
         name: seoData.brand,
         url: SITE_URL,
-        inLanguage: 'hi-Latn',
+        inLanguage: 'en-IN',
       },
     );
   }
@@ -113,7 +113,7 @@ function buildSchemas(page, canonical, ogImage) {
     });
   }
 
-  const faqs = page.useHomeFaq ? hn.home.faq : page.faq;
+  const faqs = page.useHomeFaq ? en.home.faq : page.faq;
   if (Array.isArray(faqs) && faqs.length > 0) {
     schemas.push({
       '@context': 'https://schema.org',
@@ -135,26 +135,26 @@ function buildSchemas(page, canonical, ogImage) {
 // First screen for the two ad landing pages: the real design with a working button, visible before the app has loaded.
 const HERO = {
   '/manifest': {
-    wrap: 'min-height:78vh', stage: 'mnf-stage mnf-dawn', h1: "Jo dil chahta hai, uske liye 21 din",
-    sub: "Apni ek wish likhiye. Aapki wish, aapke waqt aur aapke mann ke hisaab se 21 din ka personal manifestation plan banega. Roz bas 5 se 20 minute.",
-    cta: "Mera plan banaiye", btn: 'mnf-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: "Pehle 3 din poore free",
+    wrap: 'min-height:78vh', stage: 'mnf-stage mnf-dawn', h1: "21 days for what your heart wants",
+    sub: "Write one wish. We turn it into a personal 21-day manifestation plan that fits your wish, your time and your mood. Just 5 to 20 minutes a day.",
+    cta: "Make my plan", btn: 'mnf-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: "First 3 days free, in full",
   },
   '/': {
     wrap: 'background:radial-gradient(120% 80% at 50% 0%, rgba(236,72,153,.34), rgba(190,24,93,.18) 45%, transparent 75%)',
-    h1: 'Jaaniye chupke se — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">woh aapke baare mein sach mein kya sochta hai?</span>',
-    sub: 'Uske message ka intezaar? Uski khamoshi ka matlab? Aapki janm kundli pyaar, lagaav aur rishte ke chhupe signal dikhati hai.',
-    cta: 'Abhi jaaniye', btn: 'vp-cta-love w-full min-h-[54px] rounded-2xl font-semibold text-lg max-w-sm mx-auto flex items-center justify-center', note: '2 minute · bilkul private · turant result',
+    h1: 'Secretly find out — <span class="bg-gradient-to-r from-pink-300 via-rose-300 to-gold-light bg-clip-text text-transparent">what is he really thinking about you?</span>',
+    sub: 'Waiting for his text? Trying to understand his silence? Your own birth chart shows the hidden signals of love, attraction and connection.',
+    cta: 'Reveal it now', btn: 'vp-cta-love w-full min-h-[54px] rounded-2xl font-semibold text-lg max-w-sm mx-auto flex items-center justify-center', note: '2 minutes · completely private · instant result',
   },
   '/tarot': {
-    wrap: '', h1: 'Dil mein ek sawaal rakhiye. 6 cards chuniye.', stage: 'trt-stage',
-    sub: 'Woh kya feel karta hai? Kya woh call karega? Aage kya hoga? Deck se apne haath se cards chuniye aur dekhiye tarot kya kehta hai.',
-    cta: 'Apne cards chuniye', btn: 'trt-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: 'Pehle 3 cards aur unki reading free',
+    wrap: '', h1: 'Hold one question in your heart. Pick 6 cards.', stage: 'trt-stage',
+    sub: 'What does he feel? Will he call? What comes next for you? Choose the cards with your own hand and see what the tarot says.',
+    cta: 'Pick your cards', btn: 'trt-cta w-full min-h-[56px] rounded-full px-6 text-lg font-bold max-w-sm mx-auto flex items-center justify-center', note: 'First 3 cards and their readings are free',
   },
 };
 /** Swaps the first screen into the visitor's language before it is seen, if the link (?lang=mr) or an earlier choice asks for one. */
 function heroSwap(pagePath) {
   const data = Object.fromEntries(Object.entries(heroes).map(([l, h]) => [l, h[pagePath]]));
-  return `<script>(function(){try{var d=${JSON.stringify(data).replace(/</g, '\\u003c')},l=new URLSearchParams(location.search).get('lang');if(!d[l]&&l!=='hn'){l=JSON.parse(localStorage.getItem('vp_lang2')||'null')}var x=d[l];if(!x)return;document.documentElement.lang=l;var r=document.getElementById('vp-hero'),h=r.querySelector('h1'),s=h.querySelector('span'),p=r.querySelectorAll('p');if(s){h.firstChild.nodeValue=x[0]+' ';s.textContent=x[1]}else{h.textContent=x[1]}p[0].textContent=x[2];r.querySelector('button').textContent=x[3];p[1].textContent=x[4]}catch(e){}})()</script>`;
+  return `<script>(function(){try{var d=${JSON.stringify(data).replace(/</g, '\\u003c')},l=new URLSearchParams(location.search).get('lang');if(!d[l]&&l!=='en'){l=JSON.parse(localStorage.getItem('vp_lang2')||'null')}var x=d[l];if(!x)return;document.documentElement.lang=l==='hn'?'hi-Latn':l;var r=document.getElementById('vp-hero'),h=r.querySelector('h1'),s=h.querySelector('span'),p=r.querySelectorAll('p');if(s){h.firstChild.nodeValue=x[0]+' ';s.textContent=x[1]}else{h.textContent=x[1]}p[0].textContent=x[2];r.querySelector('button').textContent=x[3];p[1].textContent=x[4]}catch(e){}})()</script>`;
 }
 function heroHtml(h, pagePath) {
   return `<header style="display:flex;align-items:center;min-height:56px;padding:0 16px;border-bottom:1px solid rgba(244,241,255,.1)"><a href="/" class="font-display" style="color:#F4F1FF;text-decoration:none;font-weight:600;font-size:18px">The Vedic Pulse</a></header>
@@ -168,24 +168,24 @@ function heroHtml(h, pagePath) {
 
 function buildStaticBody(page) {
   const hero = HERO[page.path];
-  const faqs = page.useHomeFaq ? hn.home.faq : page.faq;
+  const faqs = page.useHomeFaq ? en.home.faq : page.faq;
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/varshphal', label: 'Varshphal 2027' },
     { href: '/tarot', label: 'Tarot Reading' },
-    { href: '/manifest', label: '21 Din ka Manifestation Plan' },
+    { href: '/manifest', label: '21-Day Manifestation Plan' },
     { href: '/love', label: 'Love Compatibility' },
     { href: '/muhurat', label: 'Shubh Muhurat' },
     { href: '/griha-pravesh-muhurat-2027', label: 'Griha Pravesh Muhurat 2027' },
-    { href: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Gaadi Muhurat 2027' },
+    { href: '/gaadi-kharidne-ka-shubh-muhurat-2027', label: 'Vehicle Muhurat 2027' },
     { href: '/business-shuru-karne-ka-muhurat-2027', label: 'Business Muhurat 2027' },
-    { href: '/shaadi-muhurat-2027', label: 'Shaadi Muhurat 2027' },
-    { href: '/sagai-engagement-muhurat-2027', label: 'Sagai Muhurat 2027' },
+    { href: '/shaadi-muhurat-2027', label: 'Wedding Muhurat 2027' },
+    { href: '/sagai-engagement-muhurat-2027', label: 'Engagement Muhurat 2027' },
     { href: '/kharmas-chaturmas-2027-dates', label: 'Kharmas & Chaturmas 2027' },
     { href: '/varshphal-2027', label: 'Varshphal 2027 Guide' },
-    { href: '/guna-milan-kya-hai', label: 'Guna Milan Kya Hai' },
+    { href: '/guna-milan-kya-hai', label: 'What Is Guna Milan?' },
     { href: '/love-compatibility-by-date-of-birth', label: 'Love Compatibility by DOB' },
-    { href: '/kp-astrology-kya-hai', label: 'KP Astrology Kya Hai' },
+    { href: '/kp-astrology-kya-hai', label: 'What Is KP Astrology?' },
     { href: '/about', label: 'About Us' },
     { href: '/pricing', label: 'Pricing' },
     { href: '/contact', label: 'Contact Us' },
@@ -241,18 +241,18 @@ function buildStaticBody(page) {
   let calendarHtml = '';
   if (page.type === 'muhurat_calendar' && page.dataset) {
     const d = page.dataset;
-    const notice = `<p>Yeh timings New Delhi ke liye hain, doosre shehron mein kuch minute ka farak hota hai. Apne shehar aur apni kundli ke liye Personal Shubh Muhurat report lein.</p>
+    const notice = `<p>Timings are for New Delhi; other cities differ by a few minutes. For your own city and your own birth chart, get the Personal Shubh Muhurat report.</p>
     <p>Calculated with Lahiri ayanamsa using Swiss Ephemeris.</p>
     <p>Last updated: ${esc(d.updatedOn)} · Total ${esc(d.totalDates)} shubh dates in ${esc(d.year)}</p>`;
     const months = (d.months || [])
       .map((m) => {
         if (!m.dates || m.dates.length === 0) {
-          return `<section><h2>${esc(m.label)}</h2><p>Is mahine mein koi general shubh muhurat nahi hai.</p></section>`;
+          return `<section><h2>${esc(m.label)}</h2><p>There is no general auspicious muhurat this month.</p></section>`;
         }
         const rows = m.dates
           .map(
             (r) =>
-              `<tr><td>${esc(r.dateLabel)}</td><td>${esc(r.weekday)}</td><td>${esc(r.windowLabel)}</td><td>${esc(r.tithi)}</td><td>${esc(r.nakshatra)}</td><td>${esc(r.note)}</td></tr>`,
+              `<tr><td>${esc(r.dateLabel)}</td><td>${esc(r.weekday)}</td><td>${esc(r.windowLabel)}</td><td>${esc(r.tithi)}</td><td>${esc(r.nakshatra)}</td><td>${esc(r.noteEn)}</td></tr>`,
           )
           .join('\n          ');
         return `<section>
@@ -269,13 +269,13 @@ function buildStaticBody(page) {
     calendarHtml = `${notice}\n    ${months}`;
   } else if (page.type === 'blocked_calendar' && page.dataset) {
     const d = page.dataset;
-    const notice = `<p>Yeh timings New Delhi ke liye hain, doosre shehron mein kuch minute ka farak hota hai. Apne shehar aur apni kundli ke liye Personal Shubh Muhurat report lein.</p>
+    const notice = `<p>Timings are for New Delhi; other cities differ by a few minutes. For your own city and your own birth chart, get the Personal Shubh Muhurat report.</p>
     <p>Calculated with Lahiri ayanamsa using Swiss Ephemeris.</p>
-    <p>Last updated: ${esc(d.updatedOn)} · 2027 mein koi Adhik Maas nahi hai.</p>`;
+    <p>Last updated: ${esc(d.updatedOn)} · There is no Adhik Maas in 2027.</p>`;
     const rows = (d.periods || [])
       .map(
         (p) =>
-          `<tr><td>${esc(p.title)}</td><td>${esc(p.fromLabel)}</td><td>${esc(p.toLabel)}</td><td>${esc(p.days)}</td><td>${esc(p.note)}</td></tr>`,
+          `<tr><td>${esc(p.titleEn)}</td><td>${esc(p.fromLabel)}</td><td>${esc(p.toLabel)}</td><td>${esc(p.days)}</td><td>${esc(p.noteEn)}</td></tr>`,
       )
       .join('\n          ');
     calendarHtml = `${notice}
@@ -291,17 +291,17 @@ function buildStaticBody(page) {
   }
 
   const faqHtml = Array.isArray(faqs) && faqs.length
-    ? `<section>\n      <h2>Aam sawal (FAQ)</h2>\n      ${faqs
+    ? `<section>\n      <h2>Frequently asked questions</h2>\n      ${faqs
         .map((f) => `<article>\n        <h3>${esc(f.q)}</h3>\n        <p>${esc(f.a)}</p>\n      </article>`)
         .join('\n      ')}\n    </section>`
     : '';
 
   const productCtaHtml = page.product
-    ? `<p><a href="${esc(page.path)}">Apni ${esc(page.breadcrumbLabel)} report paayein — ₹${esc(page.product.price)}</a></p>`
+    ? `<p><a href="${esc(page.path)}">Get your ${esc(page.breadcrumbLabel)} report — ₹${esc(page.product.price)}</a></p>`
     : page.ctaTo
       ? `<p><a href="${esc(page.ctaTo)}">${esc(page.ctaLabel)}</a></p>`
       : page.type === 'muhurat_calendar' || page.type === 'blocked_calendar'
-        ? `<p><a href="/muhurat">Personal Shubh Muhurat report paayein — ₹21</a></p>`
+        ? `<p><a href="/muhurat">Get your Personal Shubh Muhurat report — ₹21</a></p>`
         : `<nav aria-label="Primary reports">
       <a href="/varshphal">Varshphal 2027 Report</a> ·
       <a href="/love">Love Compatibility &amp; 36 Guna Milan</a> ·
@@ -339,7 +339,7 @@ function replaceTag(html, regex, replacement) {
 function injectPageHtml(baseHtml, rawPage) {
   const page = resolvePageData(rawPage);
   const canonical = `${SITE_URL}${page.path === '/' ? '/' : page.path}`;
-  const ogImage = `${SITE_URL}/og-him.png`;
+  const ogImage = `${SITE_URL}/og-her.png`;
   const schemas = buildSchemas(page, canonical, ogImage);
 
   let html = baseHtml;
