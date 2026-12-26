@@ -72,9 +72,18 @@ export default function ManifestPage() {
 
   const toQ = (q: number, p: Partial<Saved> = {}): void => { setErr(null); patch({ ...p, stage: 'ask', q }); window.scrollTo({ top: 0 }); };
   // A tap is an answer: show it as chosen for a moment, then move on.
-  const choose = (p: Partial<Saved>): void => { patch(p); window.setTimeout(() => toQ(s.q + 1), 260); };
+  // A quick second tap must not answer the next question by accident, so taps are ignored until the new screen has settled.
+  const locked = useRef(false);
+  const choose = (p: Partial<Saved>): void => {
+    if (locked.current) return;
+    locked.current = true;
+    patch(p);
+    window.setTimeout(() => toQ(s.q + 1), 220);
+    window.setTimeout(() => { locked.current = false; }, 520);
+  };
   const next = (): void => {
     if (s.q === 1 && s.wish.trim().length < 8) return flag('wish', m.errWish);
+    if (s.q === 4 && !s.moment) return flag('moment', m.momentL);
     if (s.q === LAST) return void make();
     toQ(s.q + 1);
   };
@@ -133,7 +142,7 @@ export default function ManifestPage() {
     <div className="mnf-stage overflow-hidden">
       <section className="mnf-dawn px-5 pt-6 pb-12 text-center">
         <div className="max-w-[560px] mx-auto">
-          <PetalRing lit={21} rise label={lang === 'bn' ? '২১' : '21'} className="mx-auto w-[min(62vw,250px)] h-auto" />
+          <button type="button" aria-label={m.cta} onClick={() => toQ(0)} className="block mx-auto cursor-pointer"><PetalRing lit={21} rise label={lang === 'bn' ? '২১' : '21'} className="w-[min(62vw,250px)] h-auto" /></button>
           <h1 className="font-display font-semibold text-[2.3rem] leading-[1.08] sm:text-5xl mt-6 text-balance">{m.h1}</h1>
           <p className="mt-4 text-base sm:text-lg mnf-soft">{m.sub}</p>
           <button type="button" onClick={() => toQ(0)} className={`${cta} mt-6 max-w-sm`}>{m.cta}<ChevronRight className="w-5 h-5" /></button>
@@ -147,14 +156,14 @@ export default function ManifestPage() {
           <h2 className="font-display text-3xl font-semibold">{m.weeksT}</h2>
           <ol className="mt-5 space-y-6">
             {([[1, 6, m.w1t, m.w1d], [7, 14, m.w2t, m.w2d], [15, 21, m.w3t, m.w3d]] as const).map(([a, b, t, d]) => (
-              <li key={a} className="flex gap-4 items-start">
+              <li key={a} className="flex gap-4 items-start cursor-pointer" onClick={() => toQ(0)}>
                 <PetalRing lit={Array.from({ length: b - a + 1 }, (_, i) => a + i)} className="w-16 h-16 shrink-0" />
                 <div><p className="text-sm font-semibold mnf-accent">{fill(m.dayN, { n: `${a}–${b}` })}</p><h3 className="text-lg font-bold">{t}</h3><p className="text-sm mnf-soft mt-0.5">{d}</p></div>
               </li>
             ))}
           </ol>
         </section>
-        <section className="mnf-panel rounded-3xl p-5"><DailyRoutine m={m} /></section>
+        <section className="mnf-panel rounded-3xl p-5"><DailyRoutine m={m} onPick={() => toQ(0)} /></section>
         <section>
           <h2 className="font-display text-3xl font-semibold">{m.howT}</h2>
           <ol className="mt-3 mnf-lines">
@@ -193,7 +202,7 @@ export default function ManifestPage() {
           {s.q === 2 && <div className="space-y-3">{BLOCKS.map((b) => <button key={b} type="button" aria-pressed={s.block === b} onClick={() => choose({ block: b })} className={tile(s.block === b)}>{m[`b_${b}`]}</button>)}</div>}
           {s.q === 3 && <div className="space-y-3">{([5, 10, 20] as const).map((n) => <button key={n} type="button" aria-pressed={s.minutes === n} onClick={() => choose({ minutes: n })} className={tile(s.minutes === n)}><span className="font-display text-3xl w-10 leading-none">{n}</span>{fill(m.min, { n })}</button>)}</div>}
           {s.q === 4 && <>
-            <div className="grid grid-cols-2 gap-3">{([['morning', Sunrise], ['night', Moon]] as const).map(([n, Icon]) => <button key={n} type="button" aria-pressed={s.moment === n} onClick={() => patch({ moment: n })} className={tile(s.moment === n)}><Icon className="w-6 h-6 shrink-0" />{m[`m_${n}`]}</button>)}</div>
+            <Field name="moment" flagged={flagged}><div className="grid grid-cols-2 gap-3">{([['morning', Sunrise], ['night', Moon]] as const).map(([n, Icon]) => <button key={n} type="button" aria-pressed={s.moment === n} onClick={() => patch({ moment: n })} className={tile(s.moment === n)}><Icon className="w-6 h-6 shrink-0" />{m[`m_${n}`]}</button>)}</div></Field>
             <h2 className="font-display text-2xl font-semibold -mb-2">{m.startL}</h2>
             <div className="grid grid-cols-2 gap-3">{(['today', 'tomorrow'] as const).map((n) => <button key={n} type="button" aria-pressed={s.start === n} onClick={() => patch({ start: n })} className={tile(s.start === n)}>{m[n]}</button>)}</div>
           </>}
@@ -202,7 +211,7 @@ export default function ManifestPage() {
             <div className="mnf-panel rounded-2xl p-4"><p className="text-sm font-bold mnf-accent">{m.yourWish}</p><p className="mt-1 [overflow-wrap:anywhere]">“{s.wish.trim()}”</p></div>
           </>}
           {alert}
-          {(s.q === 1 || s.q >= 4) && <button type="button" disabled={s.q === 4 && !s.moment} onClick={next} className={`${cta} mt-auto`}>{s.q === LAST ? m.make : m.next}</button>}
+          {(s.q === 1 || s.q >= 4) && <button type="button" onClick={next} className={`${cta} mt-auto`}>{s.q === LAST ? m.make : m.next}</button>}
         </div>
       </div></div>
     );

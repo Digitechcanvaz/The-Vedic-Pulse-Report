@@ -1028,7 +1028,8 @@ main textarea:focus {
 .pl-dot.is-half { background: linear-gradient(0deg, color-mix(in srgb, var(--c) 45%, var(--pl-bg)) 50%, var(--pl-bg) 50%); color: inherit; }
 .pl-dot.is-today { box-shadow: 0 0 0 3px var(--pl-bg), 0 0 0 5px var(--c); }
 .pl-lock { position: absolute; right: -5px; bottom: -4px; width: 16px; height: 16px; padding: 3px; border-radius: 50%; background: var(--c); color: var(--pl-on); stroke-width: 3; }
-.pl-tile { background: var(--pl-soft); border-radius: 20px; padding: 14px; }
+/* Information, not a button: a ruled block instead of a filled card */
+.pl-tile { border-top: 2px solid var(--pl-line); padding: 12px 2px 4px; }
 .pl-say { background: var(--pl-soft); border-radius: 20px; padding: 16px; }
 .pl-bar { height: 7px; border-radius: 9px; background: var(--pl); flex-basis: 0; }
 .pl-ico { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--pl-bg); border: 2px solid var(--pl-line); color: var(--pl); }

@@ -382,6 +382,12 @@ export function createApp(): express.Express {
   }));
 
   // Early lead capture: saved when someone has filled their contact details but not (yet) paid.
+  app.post('/api/client-error', wrap(async (req, res) => {
+    const s = z.object({ msg: z.string().max(200), where: z.string().max(200), path: z.string().max(80) }).safeParse(req.body);
+    if (s.success && !limited(req, 'clienterr', 5, 60000)) console.warn('[client-error]', JSON.stringify(s.data));
+    res.status(204).end();
+  }));
+
   app.post('/api/lead', wrap(async (req, res) => {
     if (limited(req, 'lead', 20, 60000)) return res.status(429).json({ error: 'Too many requests' });
     const s = z.object({

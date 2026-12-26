@@ -34,14 +34,14 @@ export function JourneyPath({ m, state, today, onDay }: { m: ManifestCopy; state
 }
 
 /** What to do each day, the same four things every time. */
-export function DailyRoutine({ m }: { m: ManifestCopy }) {
+export function DailyRoutine({ m, onPick }: { m: ManifestCopy; onPick?: () => void }) {
   const items: [LucideIcon, string][] = [[MessageCircle, m.do1], [Sparkles, m.do2], [Footprints, m.do3], [PenLine, m.do4]];
   return (
     <div>
       <h2 className="font-display text-2xl font-semibold">{m.doT}</h2>
       <ol className="mt-4 p-0 list-none grid grid-cols-2 gap-3">
         {items.map(([Icon, t], i) => (
-          <li key={t} className="pl-tile"><span className="flex items-center justify-between"><Icon className="w-7 h-7 pl-ink" /><span className="font-display text-2xl pl-ink leading-none">{i + 1}</span></span><span className="block mt-2.5 text-sm font-semibold leading-snug">{t}</span></li>
+          <li key={t} className={`pl-tile ${onPick ? 'cursor-pointer' : ''}`} onClick={onPick}><span className="flex items-center justify-between"><Icon className="w-7 h-7 pl-ink" /><span className="font-display text-2xl pl-ink leading-none">{i + 1}</span></span><span className="block mt-2.5 text-sm font-semibold leading-snug">{t}</span></li>
         ))}
       </ol>
       <p className="mt-4 flex items-start gap-2.5 text-sm"><NotebookPen className="w-5 h-5 shrink-0 pl-ink" /><span><b>{m.kitT}:</b> {m.kit}</span></p>

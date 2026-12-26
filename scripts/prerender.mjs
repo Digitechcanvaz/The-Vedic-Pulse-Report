@@ -412,7 +412,7 @@ function injectPageHtml(baseHtml, rawPage) {
   html = html.replace('</head>', `${jsonLdTags}\n  </head>`);
 
   if (page.path === '/manifest') {
-    const chunks = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => /^ManifestPage-.*\.js$/.test(f));
+    const chunks = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => /^(ManifestPage|TarotPage|PlanCover)-.*\.js$/.test(f));
     html = html.replace('</head>', `${chunks.map((f) => `    <link rel="modulepreload" href="/assets/${f}" />`).join('\n')}\n  </head>`);
   }
   if (page.path === '/tarot') {
