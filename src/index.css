@@ -1051,3 +1051,9 @@ main textarea:focus {
 .vp-pdf-sheet .mnf-petal { fill: #f0e2d2; }
 .vp-pdf-sheet .mnf-num { fill: #6b2f10; }
 @media (prefers-reduced-motion: reduce) { .mnf-in { animation: none; } }
+.pl-ico.is-ticked { background: var(--pl); border-color: var(--pl); color: var(--pl-on); }
+.pl-write { background: transparent; border: 1.5px solid var(--pl-line); border-radius: 16px; padding: 12px 14px; font-size: 16px; line-height: 1.5; color: inherit; resize: vertical; field-sizing: content; min-height: 76px; }
+.pl-write::placeholder { color: inherit; opacity: .6; }
+.pl-write:focus { outline: none; border-color: var(--pl); box-shadow: 0 0 0 3px var(--pl-soft); }
+.mnf-wait { width: 94%; animation: mnf-wait 9s cubic-bezier(.15,.7,.3,1) both; }
+@keyframes mnf-wait { from { width: 4%; } }

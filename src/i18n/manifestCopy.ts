@@ -3,6 +3,8 @@ import type { Lang } from '../lib/api';
 import { pack } from './index';
 
 const hn = {
+ "writeHere": "Yahan likhiye",
+ "noteSaved": "Is phone mein save ho gaya",
  "forT": "Sirf {n} ke liye banaya gaya",
  "noteT": "{n}, yeh aapke liye",
  "howGoT": "Aage aise hoga",
@@ -145,6 +147,8 @@ const hn = {
 };
 export type ManifestCopy = typeof hn;
 const en: ManifestCopy = {
+ "writeHere": "Write here",
+ "noteSaved": "Saved on this phone",
  "forT": "Made only for {n}",
  "noteT": "{n}, this is for you",
  "howGoT": "How it works",

@@ -1,6 +1,8 @@
 // The pictures of the 21-day plan, shared by the free page, the paid page and the PDF: the path, the daily routine and one day's steps.
+import { useState } from 'react';
 import { Armchair, BookOpen, Check, Eye, Footprints, HandHeart, Headphones, Heart, Lock, MessageCircle, NotebookPen, PenLine, Phone, Scissors, Sparkles, Wind, type LucideIcon } from 'lucide-react';
 import type { PlanStep, StepIcon } from '../lib/api';
+import { store } from '../lib/browser';
 import { fill, type ManifestCopy } from '../i18n/manifestCopy';
 
 const ICONS: Record<StepIcon, LucideIcon> = { sit: Armchair, breathe: Wind, write: PenLine, speak: MessageCircle, imagine: Eye, tear: Scissors, read: BookOpen, walk: Footprints, listen: Headphones, tidy: Sparkles, thank: HandHeart, feel: Heart, call: Phone };
@@ -50,7 +52,11 @@ export function DailyRoutine({ m, onPick }: { m: ManifestCopy; onPick?: () => vo
 }
 
 export interface DayContent { affirmation: string; practice: string; steps?: PlanStep[]; step: string; write: string }
-export function DaySteps({ d, m, lines = 2 }: { d: DayContent; m: ManifestCopy; lines?: number }) {
+/** On screen the steps can be ticked and the answer typed; both stay on this phone under `saveAs`. Without it (PDF) there are ruled lines. */
+export function DaySteps({ d, m, saveAs }: { d: DayContent; m: ManifestCopy; saveAs?: string }) {
+  const key = `vp_day_${saveAs}`;
+  const [mine, setMine] = useState<{ note: string; ticked: number[] }>(() => (saveAs ? store.get(key, { note: '', ticked: [] as number[] }) : { note: '', ticked: [] }));
+  const save = (p: Partial<typeof mine>): void => { const v = { ...mine, ...p }; setMine(v); store.set(key, v); };
   const steps = d.steps ?? [], total = steps.reduce((a, s) => a + s.min, 0);
   return (
     <div className="space-y-5">
@@ -66,14 +72,17 @@ export function DaySteps({ d, m, lines = 2 }: { d: DayContent; m: ManifestCopy; 
             <ol className="mt-4 p-0 list-none pl-steps">
               {steps.map((s, i) => {
                 const Icon = ICONS[s.icon] ?? Sparkles;
-                return <li key={i}><span className="pl-ico"><Icon className="w-6 h-6" /></span><span className="min-w-0 pt-0.5"><span className="block text-xs font-bold pl-ink">{i + 1} · {fill(m.minS, { n: s.min })}</span><span className="block leading-relaxed">{s.text}</span></span></li>;
+                const on = mine.ticked.includes(i), Row = saveAs ? 'button' : 'div';
+                return <li key={i}><Row className={`flex gap-3.5 text-left w-full bg-transparent border-0 p-0 text-inherit font-[inherit] ${saveAs ? 'cursor-pointer' : ''}`} {...(saveAs ? { type: 'button' as const, 'aria-pressed': on, onClick: () => save({ ticked: on ? mine.ticked.filter((x) => x !== i) : [...mine.ticked, i] }) } : {})}><span className={`pl-ico ${on ? 'is-ticked' : ''}`}>{on ? <Check className="w-6 h-6" /> : <Icon className="w-6 h-6" />}</span><span className="min-w-0 pt-0.5"><span className="block text-xs font-bold pl-ink">{i + 1} · {fill(m.minS, { n: s.min })}</span><span className="block leading-relaxed">{s.text}</span></span></Row></li>;
               })}
             </ol>
           </>
         ) : <p className="mt-1 leading-relaxed">{d.practice}</p>}
       </div>
       <div className="flex gap-3.5"><span className="pl-ico is-solid"><Footprints className="w-6 h-6" /></span><div className="min-w-0"><h3 className="font-bold">{m.step}</h3><p className="leading-relaxed">{d.step}</p></div></div>
-      <div className="flex gap-3.5"><span className="pl-ico is-solid"><PenLine className="w-6 h-6" /></span><div className="min-w-0 flex-1"><h3 className="font-bold">{m.write}</h3><p className="leading-relaxed">{d.write}</p>{Array.from({ length: lines }, (_, i) => <span key={i} aria-hidden className="block h-7 pl-rule" />)}</div></div>
+      <div className="flex gap-3.5"><span className="pl-ico is-solid"><PenLine className="w-6 h-6" /></span><div className="min-w-0 flex-1"><h3 className="font-bold">{m.write}</h3><p className="leading-relaxed">{d.write}</p>{saveAs ? (
+        <><textarea data-clarity-mask="true" aria-label={d.write} rows={2} maxLength={1500} value={mine.note} onChange={(e) => save({ note: e.target.value })} placeholder={m.writeHere} className="pl-write mt-2 w-full" />{mine.note.trim() && <p className="text-xs opacity-80">{m.noteSaved}</p>}</>
+      ) : Array.from({ length: 9 }, (_, i) => <span key={i} aria-hidden className="block h-7 pl-rule" />)}</div></div>
     </div>
   );
 }

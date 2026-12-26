@@ -79,7 +79,7 @@ export default function ManifestPage() {
     locked.current = true;
     patch(p);
     window.setTimeout(() => toQ(s.q + 1), 220);
-    window.setTimeout(() => { locked.current = false; }, 520);
+    window.setTimeout(() => { locked.current = false; }, 430);
   };
   const next = (): void => {
     if (s.q === 1 && s.wish.trim().length < 8) return flag('wish', m.errWish);
@@ -196,7 +196,7 @@ export default function ManifestPage() {
           <h1 className="font-display text-[2rem] leading-tight font-semibold text-balance">{titles[s.q]}</h1>
           {s.q === 0 && <div className="grid grid-cols-2 gap-3">{GOALS.map(([g, Icon]) => <button key={g} type="button" aria-pressed={s.goal === g} onClick={() => choose({ goal: g })} className={tile(s.goal === g)}><Icon className="w-6 h-6 shrink-0" />{m[`g_${g}`]}</button>)}</div>}
           {s.q === 1 && <>
-            <Field name="wish" flagged={flagged}><textarea aria-label={m.wishL} value={s.wish} rows={4} maxLength={200} onChange={(e) => patch({ wish: e.target.value })} placeholder={m.wishPh} className={`${input} py-3.5 text-lg resize-none`} /></Field>
+            <Field name="wish" flagged={flagged}><textarea data-clarity-mask="true" aria-label={m.wishL} value={s.wish} rows={4} maxLength={200} onChange={(e) => patch({ wish: e.target.value })} placeholder={m.wishPh} className={`${input} py-3.5 text-lg resize-none`} /></Field>
             {s.goal && !s.wish.trim() && <div><p className="text-sm mnf-soft mb-2">{m.useEx}</p><button type="button" onClick={() => patch({ wish: m[`ex_${s.goal as ManifestGoal}`] })} className="mnf-tile w-full px-4 py-3 rounded-2xl text-left cursor-pointer">“{m[`ex_${s.goal}`]}”</button></div>}
           </>}
           {s.q === 2 && <div className="space-y-3">{BLOCKS.map((b) => <button key={b} type="button" aria-pressed={s.block === b} onClick={() => choose({ block: b })} className={tile(s.block === b)}>{m[`b_${b}`]}</button>)}</div>}
@@ -204,11 +204,11 @@ export default function ManifestPage() {
           {s.q === 4 && <>
             <Field name="moment" flagged={flagged}><div className="grid grid-cols-2 gap-3">{([['morning', Sunrise], ['night', Moon]] as const).map(([n, Icon]) => <button key={n} type="button" aria-pressed={s.moment === n} onClick={() => patch({ moment: n })} className={tile(s.moment === n)}><Icon className="w-6 h-6 shrink-0" />{m[`m_${n}`]}</button>)}</div></Field>
             <h2 className="font-display text-2xl font-semibold -mb-2">{m.startL}</h2>
-            <div className="grid grid-cols-2 gap-3">{(['today', 'tomorrow'] as const).map((n) => <button key={n} type="button" aria-pressed={s.start === n} onClick={() => patch({ start: n })} className={tile(s.start === n)}>{m[n]}</button>)}</div>
+            <div className="grid grid-cols-2 gap-3">{(['today', 'tomorrow'] as const).map((n) => <button key={n} type="button" aria-pressed={s.start === n} onClick={() => (s.moment ? choose({ start: n }) : patch({ start: n }))} className={tile(s.start === n)}>{m[n]}</button>)}</div>
           </>}
           {s.q === LAST && <>
             <Field name="name" flagged={flagged}><input aria-label={c.name} value={s.name} maxLength={60} autoComplete="given-name" onChange={(e) => patch({ name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') next(); }} className={`${input} text-lg`} /></Field>
-            <div className="mnf-panel rounded-2xl p-4"><p className="text-sm font-bold mnf-accent">{m.yourWish}</p><p className="mt-1 [overflow-wrap:anywhere]">“{s.wish.trim()}”</p></div>
+            <div data-clarity-mask="true" className="mnf-panel rounded-2xl p-4"><p className="text-sm font-bold mnf-accent">{m.yourWish}</p><p className="mt-1 [overflow-wrap:anywhere]">“{s.wish.trim()}”</p></div>
           </>}
           {alert}
           {(s.q === 1 || s.q >= 4) && <button type="button" onClick={next} className={`${cta} mt-auto`}>{s.q === LAST ? m.make : m.next}</button>}
@@ -230,34 +230,36 @@ export default function ManifestPage() {
   if (s.stage === 'making' || !s.plan) return (
     <div className="mnf-stage"><div className="min-h-[76vh] flex flex-col items-center justify-center gap-8 px-5 text-center" role="status" aria-live="polite">
       <PetalRing lit={21} rise className="w-52 h-auto mnf-breathe" />
-      {s.wish && <p className="mnf-aff max-w-[420px] [overflow-wrap:anywhere]">“{s.wish.trim()}”</p>}
+      {s.wish && <p data-clarity-mask="true" className="mnf-aff max-w-[420px] [overflow-wrap:anywhere]">“{s.wish.trim()}”</p>}
       <p className="text-lg font-semibold">{[m.load1, m.load2, m.load3][line]}</p>
+      <div className="w-full max-w-[280px] h-2 rounded-full bg-white/15 overflow-hidden" aria-hidden><span className="mnf-wait block h-full rounded-full bg-[#f7c391]" /></div>
     </div></div>
   );
 
   /* ---------- the plan ---------- */
   const p = s.plan, pl = p.language, first = s.name.trim().split(/\s+/)[0];
   const when = (d: ManifestPlan['days'][number]): string => `${formatWallDate(d.date, pl, false)} · ${phrase(d.tithi, pl)} · ${fill(m.moon, { s: phrase(d.moonSign, pl) })}`;
+  const toDay = (n: number): void => { const el = document.getElementById(`day${n}`); if (el instanceof HTMLDetailsElement) el.open = true; el?.scrollIntoView({ behavior: 'smooth' }); };
   const openPay = (): void => { setErr(null); setPayOpen(true); };
   return (
     <div className="mnf-stage">
       <header className="mnf-dawn px-5 pt-7 pb-8"><div className="max-w-[480px] mx-auto mnf-in">
-        <PlanCover m={m} lang={pl} name={first} wish={p.wish} note={p.note} from={p.days[0].date} to={p.days[20].date} minutes={s.minutes ?? 10} moment={s.moment ?? 'morning'} lit={3} label="3/21" />
+        <PlanCover m={m} lang={pl} name={first} wish={p.wish} note={p.note} from={p.days[0].date} to={p.days[20].date} minutes={s.minutes ?? 10} moment={s.moment ?? 'morning'} lit={3} label="3/21" onRing={() => toDay(1)} />
       </div></header>
       <div className="max-w-[520px] mx-auto px-5 pt-6 pb-32 space-y-6">
         {failed}
         <section className="mnf-panel rounded-3xl p-5">
           <h2 className="font-display text-2xl font-semibold">{m.pathT}</h2>
           <p className="text-sm mnf-soft mb-2">{m.pathS}</p>
-          <JourneyPath m={m} state={(n) => (n <= 3 ? 'open' : n <= 9 ? 'half' : 'locked')} onDay={(n) => { if (n > 9) return openPay(); const el = document.getElementById(`day${n}`); if (el instanceof HTMLDetailsElement) el.open = true; el?.scrollIntoView({ behavior: 'smooth' }); }} />
+          <JourneyPath m={m} state={(n) => (n <= 3 ? 'open' : n <= 9 ? 'half' : 'locked')} onDay={(n) => (n > 9 ? openPay() : toDay(n))} />
           <button type="button" onClick={openPay} className="mnf-ghost mt-5 w-full min-h-[54px] px-4 py-2 rounded-full font-bold inline-flex items-center justify-center gap-2 cursor-pointer"><Download className="w-5 h-5 shrink-0" />{fill(m.pdfBtn, { p: price })}</button>
           <p className="mt-2 text-xs mnf-soft text-center">{m.pdfS}</p>
         </section>
-        <section className="mnf-panel rounded-3xl p-5"><DailyRoutine m={m} /></section>
+        <section className="mnf-panel rounded-3xl p-5"><DailyRoutine m={m} onPick={() => toDay(1)} /></section>
         {p.days.slice(0, 3).map((d) => (
           <details key={d.n} id={`day${d.n}`} open={d.n === 1 || undefined} className="mnf-panel rounded-3xl scroll-mt-20 group">
             <summary className="p-5 flex items-center gap-3 cursor-pointer list-none"><span className="flex-1 min-w-0"><span className="block text-sm mnf-accent font-semibold">{fill(m.dayN, { n: d.n })} · {m.openBadge}</span><span className="block font-display text-2xl font-semibold leading-tight mt-0.5">{d.title}</span><span className="block text-xs mnf-soft mt-1">{when(d)}</span></span><ChevronRight className="w-5 h-5 shrink-0 mnf-accent transition-transform group-open:rotate-90" /></summary>
-            <div className="px-5 pb-5"><DaySteps d={{ affirmation: d.affirmation ?? '', practice: d.practice ?? '', steps: d.steps, step: d.step ?? '', write: d.write ?? '' }} m={m} /></div>
+            <div className="px-5 pb-5"><DaySteps d={{ affirmation: d.affirmation ?? '', practice: d.practice ?? '', steps: d.steps, step: d.step ?? '', write: d.write ?? '' }} m={m} saveAs={`free_${p.days[0].date}_${d.n}`} /></div>
           </details>
         ))}
 
@@ -274,12 +276,12 @@ export default function ManifestPage() {
         </section>
 
         {p.days.slice(3, 9).map((d) => (
-          <article key={d.n} id={`day${d.n}`} className="mnf-panel rounded-3xl p-5 scroll-mt-20">
+          <article key={d.n} id={`day${d.n}`} onClick={openPay} className="mnf-panel rounded-3xl p-5 scroll-mt-20 cursor-pointer">
             <p className="text-sm mnf-accent font-semibold">{fill(m.dayN, { n: d.n })} · {m.halfBadge}</p>
             <h2 className="font-display text-2xl font-semibold mt-0.5">{d.title}</h2>
             <p className="text-xs mnf-soft mt-1">{when(d)}</p>
             <p className="mnf-aff mt-4">{d.affirmation}</p>
-            <button type="button" onClick={openPay} className="mt-4 w-full text-left flex gap-2.5 items-start text-sm font-semibold cursor-pointer min-h-[44px]"><Lock className="w-4 h-4 mt-0.5 shrink-0 mnf-accent" /><span>{m.halfLine}</span></button>
+            <button type="button" onClick={(e) => { e.stopPropagation(); openPay(); }} className="mt-4 w-full text-left flex gap-2.5 items-start text-sm font-semibold cursor-pointer min-h-[44px]"><Lock className="w-4 h-4 mt-0.5 shrink-0 mnf-accent" /><span>{m.halfLine}</span></button>
           </article>
         ))}
 

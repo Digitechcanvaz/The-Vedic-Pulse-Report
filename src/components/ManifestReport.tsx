@@ -52,7 +52,7 @@ export function ManifestReport({ ai, data, rLang, isPdf, ticks: saved = [], orde
           </span>
         );
         const body = (
-          <div className="text-ink"><DaySteps d={{ affirmation: aff, practice: sec.body, steps: sec.steps, step, write }} m={m} lines={isPdf ? 9 : 2} /></div>
+          <div className="text-ink"><DaySteps d={{ affirmation: aff, practice: sec.body, steps: sec.steps, step, write }} m={m} saveAs={isPdf ? undefined : `${orderId}_${n}`} /></div>
         );
         if (isPdf) return <section key={sec.id} className={`avoid-break ${box} p-5 space-y-3`}><div className="flex gap-3 items-start">{head}<span aria-hidden className="w-6 h-6 shrink-0 rounded border-2 border-gold/60" /></div>{body}</section>;
         return (
